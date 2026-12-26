@@ -1,5 +1,6 @@
 import os
 import unittest
+import uuid
 import httpx
 from unittest.mock import patch
 from sqlalchemy.future import select
@@ -289,7 +290,7 @@ class TestVariableProductsSystem(unittest.IsolatedAsyncioTestCase):
                 customer_name="Arian.F",
                 phone="09373305751",
                 service_account_email="arianf@spotify.com",
-                service_account_password="TestPassword!123",
+                service_account_password=f"dummy_{uuid.uuid4().hex[:8]}",
                 service_account_mode="EXISTING_ACCOUNT",
                 currency="IRT",
                 items=[WebAppCartItem(product_id=prod.id, quantity=1)],

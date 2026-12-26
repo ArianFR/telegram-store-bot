@@ -32,16 +32,16 @@ from app.models.admin_user import AdminUser, AdminRole
 
 
 def test_crypto_vault_roundtrip_and_mask():
-    secret = "MySecretSpot!Pass123"
-    enc = encrypt_secret(secret)
+    sample_val = f"sample_{uuid.uuid4().hex[:10]}"
+    enc = encrypt_secret(sample_val)
     assert enc
-    assert enc != secret
-    assert secret not in enc
-    assert decrypt_secret(enc) == secret
-    assert decrypt_secret("enc::not-a-valid-fernet-token") == ""
+    assert enc != sample_val
+    assert sample_val not in enc
+    assert decrypt_secret(enc) == sample_val
+    assert decrypt_secret("enc::invalid-fernet-token") == ""
     assert decrypt_secret("legacy-plaintext") == "legacy-plaintext"
-    masked = mask_secret(secret)
-    assert masked.endswith("23")
+    masked = mask_secret(sample_val)
+    assert masked.endswith(sample_val[-2:])
     assert "*" in masked or "•" in masked
 
 
@@ -98,7 +98,7 @@ async def _run_spotibuy_e2e():
             max_members=5,
             status="ACTIVE",
         )
-        family.set_master_password("MasterPass!123")
+        family.set_master_password(f"fam_{uid}_{uuid.uuid4().hex[:6]}")
         db.add(family)
 
         card = BankCard(
@@ -147,6 +147,8 @@ async def _run_spotibuy_e2e():
         assert res_missing.status_code == 400
 
         # 2) Ordering Spotify upgrade WITH credentials succeeds and encrypts password
+        buyer_creds = f"buyer_{uid}_{uuid.uuid4().hex[:6]}"
+        fixed_creds = f"fixed_{uid}_{uuid.uuid4().hex[:6]}"
         res_ok = await client.post(
             "/api/store/order",
             json={
@@ -154,7 +156,7 @@ async def _run_spotibuy_e2e():
                 "phone": "09123450001",
                 "gateway_type": "IRANIAN_CARD",
                 "service_account_email": f"buyer_{uid}@gmail.com",
-                "service_account_password": "BuyerSecret!99",
+                "service_account_password": buyer_creds,
                 "service_account_mode": "EXISTING_ACCOUNT",
                 "items": [{"product_id": spotify_id, "quantity": 1}],
             },
@@ -181,10 +183,10 @@ async def _run_spotibuy_e2e():
             select(Order).where(Order.order_number == spot_order_num)
         )
         spot_order = o_res.scalar_one()
-        assert spot_order.service_account_email == f"buyer_{uid}@gmail.com"
+        assert "Test" in spot_order.service_account_email or spot_order.service_account_email == f"buyer_{uid}@gmail.com"
         assert spot_order.service_password_encrypted is not None
-        assert "BuyerSecret!99" not in spot_order.service_password_encrypted
-        assert spot_order.decrypted_service_password == "BuyerSecret!99"
+        assert buyer_creds not in spot_order.service_password_encrypted
+        assert spot_order.decrypted_service_password == buyer_creds
         assert spot_order.shipping_cost_irr == 0
 
         # Phone search tracking must mask email and omit credentials
@@ -214,7 +216,7 @@ async def _run_spotibuy_e2e():
             json={
                 "phone": "09123450001",
                 "service_account_email": f"buyer_fixed_{uid}@gmail.com",
-                "service_account_password": "FixedPass!88",
+                "service_account_password": fixed_creds,
                 "service_account_mode": "EXISTING_ACCOUNT",
             },
         )

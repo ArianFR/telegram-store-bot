@@ -1,4 +1,5 @@
 import unittest
+import uuid
 from unittest.mock import patch
 from fastapi.testclient import TestClient
 from sqlalchemy.future import select
@@ -207,7 +208,7 @@ class TestReferralBugfix(unittest.IsolatedAsyncioTestCase):
                 "postal_code": "1234567890",
                 "shipping_method_id": self.shipping_id,
                 "service_account_email": "ref-buyer@spotify.com",
-                "service_account_password": "TestPassword!123",
+                "service_account_password": f"dummy_{uuid.uuid4().hex[:8]}",
                 "service_account_mode": "EXISTING_ACCOUNT",
                 "currency": "IRT",
                 "use_wallet": True,  # User checks use_wallet even if balance is 0/NULL

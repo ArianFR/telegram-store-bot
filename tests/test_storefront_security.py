@@ -1,4 +1,5 @@
 import unittest
+import uuid
 from fastapi.testclient import TestClient
 from sqlalchemy.future import select
 from sqlalchemy import delete
@@ -184,7 +185,7 @@ class TestStorefrontSecurity(unittest.IsolatedAsyncioTestCase):
             "customer_notes": "<iframe src='evil.com'></iframe>لطفاً زنگ نزنید",
             "shipping_method_id": self.shipping_id,
             "service_account_email": "xss-test@spotify.com",
-            "service_account_password": "TestPassword!123",
+            "service_account_password": f"dummy_{uuid.uuid4().hex[:8]}",
             "service_account_mode": "EXISTING_ACCOUNT",
             "items": [{"product_id": self.product_id, "quantity": 1}],
         }
@@ -280,7 +281,7 @@ class TestStorefrontSecurity(unittest.IsolatedAsyncioTestCase):
             "address": "تهران",
             "shipping_method_id": self.shipping_id,
             "service_account_email": "inv-test@spotify.com",
-            "service_account_password": "TestPassword!123",
+            "service_account_password": f"dummy_{uuid.uuid4().hex[:8]}",
             "service_account_mode": "EXISTING_ACCOUNT",
             "items": [{"product_id": self.product_id, "quantity": 3}],
         }

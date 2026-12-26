@@ -14,7 +14,9 @@ _SALT = b"spotibuy-credential-vault-v1"
 
 def _get_fernet() -> Fernet:
     """Derives a deterministic 32-byte Fernet key from SECRET_KEY via PBKDF2-HMAC-SHA256."""
-    secret_bytes = (settings.SECRET_KEY or "fallback-secret-key").encode("utf-8")
+    if not settings.SECRET_KEY or not str(settings.SECRET_KEY).strip():
+        raise ValueError("SECRET_KEY must be configured")
+    secret_bytes = str(settings.SECRET_KEY).encode("utf-8")
     derived = hashlib.pbkdf2_hmac("sha256", secret_bytes, _SALT, 100_000, dklen=32)
     return Fernet(base64.urlsafe_b64encode(derived))
 

@@ -1,4 +1,5 @@
 import unittest
+import uuid
 from fastapi.testclient import TestClient
 from sqlalchemy.future import select
 from sqlalchemy import delete
@@ -102,7 +103,7 @@ class TestWebAppOrderResilience(unittest.IsolatedAsyncioTestCase):
                 "customer_name": "سارا محمدی مهمان",
                 "phone": "09120000001",
                 "service_account_email": "sara-guest@spotify.com",
-                "service_account_password": "TestPassword!123",
+                "service_account_password": f"dummy_{uuid.uuid4().hex[:8]}",
                 "service_account_mode": "EXISTING_ACCOUNT",
                 "shipping_method_id": self.shipping_id,
                 "items": [{"product_id": self.product_id, "quantity": 1}],
@@ -124,7 +125,7 @@ class TestWebAppOrderResilience(unittest.IsolatedAsyncioTestCase):
                 "customer_name": "امیر حسینی مهمان",
                 "phone": "09120000002",
                 "service_account_email": "amir-guest@spotify.com",
-                "service_account_password": "TestPassword!123",
+                "service_account_password": f"dummy_{uuid.uuid4().hex[:8]}",
                 "service_account_mode": "EXISTING_ACCOUNT",
                 "shipping_method_id": self.shipping_id,
                 "items": [{"product_id": self.product_id, "quantity": 2}],
@@ -143,7 +144,7 @@ class TestWebAppOrderResilience(unittest.IsolatedAsyncioTestCase):
                 "customer_name": "محسن رضوانی",
                 "phone": "09120000003",
                 "service_account_email": "mohsen@spotify.com",
-                "service_account_password": "TestPassword!123",
+                "service_account_password": f"dummy_{uuid.uuid4().hex[:8]}",
                 "service_account_mode": "EXISTING_ACCOUNT",
                 "shipping_method_id": self.shipping_id,
                 "coupon_code": "TESTDISC10",
@@ -204,7 +205,7 @@ class TestWebAppOrderResilience(unittest.IsolatedAsyncioTestCase):
                 "customer_name": "سفارش‌دهنده تلگرام",
                 "phone": "09120000001",
                 "service_account_email": "tg-rcpt@spotify.com",
-                "service_account_password": "TestPassword!123",
+                "service_account_password": f"dummy_{uuid.uuid4().hex[:8]}",
                 "service_account_mode": "EXISTING_ACCOUNT",
                 "shipping_method_id": self.shipping_id,
                 "items": [{"product_id": self.product_id, "quantity": 1}],
@@ -249,7 +250,7 @@ class TestWebAppOrderResilience(unittest.IsolatedAsyncioTestCase):
                 "customer_name": "کاربر الف",
                 "phone": "09120000001",
                 "service_account_email": "tg-forbid@spotify.com",
-                "service_account_password": "TestPassword!123",
+                "service_account_password": f"dummy_{uuid.uuid4().hex[:8]}",
                 "service_account_mode": "EXISTING_ACCOUNT",
                 "shipping_method_id": self.shipping_id,
                 "items": [{"product_id": self.product_id, "quantity": 1}],
