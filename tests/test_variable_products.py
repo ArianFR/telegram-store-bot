@@ -288,8 +288,9 @@ class TestVariableProductsSystem(unittest.IsolatedAsyncioTestCase):
                 username="arianf",
                 customer_name="Arian.F",
                 phone="09373305751",
-                address="تهران، خیابان نیلوفر پلاک ۱۲",
-                postal_code="1234567890",
+                service_account_email="arianf@spotify.com",
+                service_account_password="TestPassword!123",
+                service_account_mode="EXISTING_ACCOUNT",
                 currency="IRT",
                 items=[WebAppCartItem(product_id=prod.id, quantity=1)],
             )
@@ -335,8 +336,7 @@ class TestVariableProductsSystem(unittest.IsolatedAsyncioTestCase):
                 telegram_id=777888999,
                 full_name="سارا احمدی",
                 phone_number="09191234567",
-                address="تهران، ولنجک، کوچه بیستم، پلاک ۵",
-                postal_code="1985712345",
+                spotify_email="sara.a@spotify.com",
                 preferred_currency="USD",
                 username="sara_a",
             )
@@ -361,8 +361,7 @@ class TestVariableProductsSystem(unittest.IsolatedAsyncioTestCase):
             u = boot_data.get("user", {})
             self.assertEqual(u.get("full_name"), "سارا احمدی")
             self.assertEqual(u.get("phone_number"), "09191234567")
-            self.assertEqual(u.get("address"), "تهران، ولنجک، کوچه بیستم، پلاک ۵")
-            self.assertEqual(u.get("postal_code"), "1985712345")
+            self.assertEqual(u.get("spotify_email"), "sara.a@spotify.com")
             self.assertEqual(u.get("preferred_currency"), "USD")
 
     async def test_webapp_order_tracking(self):

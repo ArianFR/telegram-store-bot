@@ -84,6 +84,8 @@ class ProductVariation(Base):
     visitor_price_irr = Column(BigInteger, nullable=True)
 
     stock_quantity = Column(Integer, default=0, nullable=False)
+    duration_days = Column(Integer, nullable=True)
+    traffic_gb = Column(Integer, nullable=True)
     is_active = Column(Boolean, default=True)
 
     created_at = Column(
@@ -139,7 +141,17 @@ class Product(Base):
     product_type = Column(String(32), default="simple", nullable=False)
     attributes_definition = Column(
         Text, nullable=True
-    )  # JSON e.g. [{"name": "وزن", "options": ["۲ کیلو", "۱۰ کیلو"]}]
+    )  # JSON e.g. [{"name": "مدت اشتراک", "options": ["۱ ماهه", "۳ ماهه"]}]
+
+    # Digital Service & Subscription Metadata
+    service_type = Column(
+        String(32), default="SPOTIFY_UPGRADE", nullable=False, index=True
+    )  # SPOTIFY_UPGRADE, SPOTIFY_PREMADE, VPN_ACCOUNT
+    duration_days = Column(Integer, default=30, nullable=False)
+    requires_customer_credentials = Column(Boolean, default=True, nullable=False)
+    auto_deliver_from_pool = Column(Boolean, default=False, nullable=False)
+    traffic_gb = Column(Integer, nullable=True)
+    max_devices = Column(Integer, default=1, nullable=True)
 
     # Pricing fields
     base_price_usd = Column(Float, nullable=True)  # E.g. 19.99 USD
@@ -208,6 +220,50 @@ class Product(Base):
     reviews = relationship(
         "Review", back_populates="product", cascade="all, delete-orphan"
     )
+    vault_items = relationship(
+        "DigitalVaultItem", back_populates="product", cascade="all, delete-orphan"
+    )
+
+    @property
+    def is_spotify_service(self) -> bool:
+        return (self.service_type or "SPOTIFY_UPGRADE").upper() in (
+            "SPOTIFY_UPGRADE",
+            "SPOTIFY_PREMADE",
+        )
+
+    @property
+    def is_vpn_service(self) -> bool:
+        return (self.service_type or "").upper() == "VPN_ACCOUNT"
+
+    @property
+    def effective_requires_credentials(self) -> bool:
+        if (self.service_type or "").upper() == "SPOTIFY_UPGRADE":
+            return True
+        if (self.service_type or "").upper() == "VPN_ACCOUNT":
+            return False
+        return bool(self.requires_customer_credentials)
+
+    @property
+    def service_type_title_fa(self) -> str:
+        st = (self.service_type or "SPOTIFY_UPGRADE").upper()
+        mapping = {
+            "SPOTIFY_UPGRADE": "🎵 ارتقای اکانت شخصی اسپاتیفای",
+            "SPOTIFY_PREMADE": "🎧 اکانت آماده اسپاتیفای",
+            "VPN_ACCOUNT": "🛡️ اشتراک اختصاصی VPN",
+        }
+        return mapping.get(st, st)
+
+    @property
+    def duration_label_fa(self) -> str:
+        days = self.duration_days or 30
+        mapping = {
+            30: "۱ ماهه (۳۰ روز)",
+            60: "۲ ماهه (۶۰ روز)",
+            90: "۳ ماهه (۹۰ روز)",
+            180: "۶ ماهه (۱۸۰ روز)",
+            365: "۱ ساله (۳۶۵ روز)",
+        }
+        return mapping.get(days, f"{days} روزه")
 
     @property
     def display_image_url(self) -> str:
@@ -278,6 +334,8 @@ class Product(Base):
                 "visitor_price_irr": getattr(v, "visitor_price_irr", None),
                 "min_wholesale_quantity": v.min_wholesale_quantity,
                 "stock_quantity": v.stock_quantity,
+                "duration_days": getattr(v, "duration_days", None),
+                "traffic_gb": getattr(v, "traffic_gb", None),
                 "is_active": v.is_active,
             }
             for v in self.variations
@@ -325,6 +383,7 @@ class Product(Base):
         """True if countdown to sale launch is still in the future"""
         if self.sale_starts_at:
             from datetime import datetime, timezone
+
             now = datetime.now(timezone.utc).replace(tzinfo=None)
             return self.sale_starts_at > now
         return False
@@ -333,6 +392,7 @@ class Product(Base):
     def is_special_sale_active(self) -> bool:
         """True if product is on flash/special sale right now"""
         from datetime import datetime, timezone
+
         now = datetime.now(timezone.utc).replace(tzinfo=None)
         if self.sale_starts_at and self.sale_starts_at > now:
             return False

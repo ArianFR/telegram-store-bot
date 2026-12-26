@@ -114,7 +114,8 @@ def test_excel_exports_suite():
         assert "شماره سفارش" in headers_orders
         assert "وضعیت سفارش" in headers_orders
         assert "مبلغ نهایی فاکتور (تومان)" in headers_orders
-        assert "کد رهگیری / مشخصات ارسال" in headers_orders
+        assert "ایمیل اکانت اسپاتیفای" in headers_orders
+        assert "فمیلی اسپاتیفای" in headers_orders
 
         # Filtered orders export by status
         orders_filtered_res = client.get(
@@ -132,7 +133,9 @@ def test_excel_exports_suite():
             cookies=cookies,
         )
         assert orders_custom_cols_res.status_code == 200
-        wb_orders_custom = openpyxl.load_workbook(io.BytesIO(orders_custom_cols_res.content))
+        wb_orders_custom = openpyxl.load_workbook(
+            io.BytesIO(orders_custom_cols_res.content)
+        )
         ws_orders_custom = wb_orders_custom.active
         custom_order_headers = [
             ws_orders_custom.cell(row=1, column=col).value
@@ -150,7 +153,10 @@ def test_excel_exports_suite():
             cookies=cookies,
         )
         assert orders_today_res.status_code == 200
-        assert "attachment; filename=orders_report_today_" in orders_today_res.headers["content-disposition"]
+        assert (
+            "attachment; filename=orders_report_today_"
+            in orders_today_res.headers["content-disposition"]
+        )
 
         # 3.3 Test Text Export Endpoint (/admin/orders/export-text)
         text_export_res = client.post(
@@ -541,7 +547,15 @@ def test_product_catalog_telegram_text_formatting():
     p_var.variations = [v1, v2]
 
     # 1. Test standard block formatting
-    cols = ["id", "title", "category", "brand", "current_price_irr", "stock_quantity", "is_active"]
+    cols = [
+        "id",
+        "title",
+        "category",
+        "brand",
+        "current_price_irr",
+        "stock_quantity",
+        "is_active",
+    ]
     block_simple = format_product_telegram_block(p_simple, cols, 1)
     assert "هدفون بلوتوثی سونی" in block_simple
     assert "101" in block_simple
@@ -563,10 +577,13 @@ def test_product_catalog_telegram_text_formatting():
         mock_bot.send_message = AsyncMock(return_value=MagicMock())
 
         async with AsyncSessionLocal() as session:
-            with patch("app.services.reporting.get_supergroup_config", return_value={
-                "supergroup_id": -100123456789,
-                "topic_inventory_id": 55,
-            }):
+            with patch(
+                "app.services.reporting.get_supergroup_config",
+                return_value={
+                    "supergroup_id": -100123456789,
+                    "topic_inventory_id": 55,
+                },
+            ):
                 success, msg, count = await send_product_catalog_to_supergroup(
                     bot=mock_bot,
                     session=session,
@@ -613,17 +630,28 @@ def test_send_products_to_supergroup_endpoint():
         cookies = {"store_admin_session": login_res.cookies["store_admin_session"]}
 
         # Mock bot and supergroup send
-        with patch("app.services.reporting.send_supergroup_message_resilient", new_callable=AsyncMock) as mock_send:
+        with patch(
+            "app.services.reporting.send_supergroup_message_resilient",
+            new_callable=AsyncMock,
+        ) as mock_send:
             mock_send.return_value = MagicMock()
-            with patch("app.services.reporting.get_supergroup_config", return_value={
-                "supergroup_id": -100987654321,
-                "topic_inventory_id": 77,
-            }):
+            with patch(
+                "app.services.reporting.get_supergroup_config",
+                return_value={
+                    "supergroup_id": -100987654321,
+                    "topic_inventory_id": 77,
+                },
+            ):
                 # Call endpoint with JSON payload
                 res = client.post(
                     "/admin/products/send-to-supergroup",
                     json={
-                        "columns": ["id", "title", "current_price_irr", "stock_quantity"],
+                        "columns": [
+                            "id",
+                            "title",
+                            "current_price_irr",
+                            "stock_quantity",
+                        ],
                     },
                     cookies=cookies,
                 )
@@ -683,6 +711,5 @@ def test_import_semicolon_delimited_csv_with_persian_and_long_fields():
                 await session.commit()
 
         import asyncio
+
         asyncio.run(_verify_imported())
-
-

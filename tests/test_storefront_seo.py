@@ -203,6 +203,9 @@ class TestStorefrontSEO(unittest.IsolatedAsyncioTestCase):
             "address": "تهران، خیابان ولیعصر، کوچه بهار، پلاک ۱۰",
             "postal_code": "1999912345",
             "shipping_method_id": self.shipping_id,
+            "service_account_email": "seo-test@spotify.com",
+            "service_account_password": "TestPassword!123",
+            "service_account_mode": "EXISTING_ACCOUNT",
             "items": [{"product_id": self.product_id, "quantity": 2}],
             "customer_notes": "لطفا قبل از ارسال هماهنگ شود",
         }

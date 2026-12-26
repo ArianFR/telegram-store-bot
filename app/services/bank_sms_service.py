@@ -17,6 +17,7 @@ from app.services.reporting import (
     get_supergroup_config,
 )
 from app.services.gamification import award_loyalty_points
+from app.services.fulfillment_service import try_auto_fulfill_digital_order
 
 logger = logging.getLogger("store_bot.bank_sms")
 
@@ -207,17 +208,30 @@ class BankSMSService:
                         f"Could not notify customer about SMS auto-approval: {e}"
                     )
 
-            # Update topic message in Supergroup & send to Active Orders
+            # Update topic message in Supergroup & trigger Auto-Vault or Active Orders queue
+            auto_fulfilled = False
+            try:
+                auto_fulfilled = await try_auto_fulfill_digital_order(
+                    bot, db, matched_order.id
+                )
+            except Exception as e:
+                logger.warning(
+                    f"Auto-vault delivery check failed for SMS order {matched_order.id}: {e}"
+                )
+
             if bot:
                 try:
                     await update_receipt_status_in_group(
                         bot=bot,
                         session=db,
                         order=matched_order,
-                        new_status=OrderStatus.APPROVED,
+                        new_status=OrderStatus.SHIPPED
+                        if auto_fulfilled
+                        else OrderStatus.APPROVED,
                         admin_name=admin_tag,
                     )
-                    await send_active_order_card(bot, db, matched_order.id)
+                    if not auto_fulfilled:
+                        await send_active_order_card(bot, db, matched_order.id)
                     for p in low_stock_prods:
                         await send_low_stock_alert(bot, db, p)
                 except Exception as e:

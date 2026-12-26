@@ -36,9 +36,8 @@ from app.utils.security import (
     check_rate_limit,
 )
 from app.models.product import Category, Product, ProductVariation
-from app.models.shipping import ShippingMethod
 from app.models.user import User, CustomerType
-from app.models.order import Order, OrderItem, OrderStatus, infer_delivery_type_from_title
+from app.models.order import Order, OrderItem, OrderStatus
 from app.models.coupon import Coupon
 from app.models.review import Review
 from app.models.wishlist import WishlistItem
@@ -75,7 +74,7 @@ class StoreCartItem(BaseModel):
 class StoreOrderRequest(BaseModel):
     customer_name: str
     phone: str
-    address: str
+    address: Optional[str] = ""
     postal_code: Optional[str] = None
     customer_notes: Optional[str] = None
     shipping_method_id: Optional[int] = None
@@ -85,7 +84,19 @@ class StoreOrderRequest(BaseModel):
     latitude: Optional[float] = None
     longitude: Optional[float] = None
     location_url: Optional[str] = None
+    service_account_email: Optional[str] = None
+    service_account_password: Optional[str] = None
+    service_account_mode: Optional[str] = "EXISTING_ACCOUNT"
+    service_region_preference: Optional[str] = None
     items: List[StoreCartItem]
+
+
+class StoreCredentialUpdateRequest(BaseModel):
+    service_account_email: str
+    service_account_password: Optional[str] = None
+    service_account_mode: Optional[str] = "EXISTING_ACCOUNT"
+    service_region_preference: Optional[str] = None
+    phone: Optional[str] = None
 
 
 class StoreReviewRequest(BaseModel):
@@ -677,17 +688,10 @@ async def storefront_cart(request: Request, db: AsyncSession = Depends(get_db)):
 
 @router.get("/checkout", response_class=HTMLResponse)
 async def storefront_checkout(request: Request, db: AsyncSession = Depends(get_db)):
-    """Dedicated Order Checkout Page"""
+    """Dedicated Digital Order Checkout Page"""
     ctx = await get_common_context(request, db)
     ctx["current_route"] = "checkout"
-
-    # Shipping Methods
-    ship_res = await db.execute(
-        select(ShippingMethod)
-        .where(ShippingMethod.is_active.is_(True))
-        .order_by(ShippingMethod.sort_order, ShippingMethod.id)
-    )
-    ctx["shipping_methods"] = ship_res.scalars().all()
+    ctx["shipping_methods"] = []
 
     # Active crypto accounts check
     from app.models.card import BankCard
@@ -753,15 +757,10 @@ async def storefront_order_success(
             order.shipping_phone = (
                 order.shipping_phone[:4] + "***" + order.shipping_phone[-4:]
             )
-        if order.shipping_address:
-            order.shipping_address = (
-                order.shipping_address[:8] + "..."
-                if len(order.shipping_address) > 8
-                else "***"
-            )
         order.customer_notes = None
 
     ctx["order"] = order
+    ctx["is_owner"] = is_owner
     ctx["status_title"] = (
         OrderStatus(order.status).fa_title
         if order.status in OrderStatus._value2member_map_
@@ -829,12 +828,42 @@ async def storefront_order_tracking(
             else:
                 masked_phone = "***"
 
+            exp_fa = None
+            if getattr(o, "subscription_expires_at", None):
+                try:
+                    import jdatetime
+
+                    exp_fa = jdatetime.datetime.fromgregorian(
+                        datetime=o.subscription_expires_at
+                    ).strftime("%Y/%m/%d")
+                except Exception:
+                    exp_fa = o.subscription_expires_at.strftime("%Y/%m/%d")
+
             if is_exact_order:
                 display_name = o.shipping_full_name
-                tracking_code = o.tracking_code
+                raw_email = getattr(o, "service_account_email", None) or ""
+                if "@" in raw_email:
+                    u_part, d_part = raw_email.split("@", 1)
+                    masked_email = (
+                        (u_part[:2] + "***@" + d_part)
+                        if len(u_part) > 2
+                        else ("***@" + d_part)
+                    )
+                elif raw_email:
+                    masked_email = raw_email[:2] + "***"
+                else:
+                    masked_email = ""
+                delivered_creds = ""
+                if o.status == OrderStatus.SHIPPED.value:
+                    try:
+                        delivered_creds = o.decrypted_delivered_credentials
+                    except Exception:
+                        delivered_creds = ""
                 order_items = [
                     {
-                        "product_title": it.product.title if it.product else "کالا",
+                        "product_title": it.product.title
+                        if it.product
+                        else "سرویس دیجیتال",
                         "variation_title": it.variation.title if it.variation else None,
                         "quantity": it.quantity,
                         "unit_price_irr": it.unit_price_irr,
@@ -842,18 +871,15 @@ async def storefront_order_tracking(
                     for it in o.items
                 ]
             else:
-                # Mask name and omit item details for phone-number searches
+                # Never leak service_account_email or delivered_credentials on phone-number searches
                 parts = (o.shipping_full_name or "").strip().split()
                 display_name = (
                     f"{parts[0]} {parts[1][0]}."
                     if len(parts) > 1
                     else (parts[0][:3] + "***" if parts else "مشتری")
                 )
-                tracking_code = (
-                    (o.tracking_code[:3] + "****" + o.tracking_code[-2:])
-                    if (o.tracking_code and len(o.tracking_code) > 5)
-                    else "****"
-                )
+                masked_email = ""
+                delivered_creds = ""
                 order_items = []
 
             found_orders.append(
@@ -866,9 +892,13 @@ async def storefront_order_tracking(
                     "status_title": OrderStatus(o.status).fa_title
                     if o.status in OrderStatus._value2member_map_
                     else o.status,
-                    "tracking_code": tracking_code,
-                    "courier_name": o.courier_name,
-                    "courier_phone": o.courier_phone,
+                    "service_account_email": masked_email,
+                    "credential_issue_note": o.credential_issue_note
+                    if is_exact_order
+                    else None,
+                    "subscription_expires_at_fa": exp_fa if is_exact_order else None,
+                    "activation_note": o.shipping_note if is_exact_order else None,
+                    "delivered_credentials": delivered_creds,
                     "masked_phone": masked_phone,
                     "created_at_fa": o.created_at.strftime("%Y/%m/%d - %H:%M")
                     if o.created_at
@@ -893,6 +923,22 @@ async def storefront_order_tracking(
             )
             orders = q_res.scalars().all()
             for o in orders:
+                exp_fa = None
+                if getattr(o, "subscription_expires_at", None):
+                    try:
+                        import jdatetime
+
+                        exp_fa = jdatetime.datetime.fromgregorian(
+                            datetime=o.subscription_expires_at
+                        ).strftime("%Y/%m/%d")
+                    except Exception:
+                        exp_fa = o.subscription_expires_at.strftime("%Y/%m/%d")
+                delivered_creds = ""
+                if o.status == OrderStatus.SHIPPED.value:
+                    try:
+                        delivered_creds = o.decrypted_delivered_credentials
+                    except Exception:
+                        delivered_creds = ""
                 found_orders.append(
                     {
                         "id": o.id,
@@ -903,10 +949,16 @@ async def storefront_order_tracking(
                         "status_title": OrderStatus(o.status).fa_title
                         if o.status in OrderStatus._value2member_map_
                         else o.status,
-                        "tracking_code": o.tracking_code,
-                        "courier_name": o.courier_name,
-                        "courier_phone": o.courier_phone,
+                        "service_account_email": getattr(o, "service_account_email", "")
+                        or "",
+                        "credential_issue_note": getattr(
+                            o, "credential_issue_note", None
+                        ),
+                        "subscription_expires_at_fa": exp_fa,
+                        "activation_note": getattr(o, "shipping_note", None),
+                        "delivered_credentials": delivered_creds,
                         "masked_phone": o.shipping_phone or "",
+                        "is_exact_order": True,
                         "created_at_fa": o.created_at.strftime("%Y/%m/%d - %H:%M")
                         if o.created_at
                         else "-",
@@ -914,7 +966,7 @@ async def storefront_order_tracking(
                             {
                                 "product_title": it.product.title
                                 if it.product
-                                else "کالا",
+                                else "سرویس دیجیتال",
                                 "variation_title": it.variation.title
                                 if it.variation
                                 else None,
@@ -988,19 +1040,30 @@ async def store_create_order(
         raise HTTPException(
             status_code=400, detail="لطفاً نام و نام خانوادگی را وارد نمایید."
         )
-    address = sanitize_text(payload.address, max_length=500)
-    if not address:
-        raise HTTPException(
-            status_code=400, detail="لطفاً نشانی کامل پستی را وارد نمایید."
-        )
-    postal_code = (
-        sanitize_text(payload.postal_code, max_length=16)
-        if payload.postal_code
-        else None
-    )
     customer_notes = (
         sanitize_text(payload.customer_notes, max_length=500)
         if payload.customer_notes
+        else None
+    )
+
+    clean_service_email = (
+        sanitize_text(payload.service_account_email, max_length=255)
+        if payload.service_account_email
+        else ""
+    )
+    clean_service_mode = (
+        (payload.service_account_mode or "EXISTING_ACCOUNT").strip().upper()
+    )
+    if clean_service_mode not in (
+        "EXISTING_ACCOUNT",
+        "CREATE_NEW_ACCOUNT",
+        "NO_ACCOUNT_NEEDED",
+    ):
+        clean_service_mode = "EXISTING_ACCOUNT"
+    clean_service_pwd = (payload.service_account_password or "").strip()
+    clean_region_pref = (
+        sanitize_text(payload.service_region_preference, max_length=64)
+        if payload.service_region_preference
         else None
     )
 
@@ -1025,8 +1088,7 @@ async def store_create_order(
             telegram_id=assigned_tg_id,
             full_name=customer_name,
             phone_number=clean_phone,
-            address=address,
-            postal_code=postal_code,
+            spotify_email=clean_service_email or None,
             preferred_currency="IRT",
             customer_type=CustomerType.RETAIL.value,
             user_source="STOREFRONT_GUEST",
@@ -1039,10 +1101,8 @@ async def store_create_order(
             user.full_name = customer_name
         if clean_phone and not user.phone_number:
             user.phone_number = clean_phone
-        if address and not user.address:
-            user.address = address
-        if postal_code and not user.postal_code:
-            user.postal_code = postal_code
+        if clean_service_email:
+            user.spotify_email = clean_service_email
 
     # Link referral if provided and user doesn't already have a referrer
     if payload.referrer_code and not user.referrer_id:
@@ -1063,6 +1123,7 @@ async def store_create_order(
     # 3. Calculate item totals and create order items
     items_total = 0
     order_items = []
+    requires_credentials = False
 
     is_user_wholesale = user.is_wholesale
     is_user_visitor = user.is_visitor
@@ -1074,6 +1135,8 @@ async def store_create_order(
                 status_code=400,
                 detail=f"محصول با شناسه {item.product_id} در دسترس نیست",
             )
+        if prod.effective_requires_credentials:
+            requires_credentials = True
         if prod.is_sale_upcoming:
             raise HTTPException(
                 status_code=400,
@@ -1119,14 +1182,24 @@ async def store_create_order(
             )
         )
 
-    # 4. Shipping method & calculation
+    # Enforce Spotify account credentials when cart requires account upgrade
+    if requires_credentials:
+        if len(clean_service_email) < 4 or " " in clean_service_email:
+            raise HTTPException(
+                status_code=400,
+                detail="برای سفارش پرمیوم‌سازی اسپاتیفای، وارد کردن ایمیل یا یوزرنیم اکانت الزامی است.",
+            )
+        if clean_service_mode != "CREATE_NEW_ACCOUNT" and len(clean_service_pwd) < 4:
+            raise HTTPException(
+                status_code=400,
+                detail="لطفاً رمز عبور اکانت اسپاتیفای خود را وارد نمایید (یا گزینه ساخت اکانت جدید را انتخاب کنید).",
+            )
+    elif not payload.service_account_mode:
+        clean_service_mode = "NO_ACCOUNT_NEEDED"
+
+    # 4. Digital delivery: zero shipping cost
     shipping_cost = 0
-    shipping_title = "ارسال پستی"
-    if payload.shipping_method_id:
-        ship_method = await db.get(ShippingMethod, payload.shipping_method_id)
-        if ship_method and ship_method.is_active:
-            shipping_cost = ship_method.cost_irr or 0
-            shipping_title = ship_method.title
+    shipping_title = "تحویل دیجیتال"
 
     # 5. Coupon validation & discount
     discount_amount = 0
@@ -1169,23 +1242,16 @@ async def store_create_order(
 
     # 7. Create Order Record
     order_num = f"ORD-{datetime.now(timezone.utc).replace(tzinfo=None).strftime('%y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
-    deliv_type = infer_delivery_type_from_title(shipping_title)
-    clean_loc_url = sanitize_text(payload.location_url, max_length=500) if payload.location_url else None
-    if not clean_loc_url and payload.latitude is not None and payload.longitude is not None:
-        clean_loc_url = f"https://www.google.com/maps?q={payload.latitude},{payload.longitude}"
 
     order = Order(
         order_number=order_num,
         user_id=user.id,
         bank_card_id=assigned_card_id,
         items_total_irr=items_total,
-        shipping_cost_irr=shipping_cost,
-        shipping_method_id=payload.shipping_method_id,
-        shipping_method_title=shipping_title,
-        delivery_type=deliv_type,
-        shipping_latitude=payload.latitude,
-        shipping_longitude=payload.longitude,
-        shipping_location_url=clean_loc_url,
+        shipping_cost_irr=0,
+        shipping_method_id=None,
+        shipping_method_title="تحویل دیجیتال",
+        delivery_type="DIGITAL",
         discount_amount_irr=discount_amount,
         coupon_id=coupon_id,
         coupon_code=payload.coupon_code.strip().upper() if coupon_id else None,
@@ -1197,10 +1263,13 @@ async def store_create_order(
         is_inventory_deducted=True,
         shipping_full_name=customer_name,
         shipping_phone=clean_phone,
-        shipping_address=address,
-        shipping_postal_code=postal_code,
+        service_account_email=clean_service_email or None,
+        service_account_mode=clean_service_mode,
+        service_region_preference=clean_region_pref,
         customer_notes=customer_notes,
     )
+    if clean_service_pwd:
+        order.set_service_password(clean_service_pwd)
     db.add(order)
     await db.flush()
 
@@ -1396,6 +1465,113 @@ async def store_submit_txid(
     return {
         "success": True,
         "message": "هش تراکنش با موفقیت ثبت و در صف بررسی قرار گرفت",
+    }
+
+
+@router.post("/api/store/orders/{order_number}/update-credentials")
+async def store_update_order_credentials(
+    order_number: str,
+    request: Request,
+    payload: StoreCredentialUpdateRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Allow authenticated customer or matching phone owner to update Spotify account credentials for NEED_ACTION orders."""
+    client_ip = get_client_ip(request)
+    is_allowed, _ = await check_rate_limit(
+        f"cred_update:{client_ip}", limit=10, period_seconds=60
+    )
+    if not is_allowed:
+        raise HTTPException(status_code=429, detail="تعداد تلاش بیش از حد مجاز است.")
+
+    res = await db.execute(
+        select(Order)
+        .options(selectinload(Order.user))
+        .where(Order.order_number == order_number.strip())
+    )
+    order = res.scalar_one_or_none()
+    if not order:
+        raise HTTPException(status_code=404, detail="سفارش یافت نشد")
+
+    from app.web.routes.customer_auth import (
+        CUSTOMER_COOKIE_NAME,
+        verify_customer_session_token,
+    )
+
+    is_authorized = False
+    c_cookie = request.cookies.get(CUSTOMER_COOKIE_NAME)
+    if c_cookie:
+        c_uid = verify_customer_session_token(c_cookie)
+        if c_uid and c_uid == order.user_id:
+            is_authorized = True
+
+    if not is_authorized:
+        norm_in = validate_iranian_phone(payload.phone)
+        norm_order = (
+            validate_iranian_phone(order.shipping_phone)
+            or (order.shipping_phone or "").strip()
+        )
+        if norm_in and norm_order and norm_in == norm_order:
+            is_authorized = True
+        elif request.cookies.get("last_order_num") == order.order_number:
+            is_authorized = True
+
+    if not is_authorized:
+        raise HTTPException(
+            status_code=403,
+            detail="برای ویرایش اطلاعات اکانت، لطفاً شماره موبایل ثبت‌شده در سفارش را صحیح وارد کنید یا وارد حساب کاربری شوید.",
+        )
+
+    if order.status not in [
+        OrderStatus.NEED_ACTION.value,
+        OrderStatus.APPROVED.value,
+        OrderStatus.PENDING_PAYMENT.value,
+        OrderStatus.PENDING_APPROVAL.value,
+    ]:
+        raise HTTPException(
+            status_code=400,
+            detail="وضعیت فعلی سفارش اجازه تغییر اطلاعات اکانت را نمی‌دهد.",
+        )
+
+    clean_email = sanitize_text(payload.service_account_email, max_length=255)
+    clean_mode = (payload.service_account_mode or "EXISTING_ACCOUNT").strip().upper()
+    if clean_mode not in ("EXISTING_ACCOUNT", "CREATE_NEW_ACCOUNT"):
+        clean_mode = "EXISTING_ACCOUNT"
+    clean_pwd = (payload.service_account_password or "").strip()
+
+    if len(clean_email) < 4 or " " in clean_email:
+        raise HTTPException(status_code=400, detail="ایمیل اکانت اسپاتیفای معتبر نیست.")
+    if clean_mode != "CREATE_NEW_ACCOUNT" and len(clean_pwd) < 4:
+        raise HTTPException(
+            status_code=400, detail="رمز عبور اکانت اسپاتیفای را وارد نمایید."
+        )
+
+    order.service_account_email = clean_email
+    order.service_account_mode = clean_mode
+    if payload.service_region_preference is not None:
+        order.service_region_preference = sanitize_text(
+            payload.service_region_preference, max_length=64
+        )
+    if clean_pwd:
+        order.set_service_password(clean_pwd)
+    if order.user:
+        order.user.spotify_email = clean_email
+
+    if order.status == OrderStatus.NEED_ACTION.value:
+        order.status = OrderStatus.APPROVED.value
+    order.credential_issue_note = None
+    await db.commit()
+
+    try:
+        from app.services.reporting import send_active_order_card
+
+        await send_active_order_card(bot, db, order.id)
+    except Exception:
+        pass
+
+    return {
+        "success": True,
+        "status": order.status,
+        "message": "اطلاعات اکانت اسپاتیفای بروزرسانی شد و سفارش مجدداً در صف فعالسازی قرار گرفت.",
     }
 
 

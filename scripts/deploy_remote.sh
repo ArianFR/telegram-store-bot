@@ -3,7 +3,7 @@
 # Telegram Store Bot - Zero-Data-Loss Remote Deployment Script
 # ==============================================================================
 # Usage:
-#   ./scripts/deploy_remote.sh doodkade   # Deploy smokeshop branch to /opt/doodkade
+#   ./scripts/deploy_remote.sh spotibuy   # Deploy spotibuy branch to /opt/doodkade
 #   ./scripts/deploy_remote.sh petshop    # Deploy petshop branch to /opt/petshop
 #   ./scripts/deploy_remote.sh all        # Deploy both stores
 # ==============================================================================
@@ -54,12 +54,15 @@ deploy_store() {
 
     # 3. Sync files safely without overwriting sensitive data
     log_info "Step 3: Syncing files via rsync (safely preserving .env, data, uploads)..."
-    rsync -avz \
+    rsync -avz --delete \
         --exclude='.env' \
         --exclude='data/' \
         --exclude='uploads/' \
         --exclude='__pycache__/' \
+        --exclude='*.pyc' \
+        --exclude='.git/' \
         --exclude='.agents/' \
+        --exclude='graphify-out/' \
         --exclude='prototype_frontend/' \
         "${TEMP_DIR}/" "${SERVER_USER}@${SERVER_IP}:${REMOTE_PATH}/"
 
@@ -88,18 +91,18 @@ deploy_store() {
 cd "$(git rev-parse --show-toplevel)"
 
 case "${TARGET}" in
-    doodkade|smokeshop)
-        deploy_store "doodkade" "smokeshop" "/opt/doodkade"
+    doodkade|spotibuy|smokeshop)
+        deploy_store "doodkade" "spotibuy" "/opt/doodkade"
         ;;
     petshop|maneli)
         deploy_store "petshop" "petshop" "/opt/petshop"
         ;;
     all)
-        deploy_store "doodkade" "smokeshop" "/opt/doodkade"
+        deploy_store "doodkade" "spotibuy" "/opt/doodkade"
         deploy_store "petshop" "petshop" "/opt/petshop"
         ;;
     *)
-        log_error "Unknown target: ${TARGET}. Use 'doodkade', 'petshop', or 'all'."
+        log_error "Unknown target: ${TARGET}. Use 'spotibuy', 'doodkade', 'petshop', or 'all'."
         exit 1
         ;;
 esac

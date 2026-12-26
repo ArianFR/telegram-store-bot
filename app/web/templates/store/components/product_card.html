@@ -1,5 +1,5 @@
 <article class="product-card bg-white border-3 border-black p-3 sm:p-4 hover:shadow-[6px_6px_0px_#000] transition-all duration-200 flex flex-col justify-between group relative h-full" data-product-id="{{ product.id }}">
-  
+
   <!-- Image Container & Action Badges -->
   <div class="relative w-full aspect-square bg-brutalGray border-2 border-black overflow-hidden mb-3 flex items-center justify-center p-3">
     <!-- Badges -->
@@ -20,6 +20,9 @@
       {% elif product.is_low_stock %}
         <span class="bg-brutalYellow text-black border-2 border-black text-[10px] font-black px-1.5 py-0.5">موجودی محدود</span>
       {% endif %}
+      <span class="bg-[#121212] text-[#1ED760] border-2 border-black text-[10px] font-black px-1.5 py-0.5">
+        {{ product.duration_label_fa }}
+      </span>
     </div>
 
     <!-- Wishlist Button -->
@@ -56,6 +59,13 @@
           {{ product.title }}
         </a>
       </h3>
+      <div class="mt-1.5 flex flex-wrap gap-1">
+        {% if product.effective_requires_credentials %}
+          <span class="text-[10px] font-black px-1.5 py-0.5 bg-[#1DB954]/15 border border-black text-black">🔑 نیازمند اکانت شما</span>
+        {% else %}
+          <span class="text-[10px] font-black px-1.5 py-0.5 bg-sky-100 border border-black text-sky-950">⚡ تحویل آنی بدون رمز</span>
+        {% endif %}
+      </div>
     </div>
 
     <!-- Pricing & Add to Cart -->
@@ -117,7 +127,9 @@
                   title: '{{ product.title|replace('\'', '\\\'') }}',
                   price: {{ product.current_price_irr or 0 }},
                   image: '{{ product.image_url or '/static/images/default-product.png' }}',
-                  max_stock: {{ product.stock_quantity or 99 }}
+                  max_stock: {{ product.stock_quantity or 99 }},
+                  requires_credentials: {{ 'true' if product.effective_requires_credentials else 'false' }},
+                  service_type: '{{ product.service_type or 'SPOTIFY_UPGRADE' }}'
                 })"
                 class="w-full py-2 px-3 border-2 border-black bg-black hover:bg-brutalYellow text-white hover:text-black text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer active:translate-x-0.5 active:translate-y-0.5 shadow-[2px_2px_0px_#000]">
           <i class="ri-shopping-cart-2-line text-sm"></i>

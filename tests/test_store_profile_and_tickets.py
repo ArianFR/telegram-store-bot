@@ -1,11 +1,9 @@
 import unittest
-from sqlalchemy.future import select
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from fastapi.testclient import TestClient
 
 from app.database import Base, get_db
 from app.models.user import User, CustomerType
-from app.models.ticket import Ticket, TicketMessage, TicketStatus, TicketPriority
 from app.web.routes.customer_auth import (
     generate_customer_session_token,
     CUSTOMER_COOKIE_NAME,
@@ -59,8 +57,7 @@ class TestStoreProfileAndTickets(unittest.IsolatedAsyncioTestCase):
         payload = {
             "full_name": "آریان فرنیا",
             "phone_number": "09121112233",
-            "address": "تهران، میرداماد، پلاک ۱، واحد ۴",
-            "postal_code": "1987654321",
+            "spotify_email": "arian@spotify.com",
         }
         resp = self.client.post("/api/customer/profile", json=payload)
         self.assertEqual(resp.status_code, 200)
@@ -68,14 +65,13 @@ class TestStoreProfileAndTickets(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(data["success"])
         self.assertEqual(data["customer"]["full_name"], "آریان فرنیا")
         self.assertEqual(data["customer"]["phone_number"], "09121112233")
-        self.assertEqual(data["customer"]["address"], "تهران، میرداماد، پلاک ۱، واحد ۴")
-        self.assertEqual(data["customer"]["postal_code"], "1987654321")
+        self.assertEqual(data["customer"]["spotify_email"], "arian@spotify.com")
 
         # Verify DB
         async with self.session_factory() as session:
             u = await session.get(User, self.user_id)
             self.assertEqual(u.full_name, "آریان فرنیا")
-            self.assertEqual(u.address, "تهران، میرداماد، پلاک ۱، واحد ۴")
+            self.assertEqual(u.spotify_email, "arian@spotify.com")
 
     async def test_customer_ticket_lifecycle(self):
         # 1. Create ticket
@@ -100,11 +96,15 @@ class TestStoreProfileAndTickets(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(ticket["subject"], "پیگیری سفارش شماره ۱۰۰")
         self.assertEqual(ticket["status"], "OPEN")
         self.assertEqual(len(ticket["messages"]), 1)
-        self.assertEqual(ticket["messages"][0]["message"], "سلام، لطفا کد رهگیری پست را بفرمایید.")
+        self.assertEqual(
+            ticket["messages"][0]["message"], "سلام، لطفا کد رهگیری پست را بفرمایید."
+        )
 
         # 3. Reply to ticket
         reply_payload = {"message": "ممنون، منتظر پاسخ شما هستم."}
-        resp = self.client.post(f"/api/customer/tickets/{ticket_id}/reply", json=reply_payload)
+        resp = self.client.post(
+            f"/api/customer/tickets/{ticket_id}/reply", json=reply_payload
+        )
         self.assertEqual(resp.status_code, 200)
         self.assertTrue(resp.json()["success"])
 
@@ -112,12 +112,14 @@ class TestStoreProfileAndTickets(unittest.IsolatedAsyncioTestCase):
         resp = self.client.get(f"/api/customer/tickets/{ticket_id}")
         t_data = resp.json()
         self.assertEqual(len(t_data["ticket"]["messages"]), 2)
-        self.assertEqual(t_data["ticket"]["messages"][1]["message"], "ممنون، منتظر پاسخ شما هستم.")
+        self.assertEqual(
+            t_data["ticket"]["messages"][1]["message"], "ممنون، منتظر پاسخ شما هستم."
+        )
 
     async def test_my_account_page_renders_with_tabs(self):
         resp = self.client.get("/my-account")
         self.assertEqual(resp.status_code, 200)
-        self.assertIn("مشخصات و نشانی من", resp.text)
+        self.assertIn("مشخصات و اسپاتیفای", resp.text)
         self.assertIn("پشتیبانی و تیکت‌ها", resp.text)
         self.assertIn("tab-pane-profile", resp.text)
         self.assertIn("tab-pane-tickets", resp.text)

@@ -57,29 +57,14 @@ class TestWebAdminAPI(unittest.TestCase):
             self.assertIn("shipping_methods", boot_data)
             self.assertIn("eur_rate", boot_data)
             self.assertIn("active_gateways", boot_data)
-            self.assertGreaterEqual(len(boot_data["shipping_methods"]), 1)
+            self.assertEqual(boot_data["shipping_methods"], [])
 
-            # 7. Test Admin Shipping Management
-            ship_res = client.get(
-                "/admin/shipping", cookies={"store_admin_session": cookie_val}
+            # 7. Test Admin Spotify Family Management (replaces old physical shipping)
+            fam_res = client.get(
+                "/admin/families", cookies={"store_admin_session": cookie_val}
             )
-            self.assertEqual(ship_res.status_code, 200)
-            self.assertIn("روش‌های ارسال و کرایه حمل", ship_res.text)
-
-            # Add new shipping method
-            add_ship = client.post(
-                "/admin/shipping/add",
-                cookies={"store_admin_session": cookie_val},
-                data={
-                    "title": "ارسال با تیپاکس",
-                    "cost_irr": 75000,
-                    "description": "پس‌کرایه به سراسر کشور",
-                    "sort_order": 5,
-                    "is_active": "true",
-                },
-                follow_redirects=False,
-            )
-            self.assertEqual(add_ship.status_code, 302)
+            self.assertEqual(fam_res.status_code, 200)
+            self.assertIn("فمیلی", fam_res.text)
 
             # 8. Test Admin Categorized Payment Accounts (PayPal, Visa, MasterCard)
             cards_res = client.get(

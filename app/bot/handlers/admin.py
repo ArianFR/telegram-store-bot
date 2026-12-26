@@ -695,33 +695,66 @@ async def handle_pricing_info_msg(message: Message):
     await message.answer(text, parse_mode="HTML")
 
 
-@router.message(F.text == "⚠️ هشدار کسری موجودی انبار")
+@router.message(F.text.in_(["⚠️ وضعیت ظرفیت فمیلی و مخزن", "⚠️ هشدار کسری موجودی انبار"]))
 async def handle_stock_alerts_msg(message: Message):
     if not (await check_is_admin(message.from_user.id)):
         return
     async with get_session_context() as session:
+        from app.models.family import SpotifyFamily
+        from app.models.subscription import DigitalVaultItem
+        from sqlalchemy.orm import selectinload
+
         low_stock_res = await session.execute(
             select(Product)
-            .where(Product.stock_quantity <= 3)
+            .where(Product.stock_quantity <= 3, Product.is_active.is_(True))
             .order_by(Product.stock_quantity.asc())
         )
         low_products = low_stock_res.scalars().all()
 
-    if not low_products:
-        await message.answer(
-            "✅ وضعیت انبار عالی است! هیچ کالایی با کسری یا اتمام موجودی وجود ندارد."
+        fam_res = await session.execute(
+            select(SpotifyFamily).options(selectinload(SpotifyFamily.members))
         )
-        return
+        families = fam_res.scalars().all()
 
-    text = f"⚠️ <b>تعداد {len(low_products)} کالا با کسری یا اتمام موجودی:</b>\n━━━━━━━━━━━━━━━━━━━\n"
-    for p in low_products:
-        status_tag = (
-            "❌ اتمام موجودی (۰ عدد)"
-            if p.stock_quantity <= 0
-            else f"⚠️ موجودی کم ({p.stock_quantity} عدد)"
+        vault_unused = (
+            await session.execute(
+                select(func.count(DigitalVaultItem.id)).where(
+                    DigitalVaultItem.is_used.is_(False)
+                )
+            )
+        ).scalar() or 0
+
+    lines = ["🎧 <b>گزارش وضعیت ظرفیت فمیلی‌ها و مخزن VPN</b>", "━━━━━━━━━━━━━━━━━━━"]
+    if families:
+        total_slots = sum(f.max_members or 5 for f in families if f.status == "ACTIVE")
+        free_slots = sum(f.free_slots for f in families if f.status == "ACTIVE")
+        lines.append(
+            f"👨‍👩‍👧‍👦 <b>فمیلی‌های فعال:</b> {len(families)} فمیلی | اسلات آزاد: <b>{free_slots} از {total_slots}</b>"
         )
-        text += f"▫️ <b>{p.title}</b>: {status_tag}\n"
-    await message.answer(text, parse_mode="HTML")
+        for f in families[:8]:
+            lines.append(
+                f"  ▫️ {f.name}: {f.members_count}/{f.max_members} عضو ({f.free_slots} آزاد)"
+            )
+    else:
+        lines.append("👨‍👩‍👧‍👦 هیچ فمیلی اسپاتیفای تعریف نشده است.")
+
+    lines.append(
+        f"\n🔐 <b>کانفیگ / اکانت آماده موجود در مخزن:</b> <b>{vault_unused} عدد</b>"
+    )
+
+    if low_products:
+        lines.append(f"\n⚠️ <b>پلن‌های با موجودی کم ({len(low_products)} مورد):</b>")
+        for p in low_products:
+            status_tag = (
+                "❌ ناموجود (۰)"
+                if p.stock_quantity <= 0
+                else f"⚠️ {p.stock_quantity} عدد"
+            )
+            lines.append(f"  ▫️ <b>{p.title}</b>: {status_tag}")
+    else:
+        lines.append("\n✅ موجودی همه پلن‌ها و اشتراک‌ها در وضعیت مطلوب است.")
+
+    await message.answer("\n".join(lines), parse_mode="HTML")
 
 
 @router.callback_query(F.data == "admin_home")

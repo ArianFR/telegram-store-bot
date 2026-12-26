@@ -16,27 +16,24 @@ from sqlalchemy.orm import selectinload
 from app.config import settings
 from app.database import get_session_context
 from app.models.user import User, CustomerType
-from app.models.shipping import ShippingMethod
 from app.models.order import (
     Order,
     OrderItem,
     OrderStatus,
-    infer_delivery_type_from_title,
 )
 from app.models.wallet import WalletTransaction, WalletTransactionType
 from app.models.coupon import Coupon
 from app.bot.states import CheckoutStates
 from app.bot.handlers.cart import get_cart_details
 from app.bot.keyboards.inline import (
-    get_shipping_methods_keyboard,
     get_international_gateways_keyboard,
 )
-from app.services.round_robin import get_next_bank_card, get_next_payment_account
+from app.services.round_robin import get_next_payment_account
 from app.services.currency import get_pricing_config, get_eur_rate
-from app.services.inventory import check_cart_stock
 from app.services.reporting import send_new_order_alert, send_receipt_for_approval
 from app.services.crypto_gateway import CryptoGatewayService
 from app.services.checkout_service import process_full_wallet_payment
+from app.services.fulfillment_service import cart_requires_spotify_credentials
 
 logger = logging.getLogger("store_bot.checkout")
 router = Router(name="checkout_router")
@@ -63,9 +60,9 @@ async def cb_start_checkout(query: CallbackQuery, state: FSMContext):
     )
     kb = InlineKeyboardMarkup(inline_keyboard=[[btn]])
     await query.message.answer(
-        f"🛍️ <b>تکمیل خرید و پرداخت</b>\n\n"
-        f"فرایند تسویه‌حساب، ثبت آدرس و لوکیشن تحویل پیک، و پرداخت هوشمند در <b>مینی‌اپ تلگرام</b> با سرعت و امنیت بالا انجام می‌شود.\n\n"
-        f"👇 برای تکمیل خرید روی دکمه زیر ضربه بزنید:",
+        "🎧 <b>تکمیل خرید و فعالسازی اشتراک</b>\n\n"
+        "فرایند تسویه‌حساب، ثبت ایمیل/اطلاعات اکانت اسپاتیفای (در صورت نیاز) و دریافت آنی اشتراک‌های VPN در <b>مینی‌اپ تلگرام</b> با سرعت و امنیت بالا انجام می‌شود.\n\n"
+        "👇 برای تکمیل خرید روی دکمه زیر ضربه بزنید:",
         reply_markup=kb,
         parse_mode="HTML",
     )
@@ -82,9 +79,9 @@ async def process_name(message: Message, state: FSMContext):
     await state.update_data(shipping_name=name)
     await state.set_state(CheckoutStates.waiting_for_phone)
     await message.answer(
-        "📞 <b>مرحله ۲ از ۴: شماره تماس</b>\n"
+        "📞 <b>مرحله ۲: شماره تماس</b>\n"
         "━━━━━━━━━━━━━━━━━━━\n"
-        "لطفاً <b>شماره موبایل</b> در دسترس تحویل‌گیرنده (جهت هماهنگی ارسال) را وارد کنید:\n"
+        "لطفاً <b>شماره موبایل</b> خود را (جهت اطلاع‌رسانی و پیگیری اشتراک) وارد کنید:\n"
         "<i>(مثال: 09123456789)</i>"
     )
 
@@ -100,217 +97,106 @@ async def process_phone(message: Message, state: FSMContext):
         return
 
     await state.update_data(shipping_phone=phone)
-    await state.set_state(CheckoutStates.waiting_for_address)
-    await message.answer(
-        "📍 <b>مرحله ۳ از ۴: آدرس دقیق پستی</b>\n"
-        "━━━━━━━━━━━━━━━━━━━\n"
-        "لطفاً استان، شهر، خیابان، کوچه، پلاک و واحد خود را به طور کامل بنویسید:"
-    )
-
-
-@router.message(CheckoutStates.waiting_for_address)
-async def process_address(message: Message, state: FSMContext):
-    addr = message.text.strip()
-    if len(addr) < 8:
-        await message.answer("لطفاً آدرس پستی را با جزییات کامل‌تری وارد نمایید:")
-        return
-
-    await state.update_data(shipping_address=addr)
-    await state.set_state(CheckoutStates.waiting_for_postal_code)
-    await message.answer(
-        "📮 <b>مرحله ۴ از ۴: کد پستی ده‌رقمی</b>\n"
-        "━━━━━━━━━━━━━━━━━━━\n"
-        "لطفاً <b>کد پستی ۱۰ رقمی</b> مقصد را وارد نمایید (در صورت نداشتن، عدد 0 را بفرستید):"
-    )
-
-
-@router.message(CheckoutStates.waiting_for_postal_code)
-async def process_postal_code(message: Message, state: FSMContext):
-    postal_code = message.text.strip()
-    await state.update_data(shipping_postal_code=postal_code)
-
-    # Fetch active shipping methods
-    async with get_session_context() as session:
-        res = await session.execute(
-            select(ShippingMethod)
-            .where(ShippingMethod.is_active.is_(True))
-            .order_by(ShippingMethod.sort_order, ShippingMethod.id)
-        )
-        shipping_methods = res.scalars().all()
-
-    if shipping_methods:
-        await state.set_state(CheckoutStates.waiting_for_shipping_method)
-        kb = get_shipping_methods_keyboard(shipping_methods)
-        await message.answer(
-            "🚚 <b>مرحله ۵ از ۵: روش ارسال سفارش</b>\n"
-            "━━━━━━━━━━━━━━━━━━━\n"
-            "لطفاً نحوه ارسال مرسوله خود را انتخاب فرمایید:",
-            reply_markup=kb,
-        )
-        return
-
-    # Fallback if no shipping methods defined
     data = await state.get_data()
     cart = data.get("cart", {})
-    items, items_total = await get_cart_details(cart)
+    items, items_total = await get_cart_details(
+        cart, user_telegram_id=message.from_user.id
+    )
     if not items:
         await message.answer("سبد خرید شما خالی است. لطفاً از منو دوباره شروع کنید.")
         await state.clear()
         return
 
     async with get_session_context() as session:
-        card = await get_next_bank_card(session)
-        if not card:
-            await message.answer(
-                "⚠️ هیچ کارت بانکی فعالی در سیستم موجود نیست. به پشتیبانی پیام دهید."
-            )
-            await state.clear()
-            return
-
-    await state.update_data(
-        shipping_method_id=None,
-        shipping_method_title="ارسال استاندارد",
-        shipping_cost=0,
-        items_total=items_total,
-        final_total=items_total,
-        assigned_card_id=card.id,
-    )
-    await state.set_state(CheckoutStates.waiting_for_receipt_photo)
-
-    iban_text = f"\n🔹 شماره شبا: <code>{card.iban}</code>" if card.iban else ""
-    payment_instruction = (
-        "💳 <b>اطلاعات پرداخت و شماره کارت اختصاصی</b>\n"
-        "━━━━━━━━━━━━━━━━━━━\n"
-        f"💰 <b>مبلغ قابل پرداخت:</b> <b>{items_total:,.0f} تومان</b>\n\n"
-        f"🏦 <b>بانک:</b> {card.bank_name}\n"
-        f"👤 <b>صاحب حساب:</b> {card.cardholder_name}\n"
-        f"💳 <b>شماره کارت:</b>\n"
-        f"<code>{card.card_number}</code>\n"
-        f"<i>(روی شماره کارت ضربه بزنید تا کپی شود)</i>\n"
-        f"{iban_text}\n"
-        "━━━━━━━━━━━━━━━━━━━\n"
-        "📸 <b>دستورالعمل نهایی:</b>\n"
-        "۱. مبلغ فوق را به شماره کارت بالا واریز کنید.\n"
-        "۲. سپس <b>تصویر فیش یا اسکرین‌شات رسید واریزی</b> را همینجا ارسال فرمایید."
-    )
-    await message.answer(payment_instruction)
-
-
-@router.callback_query(
-    CheckoutStates.waiting_for_shipping_method, F.data.startswith("ship_method:")
-)
-async def process_shipping_method_choice(query: CallbackQuery, state: FSMContext):
-    """Handle shipping method selection callback with multi-currency routing"""
-    method_id = int(query.data.split(":")[1])
-
-    async with get_session_context() as session:
-        method = await session.get(ShippingMethod, method_id)
-        if not method:
-            await query.answer("روش ارسال یافت نشد!", show_alert=True)
-            return
-
         u_res = await session.execute(
-            select(User).where(User.telegram_id == query.from_user.id)
+            select(User).where(User.telegram_id == message.from_user.id)
         )
         user = u_res.scalar_one_or_none()
         currency = user.preferred_currency if user else "IRT"
-
-    data = await state.get_data()
-    cart = data.get("cart", {})
-    items, items_total = await get_cart_details(cart)
-    shipping_cost = method.cost_irr
-    final_total = items_total + shipping_cost
+        cart_tuples = [
+            (it["product_id"], it["quantity"], it.get("variation_id")) for it in items
+        ]
+        needs_creds = await cart_requires_spotify_credentials(session, cart_tuples)
 
     await state.update_data(
-        shipping_method_id=method.id,
-        shipping_method_title=method.title,
-        shipping_cost=shipping_cost,
+        shipping_method_id=None,
+        shipping_method_title="تحویل دیجیتال",
+        shipping_cost=0,
         items_total=items_total,
-        final_total=final_total,
+        final_total=items_total,
         currency=currency,
     )
 
-    deliv_type = infer_delivery_type_from_title(method.title)
-    if deliv_type == "COURIER":
-        await state.set_state(CheckoutStates.waiting_for_location)
-        from aiogram.types import ReplyKeyboardMarkup, KeyboardButton
-        loc_kb = ReplyKeyboardMarkup(
-            keyboard=[
-                [KeyboardButton(text="📍 ارسال لوکیشن من", request_location=True)],
-                [KeyboardButton(text="⏭ رد کردن و استفاده از آدرس متنی")],
-            ],
-            resize_keyboard=True,
-            one_time_keyboard=True,
-        )
-        msg_text = (
-            "📍 <b>مرحله ۵: موقعیت مکانی تحویل (ویژه ارسال با پیک)</b>\n"
+    if needs_creds:
+        await state.set_state(CheckoutStates.waiting_for_service_email)
+        await message.answer(
+            "🎵 <b>مرحله ۳ از ۴: ایمیل اکانت اسپاتیفای</b>\n"
             "━━━━━━━━━━━━━━━━━━━\n"
-            "روش ارسال انتخابی شما <b>پیک موتوری</b> است.\n"
-            "جهت تحویل سریع‌تر و بدون تماس اضافه راننده، لطفاً موقعیت مکانی (لوکیشن) خود را ارسال فرمایید:\n\n"
-            "▫️ روی دکمه‌ی «📍 ارسال لوکیشن من» زیر ضربه بزنید.\n"
-            "▫️ یا لینک لوکیشن (از نشان، بلد یا گوگل‌مپ) را ارسال فرمایید.\n"
-            "▫️ یا روی «⏭ رد کردن» بزنید تا بر اساس نشانی متنی ارسال شود."
+            "برای پرمیوم‌سازی اسپاتیفای، لطفاً <b>ایمیل یا یوزرنیم اکانت اسپاتیفای</b> خود را وارد نمایید:\n"
+            "<i>(توجه: اکانت شما نباید با لاگین مستقیم گوگل بدون پسورد باشد یا در ۱۲ ماه گذشته عضو فمیلی دیگری بوده باشد)</i>"
         )
-        await query.message.answer(msg_text, reply_markup=loc_kb)
-        await query.answer()
         return
 
-    # Non-courier -> continue directly to payment
-    await continue_to_payment(query.message, state, query.from_user.id)
-    await query.answer()
-
-
-@router.message(CheckoutStates.waiting_for_location)
-async def process_courier_location(message: Message, state: FSMContext):
-    """Handle location message (GPS or text link) for courier delivery"""
-    from aiogram.types import ReplyKeyboardRemove
-    lat = None
-    lng = None
-    loc_url = None
-
-    if message.location:
-        lat = message.location.latitude
-        lng = message.location.longitude
-        loc_url = f"https://www.google.com/maps?q={lat},{lng}"
-    elif message.text:
-        txt = message.text.strip()
-        if "رد کردن" not in txt:
-            import re
-            coord_match = re.search(r"(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)", txt)
-            if coord_match:
-                try:
-                    lat = float(coord_match.group(1))
-                    lng = float(coord_match.group(2))
-                    loc_url = f"https://www.google.com/maps?q={lat},{lng}"
-                except ValueError:
-                    loc_url = txt
-            else:
-                loc_url = txt
-
-    if lat is not None or lng is not None or loc_url is not None:
-        await state.update_data(
-            shipping_latitude=lat,
-            shipping_longitude=lng,
-            shipping_location_url=loc_url,
-        )
-        ack = "📍 <b>موقعیت مکانی شما برای ارسال پیک با موفقیت ثبت شد.</b>"
-    else:
-        ack = "👌 <b>سفارش بر اساس نشانی متنی شما ارسال خواهد شد.</b>"
-
-    await message.answer(ack, reply_markup=ReplyKeyboardRemove())
+    await state.update_data(
+        service_account_mode="NO_ACCOUNT_NEEDED",
+        service_account_email=None,
+        service_account_password=None,
+    )
     await continue_to_payment(message, state, message.from_user.id)
 
 
-async def continue_to_payment(target_message: Message, state: FSMContext, user_tg_id: int):
+@router.message(CheckoutStates.waiting_for_service_email)
+async def process_service_email(message: Message, state: FSMContext):
+    email = message.text.strip()
+    if len(email) < 4 or " " in email:
+        await message.answer(
+            "ایمیل یا نام کاربری اسپاتیفای معتبر نیست. لطفاً ایمیل صحیح اکانت را بدون فاصله وارد نمایید:"
+        )
+        return
+
+    await state.update_data(service_account_email=email)
+    await state.set_state(CheckoutStates.waiting_for_service_password)
+    await message.answer(
+        "🔑 <b>مرحله ۴ از ۴: رمز عبور اکانت اسپاتیفای</b>\n"
+        "━━━━━━━━━━━━━━━━━━━\n"
+        "لطفاً <b>رمز عبور فعلی اکانت اسپاتیفای</b> خود را ارسال کنید (اطلاعات شما به صورت رمزنگاری‌شده نگهداری می‌شود).\n\n"
+        "💡 <i>اگر می‌خواهید روی همین ایمیل یک اکانت جدید برای شما بسازیم، عبارت <code>NEW</code> را بفرستید.</i>"
+    )
+
+
+@router.message(CheckoutStates.waiting_for_service_password)
+async def process_service_password(message: Message, state: FSMContext):
+    pwd = message.text.strip()
+    if pwd.upper() == "NEW":
+        await state.update_data(
+            service_account_mode="CREATE_NEW_ACCOUNT",
+            service_account_password=None,
+        )
+    else:
+        if len(pwd) < 4:
+            await message.answer(
+                "لطفاً رمز عبور معتبر (حداقل ۴ کاراکتر) یا کلمه NEW را ارسال نمایید:"
+            )
+            return
+        await state.update_data(
+            service_account_mode="EXISTING_ACCOUNT",
+            service_account_password=pwd,
+        )
+
+    await continue_to_payment(message, state, message.from_user.id)
+
+
+async def continue_to_payment(
+    target_message: Message, state: FSMContext, user_tg_id: int
+):
     """Proceeds to order generation and bank card/gateway presentation"""
     data = await state.get_data()
     cart = data.get("cart", {})
     items, items_total = await get_cart_details(cart)
-    shipping_cost = data.get("shipping_cost", 0)
-    final_total = data.get("final_total", items_total + shipping_cost)
+    shipping_cost = 0
+    final_total = data.get("final_total", items_total)
     currency = data.get("currency", "IRT")
-    method_title = data.get("shipping_method_title", "ارسال استاندارد")
-    method_id = data.get("shipping_method_id")
+    method_title = "تحویل دیجیتال"
 
     # If international currency (USD or EUR)
     if currency in ["USD", "EUR"]:
@@ -357,7 +243,9 @@ async def continue_to_payment(target_message: Message, state: FSMContext, user_t
         if not user:
             user = User(
                 telegram_id=user_tg_id,
-                username=target_message.chat.username if hasattr(target_message, "chat") else None,
+                username=target_message.chat.username
+                if hasattr(target_message, "chat")
+                else None,
                 full_name=data.get("shipping_name"),
                 customer_type=CustomerType.RETAIL.value,
                 preferred_currency="IRT",
@@ -368,8 +256,8 @@ async def continue_to_payment(target_message: Message, state: FSMContext, user_t
             await session.flush()
 
         user.phone_number = data.get("shipping_phone")
-        user.address = data.get("shipping_address")
-        user.postal_code = data.get("shipping_postal_code")
+        if data.get("service_account_email"):
+            user.spotify_email = data.get("service_account_email")
         wallet_balance = user.wallet_balance_irr or 0
 
         # Allocate unique payment delta for Bank SMS matching
@@ -399,19 +287,19 @@ async def continue_to_payment(target_message: Message, state: FSMContext, user_t
             coupon_code=data.get("coupon_code"),
             wallet_paid_amount_irr=data.get("wallet_paid_amount", 0),
             is_wholesale=any(it.get("is_wholesale") for it in items),
-            shipping_cost_irr=shipping_cost,
-            shipping_method_id=method_id,
-            shipping_method_title=method_title,
-            delivery_type=infer_delivery_type_from_title(method_title),
+            shipping_cost_irr=0,
+            shipping_method_id=None,
+            shipping_method_title="تحویل دیجیتال",
+            delivery_type="DIGITAL",
             status=OrderStatus.PENDING_PAYMENT.value,
             shipping_full_name=data.get("shipping_name"),
             shipping_phone=data.get("shipping_phone"),
-            shipping_address=data.get("shipping_address"),
-            shipping_postal_code=data.get("shipping_postal_code"),
-            shipping_latitude=data.get("shipping_latitude"),
-            shipping_longitude=data.get("shipping_longitude"),
-            shipping_location_url=data.get("shipping_location_url"),
+            service_account_email=data.get("service_account_email"),
+            service_account_mode=data.get("service_account_mode", "EXISTING_ACCOUNT"),
+            service_region_preference=data.get("service_region_preference"),
         )
+        if data.get("service_account_password"):
+            order.set_service_password(data.get("service_account_password"))
         session.add(order)
         await session.flush()
 
@@ -446,7 +334,6 @@ async def continue_to_payment(target_message: Message, state: FSMContext, user_t
     await state.set_state(CheckoutStates.waiting_for_receipt_photo)
 
     iban_text = f"\n🔹 شماره شبا: <code>{card.iban}</code>" if card.iban else ""
-    cost_display = f"{shipping_cost:,.0f} تومان" if shipping_cost > 0 else "رایگان"
 
     sms_auto_note = ""
     if delta > 0:
@@ -459,8 +346,8 @@ async def continue_to_payment(target_message: Message, state: FSMContext, user_t
         "💳 <b>صورتحساب نهایی و کارت اختصاصی پرداخت</b>\n"
         "━━━━━━━━━━━━━━━━━━━\n"
         f"🔖 <b>شماره سفارش:</b> <code>{order_num}</code>\n"
-        f"🛍 <b>جمع کل کالاها:</b> {items_total:,.0f} تومان\n"
-        f"🚚 <b>روش ارسال انتخابی:</b> {method_title} ({cost_display})\n"
+        f"🎧 <b>جمع سرویس‌ها:</b> {items_total:,.0f} تومان\n"
+        f"⚡ <b>نحوه تحویل:</b> دیجیتال / آنلاین (رایگان)\n"
         f"💰 <b>مبلغ دقیق قابل پرداخت:</b> <b>{final_with_delta:,.0f} تومان</b>\n"
         "━━━━━━━━━━━━━━━━━━━\n"
         f"🏦 <b>بانک:</b> {card.bank_name}\n"
@@ -506,7 +393,6 @@ async def continue_to_payment(target_message: Message, state: FSMContext, user_t
     await target_message.answer(
         payment_instruction, reply_markup=InlineKeyboardMarkup(inline_keyboard=kb_rows)
     )
-    await query.answer()
 
 
 @router.callback_query(F.data == "checkout_pay_wallet")
@@ -1132,14 +1018,13 @@ async def process_receipt_upload(message: Message, state: FSMContext):
             session.add(user)
             await session.flush()
 
-        # Update user contact details for future
+        # Update user contact details
         user.phone_number = data.get("shipping_phone")
-        user.address = data.get("shipping_address")
-        user.postal_code = data.get("shipping_postal_code")
+        if data.get("service_account_email"):
+            user.spotify_email = data.get("service_account_email")
 
         final_amount = data.get("final_total", total_amount)
         items_amount = data.get("items_total", total_amount)
-        ship_cost = data.get("shipping_cost", 0)
 
         order = Order(
             order_number=order_num,
@@ -1158,21 +1043,21 @@ async def process_receipt_upload(message: Message, state: FSMContext):
             coupon_code=data.get("coupon_code"),
             wallet_paid_amount_irr=data.get("wallet_paid_amount", 0),
             is_wholesale=any(it.get("is_wholesale") for it in items),
-            shipping_cost_irr=ship_cost,
-            shipping_method_id=data.get("shipping_method_id"),
-            shipping_method_title=data.get("shipping_method_title"),
-            delivery_type=infer_delivery_type_from_title(data.get("shipping_method_title")),
+            shipping_cost_irr=0,
+            shipping_method_id=None,
+            shipping_method_title="تحویل دیجیتال",
+            delivery_type="DIGITAL",
             status=OrderStatus.PENDING_APPROVAL.value,
             receipt_image_url=local_path,
             receipt_telegram_file_id=file_id,
             shipping_full_name=data.get("shipping_name"),
             shipping_phone=data.get("shipping_phone"),
-            shipping_address=data.get("shipping_address"),
-            shipping_postal_code=data.get("shipping_postal_code"),
-            shipping_latitude=data.get("shipping_latitude"),
-            shipping_longitude=data.get("shipping_longitude"),
-            shipping_location_url=data.get("shipping_location_url"),
+            service_account_email=data.get("service_account_email"),
+            service_account_mode=data.get("service_account_mode", "EXISTING_ACCOUNT"),
+            service_region_preference=data.get("service_region_preference"),
         )
+        if data.get("service_account_password"):
+            order.set_service_password(data.get("service_account_password"))
         session.add(order)
         await session.flush()
 
@@ -1278,12 +1163,11 @@ async def process_receipt_or_txid_text(message: Message, state: FSMContext):
                 await session.flush()
 
             user.phone_number = data.get("shipping_phone")
-            user.address = data.get("shipping_address")
-            user.postal_code = data.get("shipping_postal_code")
+            if data.get("service_account_email"):
+                user.spotify_email = data.get("service_account_email")
 
             final_amount = data.get("final_total", total_amount)
             items_amount = data.get("items_total", total_amount)
-            ship_cost = data.get("shipping_cost", 0)
 
             order = Order(
                 order_number=order_num,
@@ -1302,21 +1186,23 @@ async def process_receipt_or_txid_text(message: Message, state: FSMContext):
                 coupon_code=data.get("coupon_code"),
                 wallet_paid_amount_irr=data.get("wallet_paid_amount", 0),
                 is_wholesale=any(it.get("is_wholesale") for it in items),
-                shipping_cost_irr=ship_cost,
-                shipping_method_id=data.get("shipping_method_id"),
-                shipping_method_title=data.get("shipping_method_title"),
-                delivery_type=infer_delivery_type_from_title(data.get("shipping_method_title")),
+                shipping_cost_irr=0,
+                shipping_method_id=None,
+                shipping_method_title="تحویل دیجیتال",
+                delivery_type="DIGITAL",
                 status=OrderStatus.PENDING_APPROVAL.value,
                 receipt_image_url=None,
                 receipt_telegram_file_id=None,
                 shipping_full_name=data.get("shipping_name"),
                 shipping_phone=data.get("shipping_phone"),
-                shipping_address=data.get("shipping_address"),
-                shipping_postal_code=data.get("shipping_postal_code"),
-                shipping_latitude=data.get("shipping_latitude"),
-                shipping_longitude=data.get("shipping_longitude"),
-                shipping_location_url=data.get("shipping_location_url"),
+                service_account_email=data.get("service_account_email"),
+                service_account_mode=data.get(
+                    "service_account_mode", "EXISTING_ACCOUNT"
+                ),
+                service_region_preference=data.get("service_region_preference"),
             )
+            if data.get("service_account_password"):
+                order.set_service_password(data.get("service_account_password"))
             session.add(order)
             await session.flush()
 

@@ -14,18 +14,18 @@ class TestStorefrontImprovements(unittest.IsolatedAsyncioTestCase):
         # Test /order-track
         res1 = self.client.get("/order-track")
         self.assertEqual(res1.status_code, 200)
-        self.assertIn("پیگیری آنلاین وضعیت سفارش", res1.text)
+        self.assertIn("پیگیری آنلاین سفارش", res1.text)
 
         # Test /order-tracking
         res2 = self.client.get("/order-tracking")
         self.assertEqual(res2.status_code, 200)
-        self.assertIn("پیگیری آنلاین وضعیت سفارش", res2.text)
+        self.assertIn("پیگیری آنلاین سفارش", res2.text)
 
     async def test_store_login_page(self):
         res = self.client.get("/auth/login")
         self.assertEqual(res.status_code, 200)
         self.assertIn("ورود سریع و امن با تلگرام", res.text)
-        self.assertIn("telegram-login.js", res.text)
+        self.assertIn("telegram-widget.js", res.text)
 
     async def test_header_icon_only_buttons_and_toast(self):
         res = self.client.get("/")
@@ -63,7 +63,9 @@ class TestStorefrontImprovements(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(res.status_code, 200)
         # Verify no white-on-white text bug in heading
         self.assertIn("کاتالوگ و لیست", res.text)
-        self.assertNotIn('style="font-size: 1.35rem; font-weight: 900; color: #fff;', res.text)
+        self.assertNotIn(
+            'style="font-size: 1.35rem; font-weight: 900; color: #fff;', res.text
+        )
         # Verify direct add to cart or select variation is present on products page
         self.assertTrue(
             ("CartManager.add" in res.text)

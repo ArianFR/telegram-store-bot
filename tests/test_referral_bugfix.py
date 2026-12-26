@@ -206,6 +206,9 @@ class TestReferralBugfix(unittest.IsolatedAsyncioTestCase):
                 "address": "تهران خیابان تست پلاک ۱",
                 "postal_code": "1234567890",
                 "shipping_method_id": self.shipping_id,
+                "service_account_email": "ref-buyer@spotify.com",
+                "service_account_password": "TestPassword!123",
+                "service_account_mode": "EXISTING_ACCOUNT",
                 "currency": "IRT",
                 "use_wallet": True,  # User checks use_wallet even if balance is 0/NULL
                 "referrer_code": "TOPREF99",

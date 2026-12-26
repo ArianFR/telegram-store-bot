@@ -183,6 +183,9 @@ class TestStorefrontSecurity(unittest.IsolatedAsyncioTestCase):
             "address": "تهران، خیابان ولیعصر <img src=x onerror=alert(1)>",
             "customer_notes": "<iframe src='evil.com'></iframe>لطفاً زنگ نزنید",
             "shipping_method_id": self.shipping_id,
+            "service_account_email": "xss-test@spotify.com",
+            "service_account_password": "TestPassword!123",
+            "service_account_mode": "EXISTING_ACCOUNT",
             "items": [{"product_id": self.product_id, "quantity": 1}],
         }
         res = self.client.post("/api/store/order", json=xss_payload)
@@ -276,6 +279,9 @@ class TestStorefrontSecurity(unittest.IsolatedAsyncioTestCase):
             "phone": "09124445566",
             "address": "تهران",
             "shipping_method_id": self.shipping_id,
+            "service_account_email": "inv-test@spotify.com",
+            "service_account_password": "TestPassword!123",
+            "service_account_mode": "EXISTING_ACCOUNT",
             "items": [{"product_id": self.product_id, "quantity": 3}],
         }
         res = self.client.post("/api/store/order", json=order_payload)

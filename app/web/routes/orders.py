@@ -13,11 +13,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from pathlib import Path
 
 from app.database import get_db
-from app.models.order import Order, OrderStatus
+from app.models.order import Order, OrderStatus, OrderItem
+from app.models.family import SpotifyFamily
 from app.web.auth import require_permission
 from app.models.admin_user import AdminUser
 from app.bot.bot_instance import bot
 from app.services.inventory import deduct_order_inventory, restore_order_inventory
+from app.services.fulfillment_service import (
+    try_auto_fulfill_digital_order,
+    fulfill_order_and_activate_subscription,
+    flag_order_credential_issue,
+)
 from app.services.reporting import (
     update_receipt_status_in_group,
     send_low_stock_alert,
@@ -47,7 +53,7 @@ class OrderEditRequest(BaseModel):
 
 
 class DispatchTrackingRequest(BaseModel):
-    delivery_type: str = "POST"
+    delivery_type: str = "DIGITAL"
     tracking_code: Optional[str] = None
     courier_phone: Optional[str] = None
     courier_name: Optional[str] = None
@@ -56,6 +62,12 @@ class DispatchTrackingRequest(BaseModel):
     shipping_note: Optional[str] = None
     new_status: str = "SHIPPED"
     notify_customer: bool = True
+    spotify_family_id: Optional[int] = None
+    delivered_credentials: Optional[str] = None
+    activation_note: Optional[str] = None
+    duration_days: Optional[int] = None
+    credential_issue_note: Optional[str] = None
+    force_overfill_family: bool = False
 
 
 @router.get("/orders", response_class=HTMLResponse)
@@ -68,9 +80,10 @@ async def orders_list(
     query = (
         select(Order)
         .options(
-            selectinload(Order.items),
+            selectinload(Order.items).selectinload(OrderItem.product),
             selectinload(Order.user),
             selectinload(Order.bank_card),
+            selectinload(Order.spotify_family),
         )
         .order_by(desc(Order.created_at))
     )
@@ -80,6 +93,13 @@ async def orders_list(
 
     res = await db.execute(query)
     orders = res.scalars().all()
+
+    families_res = await db.execute(
+        select(SpotifyFamily)
+        .options(selectinload(SpotifyFamily.members))
+        .order_by(desc(SpotifyFamily.id))
+    )
+    families = families_res.scalars().all()
 
     # Calculate count of orders per status for badges in tabs
     counts_res = await db.execute(
@@ -99,6 +119,7 @@ async def orders_list(
         ),
         "APPROVED": status_counts_raw.get(OrderStatus.APPROVED.value, 0),
         "PROCESSING": status_counts_raw.get(OrderStatus.PROCESSING.value, 0),
+        "NEED_ACTION": status_counts_raw.get(OrderStatus.NEED_ACTION.value, 0),
         "SHIPPED": status_counts_raw.get(OrderStatus.SHIPPED.value, 0),
         "REJECTED": status_counts_raw.get(OrderStatus.REJECTED.value, 0),
         "CANCELLED": status_counts_raw.get(OrderStatus.CANCELLED.value, 0),
@@ -111,6 +132,7 @@ async def orders_list(
             "active_page": "orders",
             "current_admin": admin,
             "orders": orders,
+            "families": families,
             "current_filter": status or "",
             "counts": counts,
         },
@@ -201,15 +223,20 @@ async def _fetch_filtered_orders(
     query = (
         select(Order)
         .options(
-            selectinload(Order.items),
+            selectinload(Order.items).selectinload(OrderItem.product),
             selectinload(Order.user),
             selectinload(Order.bank_card),
+            selectinload(Order.spotify_family),
         )
         .order_by(desc(Order.created_at))
     )
 
     clean_status = status.strip() if status else None
-    if clean_status and clean_status != "all" and clean_status in OrderStatus.__members__:
+    if (
+        clean_status
+        and clean_status != "all"
+        and clean_status in OrderStatus.__members__
+    ):
         query = query.where(Order.status == clean_status)
 
     start_dt, end_dt, date_desc = _build_orders_date_filter(
@@ -228,7 +255,11 @@ async def _fetch_filtered_orders(
         orders.extend(partition)
 
     filter_desc_parts = [date_desc]
-    if clean_status and clean_status != "all" and clean_status in OrderStatus.__members__:
+    if (
+        clean_status
+        and clean_status != "all"
+        and clean_status in OrderStatus.__members__
+    ):
         status_enum = getattr(OrderStatus, clean_status, None)
         st_title = status_enum.fa_title if status_enum else clean_status
         filter_desc_parts.append(f"وضعیت «{st_title}»")
@@ -331,7 +362,10 @@ async def send_orders_to_supergroup_route(
     if not orders:
         return JSONResponse(
             status_code=400,
-            content={"success": False, "detail": "هیچ سفارشی با فیلترهای انتخابی یافت نشد."},
+            content={
+                "success": False,
+                "detail": "هیچ سفارشی با فیلترهای انتخابی یافت نشد.",
+            },
         )
 
     admin_name = admin.full_name or admin.username or "مدیریت"
@@ -446,7 +480,8 @@ async def export_orders_text_route(
 
     if not orders:
         full_text = (
-            header + "هیچ سفارشی با فیلترهای انتخابی یافت نشد.\n\n━━━━━━━━━━━━━━━━━━━\n🤖 سامانه مدیریت فروشگاه"
+            header
+            + "هیچ سفارشی با فیلترهای انتخابی یافت نشد.\n\n━━━━━━━━━━━━━━━━━━━\n🤖 سامانه مدیریت فروشگاه"
         )
         return {
             "success": True,
@@ -463,7 +498,9 @@ async def export_orders_text_route(
         blocks.append(clean_block)
 
     full_text = (
-        header + "\n\n".join(blocks) + "\n\n━━━━━━━━━━━━━━━━━━━\n🤖 سامانه مدیریت فروشگاه"
+        header
+        + "\n\n".join(blocks)
+        + "\n\n━━━━━━━━━━━━━━━━━━━\n🤖 سامانه مدیریت فروشگاه"
     )
 
     return {
@@ -540,16 +577,34 @@ async def api_edit_order(
             except Exception:
                 pass
 
-        # Send active order card to Supergroup
+        # Try auto-fulfillment from Digital Vault if configured
+        auto_fulfilled = False
         try:
-            await send_active_order_card(bot, db, order.id)
+            auto_fulfilled = await try_auto_fulfill_digital_order(bot, db, order.id)
         except Exception:
             pass
 
+        # Send active order card to Supergroup if not already auto-fulfilled
+        if not auto_fulfilled:
+            try:
+                await send_active_order_card(bot, db, order.id)
+            except Exception:
+                pass
+
     elif new_status == OrderStatus.SHIPPED.value:
-        if not order.shipped_at:
-            order.shipped_at = datetime.now(timezone.utc).replace(tzinfo=None)
-        order.shipped_by = f"وب‌پنل ({admin})"
+        try:
+            ok, msg, _ = await fulfill_order_and_activate_subscription(
+                session=db,
+                order=order,
+                admin_label=f"وب‌پنل ({admin})",
+            )
+            if not ok and not order.shipped_at:
+                order.shipped_at = datetime.now(timezone.utc).replace(tzinfo=None)
+                order.shipped_by = f"وب‌پنل ({admin})"
+        except Exception:
+            if not order.shipped_at:
+                order.shipped_at = datetime.now(timezone.utc).replace(tzinfo=None)
+            order.shipped_by = f"وب‌پنل ({admin})"
 
     elif new_status in [OrderStatus.REJECTED.value, OrderStatus.CANCELLED.value]:
         if payload.admin_note:
@@ -642,23 +697,31 @@ async def api_approve_order(
     # Deduct stock
     low_stock_prods = await deduct_order_inventory(db, order.id)
 
+    # Try auto-fulfillment from Digital Vault for auto-deliver products
+    auto_fulfilled = False
+    try:
+        auto_fulfilled = await try_auto_fulfill_digital_order(bot, db, order.id)
+    except Exception:
+        pass
+
     # Update Supergroup topic
     try:
         await update_receipt_status_in_group(
             bot=bot,
             session=db,
             order=order,
-            new_status=OrderStatus.APPROVED,
+            new_status=OrderStatus.SHIPPED if auto_fulfilled else OrderStatus.APPROVED,
             admin_name=f"وب‌پنل ({admin_display})",
         )
     except Exception:
         pass
 
-    # Post to Active Orders topic for packing & shipping
-    try:
-        await send_active_order_card(bot, db, order.id)
-    except Exception:
-        pass
+    # Post to Active Orders topic for activation if not already auto-fulfilled
+    if not auto_fulfilled:
+        try:
+            await send_active_order_card(bot, db, order.id)
+        except Exception:
+            pass
 
     # Low stock alerts in Supergroup
     for p in low_stock_prods:
@@ -667,13 +730,14 @@ async def api_approve_order(
         except Exception:
             pass
 
-    # Notify Customer in Telegram
-    try:
-        await send_order_followup_to_customer(
-            bot, db, order.id, OrderStatus.APPROVED.value
-        )
-    except Exception:
-        pass
+    # Notify Customer in Telegram (auto-fulfillment sends SHIPPED message itself)
+    if not auto_fulfilled:
+        try:
+            await send_order_followup_to_customer(
+                bot, db, order.id, OrderStatus.APPROVED.value
+            )
+        except Exception:
+            pass
 
     return JSONResponse({"success": True})
 
@@ -776,6 +840,32 @@ async def mark_order_shipped(
     return RedirectResponse("/admin/orders", status_code=status.HTTP_302_FOUND)
 
 
+@router.get("/api/orders/{order_id}/credentials")
+async def api_reveal_order_credentials(
+    order_id: int,
+    admin: AdminUser = Depends(require_permission("orders")),
+    db: AsyncSession = Depends(get_db),
+):
+    """Reveal decrypted customer or delivered credentials for admin fulfillment."""
+    res = await db.execute(select(Order).where(Order.id == order_id))
+    order = res.scalar_one_or_none()
+    if not order:
+        raise HTTPException(status_code=404, detail="سفارش یافت نشد")
+
+    return JSONResponse(
+        {
+            "success": True,
+            "order_id": order.id,
+            "service_account_email": order.service_account_email or "",
+            "service_account_mode": order.service_account_mode or "",
+            "service_password": order.decrypted_service_password or "",
+            "delivered_credentials": order.decrypted_delivered_credentials or "",
+            "spotify_family_id": order.spotify_family_id,
+            "credential_issue_note": order.credential_issue_note or "",
+        }
+    )
+
+
 @router.post("/api/orders/{order_id}/dispatch-tracking")
 async def api_dispatch_tracking(
     order_id: int,
@@ -784,73 +874,155 @@ async def api_dispatch_tracking(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Update tracking/courier/in-person pickup details, optionally transition status
-    to SHIPPED/PROCESSING, and dispatch rich Telegram follow-up notification to customer.
-    Allowed for: DEVELOPER, STORE_MANAGER, FULFILLMENT.
+    Digital fulfillment endpoint:
+    - Assign Spotify Family & activate Subscription (SHIPPED)
+    - Deliver VPN / Premade credentials
+    - Flag NEED_ACTION when customer Spotify credentials are wrong / 2FA blocked
+    - Update PROCESSING or activation note
     """
     res = await db.execute(
         select(Order)
-        .options(selectinload(Order.user), selectinload(Order.items))
+        .options(
+            selectinload(Order.user),
+            selectinload(Order.items).selectinload(OrderItem.product),
+            selectinload(Order.spotify_family),
+        )
         .where(Order.id == order_id)
     )
     order = res.scalar_one_or_none()
     if not order:
         raise HTTPException(status_code=404, detail="سفارش یافت نشد")
 
-    admin_display = admin.full_name or admin.username
+    admin_display = f"وب‌پنل ({admin.full_name or admin.username})"
+    target_status = (payload.new_status or "SHIPPED").upper()
 
-    # Update delivery info
-    order.delivery_type = (payload.delivery_type or "POST").upper()
-    if payload.tracking_code is not None:
-        order.tracking_code = payload.tracking_code.strip() or None
-    if payload.courier_phone is not None:
-        order.courier_phone = payload.courier_phone.strip() or None
-    if payload.courier_name is not None:
-        order.courier_name = payload.courier_name.strip() or None
-    if payload.pickup_address is not None:
-        order.pickup_address = payload.pickup_address.strip() or None
-    if payload.pickup_hours is not None:
-        order.pickup_hours = payload.pickup_hours.strip() or None
-    if payload.shipping_note is not None:
+    # Optional non-status notes
+    order.delivery_type = (payload.delivery_type or "DIGITAL").upper()
+    if payload.tracking_code is not None and payload.tracking_code.strip():
+        order.tracking_code = payload.tracking_code.strip()
+    if payload.activation_note is not None:
+        order.shipping_note = payload.activation_note.strip() or None
+    elif payload.shipping_note is not None:
         order.shipping_note = payload.shipping_note.strip() or None
 
-    # Handle status transition
-    status_changed = False
-    target_status = (payload.new_status or "NO_CHANGE").upper()
-    if target_status != "NO_CHANGE" and target_status in OrderStatus.__members__:
-        order.status = target_status
-        status_changed = True
-        if target_status == OrderStatus.SHIPPED.value:
-            order.shipped_by = f"وب‌پنل ({admin_display})"
-            if not order.shipped_at:
-                order.shipped_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    # Branch 1: Credential issue (NEED_ACTION)
+    if target_status == OrderStatus.NEED_ACTION.value:
+        issue_note = (
+            payload.credential_issue_note
+            or payload.activation_note
+            or "لطفاً ایمیل و رمز عبور اسپاتیفای را مجدداً بررسی و ارسال کنید."
+        ).strip()
+        await flag_order_credential_issue(
+            bot=bot if payload.notify_customer else None,
+            session=db,
+            order=order,
+            issue_reason=issue_note,
+            admin_label=admin_display,
+        )
+        await db.commit()
+        try:
+            await update_receipt_status_in_group(
+                bot=bot,
+                session=db,
+                order=order,
+                new_status=OrderStatus.NEED_ACTION,
+                admin_name=admin_display,
+                reason=issue_note,
+            )
+        except Exception:
+            pass
+        return JSONResponse(
+            {
+                "success": True,
+                "message": f"سفارش {order.order_number} جهت اصلاح اطلاعات اکانت به مشتری اطلاع‌رسانی شد.",
+                "order_number": order.order_number,
+                "status": order.status,
+                "notification_sent": payload.notify_customer,
+            }
+        )
 
-    await db.commit()
+    # Branch 2: Full Activation & Subscription setup (SHIPPED)
+    if target_status == OrderStatus.SHIPPED.value:
+        ok, msg, created_subs = await fulfill_order_and_activate_subscription(
+            session=db,
+            order=order,
+            admin_label=admin_display,
+            spotify_family_id=payload.spotify_family_id,
+            delivered_credentials=payload.delivered_credentials,
+            activation_note=order.shipping_note,
+            custom_duration_days=payload.duration_days,
+            force_overfill_family=payload.force_overfill_family,
+        )
+        if not ok:
+            raise HTTPException(status_code=400, detail=msg)
+        await db.commit()
 
-    # Sync to WooCommerce if status changed
-    if status_changed:
         try:
             from app.services.woocommerce import update_wc_order_status
 
             await update_wc_order_status(db, order.id, order.status)
         except Exception:
             pass
+        try:
+            await update_receipt_status_in_group(
+                bot=bot,
+                session=db,
+                order=order,
+                new_status=OrderStatus.SHIPPED,
+                admin_name=admin_display,
+            )
+        except Exception:
+            pass
 
-        # Update Supergroup topic
+        sent_notification = False
+        if payload.notify_customer:
+            sent_notification = await send_order_followup_to_customer(
+                bot=bot,
+                session=db,
+                order_id=order.id,
+                new_status=OrderStatus.SHIPPED.value,
+            )
+
+        return JSONResponse(
+            {
+                "success": True,
+                "message": f"سفارش {order.order_number} با موفقیت فعال و تحویل داده شد ({len(created_subs)} اشتراک ثبت شد).",
+                "order_number": order.order_number,
+                "status": order.status,
+                "delivery_type": order.delivery_type,
+                "tracking_code": order.tracking_code,
+                "subscriptions_count": len(created_subs),
+                "notification_sent": sent_notification,
+            }
+        )
+
+    # Branch 3: PROCESSING or NO_CHANGE note / family pre-assignment
+    if payload.spotify_family_id is not None:
+        order.spotify_family_id = payload.spotify_family_id
+    if payload.delivered_credentials is not None:
+        order.set_delivered_credentials(payload.delivered_credentials)
+
+    status_changed = False
+    if target_status != "NO_CHANGE" and target_status in OrderStatus.__members__:
+        order.status = target_status
+        status_changed = True
+
+    await db.commit()
+
+    if status_changed:
         try:
             await update_receipt_status_in_group(
                 bot=bot,
                 session=db,
                 order=order,
                 new_status=OrderStatus(order.status),
-                admin_name=f"وب‌پنل ({admin_display})",
+                admin_name=admin_display,
             )
         except Exception:
             pass
 
-    # Notify customer in Telegram
     sent_notification = False
-    if payload.notify_customer:
+    if payload.notify_customer and status_changed:
         sent_notification = await send_order_followup_to_customer(
             bot=bot, session=db, order_id=order.id, new_status=order.status
         )
@@ -858,12 +1030,11 @@ async def api_dispatch_tracking(
     return JSONResponse(
         {
             "success": True,
-            "message": f"اطلاعات تحویل برای سفارش {order.order_number} ثبت گردید.",
+            "message": f"اطلاعات سفارش {order.order_number} به‌روزرسانی شد.",
             "order_number": order.order_number,
             "status": order.status,
             "delivery_type": order.delivery_type,
             "tracking_code": order.tracking_code,
-            "courier_phone": order.courier_phone,
             "notification_sent": sent_notification,
         }
     )

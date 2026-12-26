@@ -19,6 +19,7 @@ engine = create_async_engine(
 )
 
 if "sqlite" in settings.DATABASE_URL:
+
     @event.listens_for(engine.sync_engine, "connect")
     def set_sqlite_pragma(dbapi_connection, connection_record):
         cursor = dbapi_connection.cursor()
@@ -26,6 +27,7 @@ if "sqlite" in settings.DATABASE_URL:
         cursor.execute("PRAGMA busy_timeout=60000")
         cursor.execute("PRAGMA synchronous=NORMAL")
         cursor.close()
+
 
 AsyncSessionLocal = async_sessionmaker(
     bind=engine,
@@ -92,7 +94,8 @@ async def init_db():
     global _db_initialized
     _db_initialized = True
     # Import all models to register with Base
-    from app.models.shipping import ShippingMethod
+    import app.models  # noqa: F401
+    from app.models.family import SpotifyFamily
     from sqlalchemy.future import select
 
     def _run_migrations(connection):
@@ -131,6 +134,12 @@ async def init_db():
                 ("compare_at_price_irr", "BIGINT"),
                 ("special_sale_until", "DATETIME"),
                 ("sale_starts_at", "DATETIME"),
+                ("service_type", "VARCHAR(32) DEFAULT 'SPOTIFY_UPGRADE'"),
+                ("duration_days", "INTEGER DEFAULT 30"),
+                ("requires_customer_credentials", "BOOLEAN DEFAULT 1"),
+                ("auto_deliver_from_pool", "BOOLEAN DEFAULT 0"),
+                ("traffic_gb", "INTEGER"),
+                ("max_devices", "INTEGER DEFAULT 1"),
                 ("created_at", "DATETIME DEFAULT CURRENT_TIMESTAMP"),
                 ("updated_at", "DATETIME DEFAULT CURRENT_TIMESTAMP"),
             ],
@@ -186,6 +195,9 @@ async def init_db():
                 ("is_blocked", "BOOLEAN DEFAULT 0"),
                 ("address", "VARCHAR(500)"),
                 ("postal_code", "VARCHAR(32)"),
+                ("spotify_family_id", "INTEGER"),
+                ("spotify_email", "VARCHAR(255)"),
+                ("admin_tag", "VARCHAR(128)"),
             ],
             "orders": [
                 ("total_amount_irr", "BIGINT DEFAULT 0"),
@@ -222,6 +234,14 @@ async def init_db():
                 ("crypto_txid", "VARCHAR(255)"),
                 ("crypto_amount", "FLOAT DEFAULT 0.0"),
                 ("payment_delta_irr", "BIGINT DEFAULT 0"),
+                ("spotify_family_id", "INTEGER"),
+                ("service_account_email", "VARCHAR(255)"),
+                ("service_password_encrypted", "TEXT"),
+                ("service_account_mode", "VARCHAR(32) DEFAULT 'EXISTING_ACCOUNT'"),
+                ("service_region_preference", "VARCHAR(64)"),
+                ("delivered_credentials_encrypted", "TEXT"),
+                ("credential_issue_note", "TEXT"),
+                ("subscription_expires_at", "DATETIME"),
             ],
             "product_variations": [
                 ("wholesale_price_usd", "FLOAT"),
@@ -238,6 +258,8 @@ async def init_db():
                 ("fixed_price_irr", "BIGINT"),
                 ("current_price_irr", "BIGINT DEFAULT 0"),
                 ("stock_quantity", "INTEGER DEFAULT 0"),
+                ("duration_days", "INTEGER"),
+                ("traffic_gb", "INTEGER"),
                 ("is_active", "BOOLEAN DEFAULT 1"),
             ],
             "bank_cards": [
@@ -294,37 +316,8 @@ async def init_db():
         await conn.run_sync(Base.metadata.create_all)
         await conn.run_sync(_run_migrations)
 
-    # Seed default shipping methods if table is empty
+    # Seed initial SpotiBuy payment accounts, Spotify families, and digital catalog if empty
     async with get_session_context() as session:
-        res = await session.execute(select(ShippingMethod))
-        existing = res.scalars().first()
-        if not existing:
-            default_methods = [
-                ShippingMethod(
-                    title="پیک موتوری (ویژه تهران)",
-                    cost_irr=60000,
-                    description="تحویل در همان روز کاری برای شهر تهران",
-                    is_active=True,
-                    sort_order=1,
-                ),
-                ShippingMethod(
-                    title="پست پیشتاز (سراسر کشور)",
-                    cost_irr=40000,
-                    description="تحویل بین ۲ الی ۴ روز کاری در تمام نقاط ایران",
-                    is_active=True,
-                    sort_order=2,
-                ),
-                ShippingMethod(
-                    title="تحویل حضوری در فروشگاه",
-                    cost_irr=0,
-                    description="مراجعه حضوری به دفتر فروشگاه جهت تحویل سفارش",
-                    is_active=True,
-                    sort_order=3,
-                ),
-            ]
-            session.add_all(default_methods)
-            await session.commit()
-
         # Seed default payment accounts if empty
         from app.models.card import BankCard
 
@@ -336,174 +329,261 @@ async def init_db():
                     gateway_type="IRANIAN_CARD",
                     currency="IRT",
                     card_number="6037991812345678",
-                    cardholder_name="علی محمدی",
+                    cardholder_name="مدیریت اسپاتی‌بای",
                     bank_name="بانک ملی ایران",
                     iban="IR120170000000123456789012",
                     is_active=True,
                 ),
                 BankCard(
-                    gateway_type="PAYPAL",
+                    gateway_type="CRYPTO_WALLET",
                     currency="USD",
-                    card_number="pay@storebot.com",
-                    cardholder_name="Store Bot Global LLC",
-                    bank_name="PayPal",
-                    instructions="لطفاً شناسه سفارش را در قسمت Note پرداخت پی‌پال درج فرمایید.",
-                    is_active=True,
-                ),
-                BankCard(
-                    gateway_type="VISA",
-                    currency="USD",
-                    card_number="4111222233334444",
-                    cardholder_name="Global Trade Admin",
-                    bank_name="Chase Visa",
-                    iban="US33CHAS12345678901234",
-                    instructions="واریز مستقیم ارزی با ویزا کارت",
-                    is_active=True,
-                ),
-                BankCard(
-                    gateway_type="MASTERCARD",
-                    currency="EUR",
-                    card_number="5500000000000004",
-                    cardholder_name="Global Trade Europe",
-                    bank_name="Citibank Europe MasterCard",
-                    iban="DE89370400440532013000",
-                    instructions="واریز دلاری / یورویی با مسترکارت بین‌المللی",
+                    card_number="T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb",
+                    cardholder_name="SpotiBuy USDT (TRC20)",
+                    bank_name="USDT - TRC20",
+                    instructions="پس از انتقال تتر روی شبکه TRC20، هش تراکنش (TXID) را ثبت فرمایید.",
                     is_active=True,
                 ),
             ]
             session.add_all(default_accounts)
             await session.commit()
 
-        # Seed default generic e-commerce categories and products if empty
-        from app.models.product import Category, Product
+        # Seed default Spotify Family pools if empty
+        fam_res = await session.execute(select(SpotifyFamily))
+        if not fam_res.scalars().first():
+            from datetime import datetime, timedelta, timezone
+
+            now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+            fam1 = SpotifyFamily(
+                name="فمیلی ۰۱ - ترکیه (TR)",
+                master_email="family01.tr@spotibuy.io",
+                region="TR",
+                family_address="Istiklal Cad. No:45 Beyoglu, Istanbul 34433",
+                max_members=5,
+                renews_at=now_utc + timedelta(days=25),
+                status="ACTIVE",
+                notes="فمیلی اصلی ریجن ترکیه - ظرفیت ۵ کاربر مشتری",
+            )
+            fam2 = SpotifyFamily(
+                name="فمیلی ۰۲ - هند (IN)",
+                master_email="family02.in@spotibuy.io",
+                region="IN",
+                family_address="MG Road 12, Bengaluru, Karnataka 560001",
+                max_members=5,
+                renews_at=now_utc + timedelta(days=28),
+                status="ACTIVE",
+                notes="فمیلی اقتصادی ریجن هند - ظرفیت ۵ کاربر مشتری",
+            )
+            session.add_all([fam1, fam2])
+            await session.commit()
+
+        # Seed SpotiBuy digital categories & plans if empty
+        from app.models.product import Category, Product, Brand
+        from app.services.seo import persian_slugify
 
         cat_res = await session.execute(select(Category))
         existing_cat = cat_res.scalars().first()
         if not existing_cat:
-            c_cat1 = Category(
-                name="📁 کالای دیجیتال و لوازم جانبی",
-                description="انواع لوازم جانبی، گجت‌ها و تجهیزات الکترونیکی",
+            c_spotify_fam = Category(
+                name="🎵 اسپاتیفای پرمیوم (فمیلی)",
+                description="ارتقای قانونی اکانت شخصی شما روی پلن فمیلی بدون پریدن پلی‌لیست‌ها",
                 is_active=True,
             )
-            c_cat2 = Category(
-                name="📁 مد، پوشاک و اکسسوری",
-                description="انواع پوشاک، کیف، کفش و اکسسوری‌های کاربردی",
+            c_spotify_ind = Category(
+                name="🎧 اسپاتیفای پرمیوم (تکی و دونفره)",
+                description="فعالسازی مستقیم Individual و Duo بدون محدودیت تغییر فمیلی ۱۲ ماهه",
                 is_active=True,
             )
-            c_cat3 = Category(
-                name="📁 خانه، آشپزخانه و دکوراسیون",
-                description="ملزومات کاربردی، دکوراتیو و لوازم خانگی مدرن",
+            c_vpn = Category(
+                name="🛡️ اشتراک VPN اختصاصی پرسرعت",
+                description="کانفیگ‌های پرسرعت و آی‌پی ثابت مخصوص استریم، اسپاتیفای، ترید و وب‌گردی",
                 is_active=True,
             )
-            c_cat4 = Category(
-                name="📁 زیبایی، سلامت و بهداشت",
-                description="محصولات مراقبتی، بهداشتی و سلامت شخصی",
-                is_active=True,
-            )
-            c_cat5 = Category(
-                name="📁 کالای نمونه و تستی",
-                description="دسته‌بندی نمونه جهت تست و بررسی اولیه سیستم",
+            c_premade = Category(
+                name="⚡ اکانت آماده و تحویل آنی",
+                description="اکانت‌های از پیش فعال‌شده اسپاتیفای پرمیوم با تحویل سریع",
                 is_active=True,
             )
 
-            session.add_all([c_cat1, c_cat2, c_cat3, c_cat4, c_cat5])
+            session.add_all([c_spotify_fam, c_spotify_ind, c_vpn, c_premade])
             await session.commit()
 
-            # Add sample generic products
-            sample_generic_products = [
+            seed_products = [
                 Product(
-                    category_id=c_cat1.id,
-                    title="هدفون بی‌سیم بلوتوثی پرو (Wireless Pro Headphone)",
-                    brand="برند نمونه الف",
-                    tags="دیجیتال, پرفروش, بی‌سیم, هدفون",
-                    description="هدفون باکیفیت با قابلیت حذف نویز فعال، صدای تفکیک‌شده و باتری با دوام تا ۳۰ ساعت پخش مداوم.",
-                    base_price_usd=45.0,
-                    current_price_irr=4950000,
+                    category_id=c_spotify_fam.id,
+                    title="اشتراک اسپاتیفای پرمیوم ۱ ماهه (پلن Family روی اکانت شما)",
+                    brand="Spotify",
+                    tags="اسپاتیفای, پرمیوم, فمیلی, یک_ماهه, پرفروش",
+                    service_type="SPOTIFY_UPGRADE",
+                    duration_days=30,
+                    requires_customer_credentials=True,
+                    auto_deliver_from_pool=False,
+                    max_devices=1,
+                    description="فعالسازی قانونی اسپاتیفای پرمیوم روی اکانت شخصی شما از طریق عضویت در فمیلی اختصاصی اسپاتی‌بای. بدون حذف پلی‌لیست‌ها، دانلود آفلاین، کیفیت Very High (320kbps) و بدون تبلیغات.",
+                    base_price_usd=1.9,
+                    fixed_price_irr=169000,
+                    current_price_irr=169000,
+                    compare_at_price_irr=220000,
                     stock_quantity=25,
+                    image_url="/static/images/spotibuy/spotify-family.svg",
                     is_active=True,
                 ),
                 Product(
-                    category_id=c_cat1.id,
-                    title="ساعت هوشمند مانیتورینگ سلامت (Smart Watch Active)",
-                    brand="برند نمونه ب",
-                    tags="اسمارت_واچ, گجت, ورزشی, پرفروش",
-                    description="ساعت هوشمند با سنسور ضربان قلب، پایش خواب، ضدآب و سازگار با سیستم‌عامل‌های اندروید و iOS.",
-                    base_price_usd=35.0,
-                    current_price_irr=3850000,
+                    category_id=c_spotify_fam.id,
+                    title="اشتراک اسپاتیفای پرمیوم ۳ ماهه (پلن Family اقتصادی)",
+                    brand="Spotify",
+                    tags="اسپاتیفای, پرمیوم, فمیلی, سه_ماهه, اقتصادی",
+                    service_type="SPOTIFY_UPGRADE",
+                    duration_days=90,
+                    requires_customer_credentials=True,
+                    auto_deliver_from_pool=False,
+                    max_devices=1,
+                    description="۹۰ روز اشتراک بی‌وقفه اسپاتیفای پرمیوم روی اکانت شخصی شما با گارانتی کامل تا آخرین روز اشتراک و پشتیبانی اختصاصی.",
+                    base_price_usd=4.9,
+                    fixed_price_irr=449000,
+                    current_price_irr=449000,
+                    compare_at_price_irr=540000,
                     stock_quantity=20,
+                    image_url="/static/images/spotibuy/spotify-family.svg",
                     is_active=True,
                 ),
                 Product(
-                    category_id=c_cat2.id,
-                    title="کوله پشتی ضدآب مسافرتی و لپ‌تاپ (Travel Backpack)",
-                    brand="برند نمونه ج",
-                    tags="کوله, مسافرتی, ضدآب, لپ‌تاپ",
-                    description="کوله پشتی جادار و ارگونومیک با محفظه اختصاصی محافظ لپ‌تاپ و پورت شارژ اکسترنال.",
-                    base_price_usd=22.0,
-                    current_price_irr=2420000,
-                    stock_quantity=30,
-                    is_active=True,
-                ),
-                Product(
-                    category_id=c_cat3.id,
-                    title="فلاسک حرارتی استیل دو جداره ۵۰۰ میلی‌لیتر (Thermal Flask)",
-                    brand="برند نمونه د",
-                    tags="فلاسک, استیل, دوجداره, کاربردی",
-                    description="فلاسک استیل با قابلیت حفظ دمای مایعات گرم و سرد تا ۲۴ ساعت و بدون نشتی.",
-                    base_price_usd=12.0,
-                    current_price_irr=1320000,
-                    stock_quantity=40,
-                    is_active=True,
-                ),
-                Product(
-                    category_id=c_cat4.id,
-                    title="ماساژور شارژی پرتابل بدن (Portable Body Massager)",
-                    brand="برند نمونه ه",
-                    tags="سلامت, ماساژور, شارژی, کاربردی",
-                    description="ماساژور سبک و خوش‌دست با ۶ سرعت مختلف و سرهای قابل تعویض مناسب رفع خستگی عضلانی.",
-                    base_price_usd=28.0,
-                    current_price_irr=3080000,
+                    category_id=c_spotify_fam.id,
+                    title="اشتراک اسپاتیفای پرمیوم ۱ ساله (پلن Family VIP)",
+                    brand="Spotify",
+                    tags="اسپاتیفای, پرمیوم, یکساله, VIP",
+                    service_type="SPOTIFY_UPGRADE",
+                    duration_days=365,
+                    requires_customer_credentials=True,
+                    auto_deliver_from_pool=False,
+                    max_devices=1,
+                    description="یک سال کامل اسپاتیفای پرمیوم روی اکانت شخصی شما با بالاترین صرفه اقتصادی، ضمانت ۳۶۵ روزه و اولویت پشتیبانی VIP.",
+                    base_price_usd=15.9,
+                    fixed_price_irr=1490000,
+                    current_price_irr=1490000,
+                    compare_at_price_irr=1980000,
                     stock_quantity=15,
+                    image_url="/static/images/spotibuy/spotify-family.svg",
                     is_active=True,
                 ),
                 Product(
-                    category_id=c_cat5.id,
-                    title="محصول نمونه تستی ۱ (Sample Product 1)",
-                    brand="برند نمونه الف",
-                    tags="نمونه, تست, استاندارد",
-                    description="کالای نمونه استاندارد جهت تست فرآیند خرید، سبد خرید و صدور فاکتور در فروشگاه.",
-                    base_price_usd=10.0,
-                    current_price_irr=1100000,
-                    stock_quantity=50,
+                    category_id=c_spotify_ind.id,
+                    title="اسپاتیفای پرمیوم Individual تک‌نفره مستقل — ۱ ماهه",
+                    brand="Spotify",
+                    tags="اسپاتیفای, تکی, Individual, بدون_محدودیت_فمیلی",
+                    service_type="SPOTIFY_UPGRADE",
+                    duration_days=30,
+                    requires_customer_credentials=True,
+                    auto_deliver_from_pool=False,
+                    max_devices=1,
+                    description="پرداخت مستقیم روی اکانت شخصی شما (پلن Individual). بهترین انتخاب برای اکانت‌هایی که در ۱۲ ماه اخیر فمیلی عوض کرده‌اند و محدودیت عضویت فمیلی دارند.",
+                    base_price_usd=3.8,
+                    fixed_price_irr=349000,
+                    current_price_irr=349000,
+                    stock_quantity=30,
+                    image_url="/static/images/spotibuy/spotify-individual.svg",
                     is_active=True,
                 ),
                 Product(
-                    category_id=c_cat5.id,
-                    title="محصول نمونه تستی ۲ (Sample Product 2)",
-                    brand="برند نمونه ب",
-                    tags="نمونه, تست, ویژه",
-                    description="کالای نمونه دوم جهت تست تغییرات نرخ ارز، انبارداری و قیمت‌گذاری خودکار.",
-                    base_price_usd=18.0,
-                    current_price_irr=1980000,
-                    stock_quantity=35,
+                    category_id=c_spotify_ind.id,
+                    title="اسپاتیفای پرمیوم Duo دونفره — ۱ ماهه",
+                    brand="Spotify",
+                    tags="اسپاتیفای, دونفره, Duo",
+                    service_type="SPOTIFY_UPGRADE",
+                    duration_days=30,
+                    requires_customer_credentials=True,
+                    auto_deliver_from_pool=False,
+                    max_devices=2,
+                    description="پلن رسمی Spotify Duo مناسب دو اکانت مجزا با قابلیت مدیریت دعوت‌نامه نفر دوم توسط خود شما.",
+                    base_price_usd=4.9,
+                    fixed_price_irr=469000,
+                    current_price_irr=469000,
+                    stock_quantity=15,
+                    image_url="/static/images/spotibuy/spotify-duo.svg",
                     is_active=True,
                 ),
                 Product(
-                    category_id=c_cat5.id,
-                    title="کالای متغیر تستی (سایز و رنگ) (Variable Sample)",
-                    brand="برند نمونه ج",
-                    tags="متغیر, نمونه, تستی",
-                    description="محصول نمونه متغیر جهت آزمایش انتخاب رنگ و سایز و تخصیص قیمت‌های متفاوت.",
-                    base_price_usd=25.0,
-                    current_price_irr=2750000,
+                    category_id=c_premade.id,
+                    title="اکانت آماده اسپاتیفای پرمیوم ۱ ماهه (ایمیل و رمز اختصاصی)",
+                    brand="Spotify",
+                    tags="اکانت_آماده, تحویل_سریع, اسپاتیفای",
+                    service_type="SPOTIFY_PREMADE",
+                    duration_days=30,
+                    requires_customer_credentials=False,
+                    auto_deliver_from_pool=True,
+                    max_devices=1,
+                    description="اکانت کاملاً اختصاصی و از پیش پرمیوم‌شده اسپاتیفای با قابلیت تغییر رمز و مشخصات؛ بدون نیاز به داشتن اکانت قبلی.",
+                    base_price_usd=1.7,
+                    fixed_price_irr=155000,
+                    current_price_irr=155000,
                     stock_quantity=20,
+                    image_url="/static/images/spotibuy/spotify-premade.svg",
+                    is_active=True,
+                ),
+                Product(
+                    category_id=c_vpn.id,
+                    title="اشتراک VPN اختصاصی V2Ray — ۵۰ گیگ ۱ ماهه (۲ کاربره)",
+                    brand="SpotiVPN",
+                    tags="VPN, V2Ray, پرسرعت, آیفون, اندروید",
+                    service_type="VPN_ACCOUNT",
+                    duration_days=30,
+                    requires_customer_credentials=False,
+                    auto_deliver_from_pool=True,
+                    traffic_gb=50,
+                    max_devices=2,
+                    description="سرورهای اختصاصی اروپا با پینگ پایین، سازگار با تمام اپراتورها (همراه اول، ایرانسل، مخابرات) و سیستم‌عامل‌های iOS، اندروید، ویندوز و مک. تحویل لینک اشتراک هوشمند.",
+                    base_price_usd=1.8,
+                    fixed_price_irr=165000,
+                    current_price_irr=165000,
+                    compare_at_price_irr=199000,
+                    stock_quantity=50,
+                    image_url="/static/images/spotibuy/vpn-pro.svg",
+                    is_active=True,
+                ),
+                Product(
+                    category_id=c_vpn.id,
+                    title="اشتراک VPN اختصاصی V2Ray — ۱۰۰ گیگ ۱ ماهه (۳ کاربره)",
+                    brand="SpotiVPN",
+                    tags="VPN, V2Ray, صد_گیگ, پرفروش",
+                    service_type="VPN_ACCOUNT",
+                    duration_days=30,
+                    requires_customer_credentials=False,
+                    auto_deliver_from_pool=True,
+                    traffic_gb=100,
+                    max_devices=3,
+                    description="اشتراک پرحجم ۱۰۰ گیگابایتی مولتی‌لوکیشن (آلمان، هلند، فنلاند، ترکیه) بدون افت سرعت، ایده‌آل برای استریم موسیقی، یوتیوب 4K و کار روزمره.",
+                    base_price_usd=2.8,
+                    fixed_price_irr=259000,
+                    current_price_irr=259000,
+                    compare_at_price_irr=310000,
+                    stock_quantity=50,
+                    image_url="/static/images/spotibuy/vpn-pro.svg",
+                    is_active=True,
+                ),
+                Product(
+                    category_id=c_vpn.id,
+                    title="اشتراک VPN آی‌پی ثابت VIP — ۳ ماهه نامحدود (۲ کاربره)",
+                    brand="SpotiVPN",
+                    tags="VPN, آی_پی_ثابت, سه_ماهه, VIP, نامحدود",
+                    service_type="VPN_ACCOUNT",
+                    duration_days=90,
+                    requires_customer_credentials=False,
+                    auto_deliver_from_pool=True,
+                    traffic_gb=0,
+                    max_devices=2,
+                    description="سرویس VIP سه ماهه با آی‌پی ثابت اختصاصی، ترافیک منصفانه نامحدود و پایداری ۹۹.۹٪؛ مناسب ترید، فریلنسری و استفاده همزمان روی موبایل و دسکتاپ.",
+                    base_price_usd=6.9,
+                    fixed_price_irr=649000,
+                    current_price_irr=649000,
+                    compare_at_price_irr=780000,
+                    stock_quantity=30,
+                    image_url="/static/images/spotibuy/vpn-vip.svg",
                     is_active=True,
                 ),
             ]
-            session.add_all(sample_generic_products)
+            session.add_all(seed_products)
             await session.commit()
 
-        # Seed default brands if table is empty
+        # Seed default digital brands if table is empty
         try:
             from app.models.product import Brand
             from app.services.seo import persian_slugify
@@ -511,17 +591,8 @@ async def init_db():
             b_res = await session.execute(select(Brand))
             if not b_res.scalars().first():
                 seed_brands = [
-                    ("برند نمونه الف", "تجهیزات الکترونیکی و دیجیتال استاندارد"),
-                    ("برند نمونه ب", "تولیدکننده ابزارهای هوشمند و گجت‌های پوشیدنی"),
-                    ("برند نمونه ج", "طراحی و تولید لوازم مسافرتی، کیف و اکسسوری"),
-                    ("برند نمونه د", "ملزومات کاربردی زندگی روزمره و تجهیزات دوجداره"),
-                    ("برند نمونه ه", "محصولات بهداشت، ماساژ و سلامت شخصی"),
-                    ("برند نمونه و", "تولیدکننده تجهیزات مدرن خانگی و دکوراسیون"),
-                    ("برند نمونه ز", "برند نوآور در عرضه کالاهای کاربردی و اکسسوری"),
-                    (
-                        "برند نمونه ح",
-                        "تولید و عرضه ملزومات سبک زندگی با استانداردهای کیفی",
-                    ),
+                    ("Spotify", "سرویس رسمی استریم موسیقی و پادکست اسپاتیفای پرمیوم"),
+                    ("SpotiVPN", "زیرساخت اختصاصی سرورهای پرسرعت و آی‌پی ثابت V2Ray"),
                 ]
                 for b_name, b_desc in seed_brands:
                     session.add(

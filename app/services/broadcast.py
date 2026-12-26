@@ -5,12 +5,14 @@ from pathlib import Path
 
 from aiogram import Bot
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, FSInputFile
+from datetime import datetime, timedelta, timezone
 from sqlalchemy.future import select
 from sqlalchemy import func, distinct
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User, CustomerType
 from app.models.order import Order
+from app.models.subscription import Subscription, SubscriptionStatus, ServiceType
 
 logger = logging.getLogger("store_bot.broadcast")
 
@@ -43,12 +45,61 @@ async def get_audience_counts(session: AsyncSession) -> Dict[str, int]:
     )
     wallet_cnt = (await session.execute(wallet_q)).scalar() or 0
 
+    spotify_subq = (
+        select(distinct(Subscription.user_id))
+        .where(
+            Subscription.service_type.in_(
+                [ServiceType.SPOTIFY_UPGRADE.value, ServiceType.SPOTIFY_PREMADE.value]
+            )
+        )
+        .scalar_subquery()
+    )
+    spotify_cnt = (
+        await session.execute(
+            select(func.count(User.id)).where(*base_cond, User.id.in_(spotify_subq))
+        )
+    ).scalar() or 0
+
+    vpn_subq = (
+        select(distinct(Subscription.user_id))
+        .where(Subscription.service_type == ServiceType.VPN_ACCOUNT.value)
+        .scalar_subquery()
+    )
+    vpn_cnt = (
+        await session.execute(
+            select(func.count(User.id)).where(*base_cond, User.id.in_(vpn_subq))
+        )
+    ).scalar() or 0
+
+    now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+    expiring_subq = (
+        select(distinct(Subscription.user_id))
+        .where(
+            Subscription.status.in_(
+                [
+                    SubscriptionStatus.ACTIVE.value,
+                    SubscriptionStatus.EXPIRING_SOON.value,
+                ]
+            ),
+            Subscription.expires_at <= now_utc + timedelta(days=7),
+        )
+        .scalar_subquery()
+    )
+    expiring_cnt = (
+        await session.execute(
+            select(func.count(User.id)).where(*base_cond, User.id.in_(expiring_subq))
+        )
+    ).scalar() or 0
+
     return {
         "ALL": all_cnt,
         "RETAIL": retail_cnt,
         "WHOLESALE": wholesale_cnt,
         "HAS_ORDERS": buyers_cnt,
         "HAS_WALLET": wallet_cnt,
+        "SPOTIFY_USERS": spotify_cnt,
+        "VPN_USERS": vpn_cnt,
+        "EXPIRING_SOON": expiring_cnt,
     }
 
 
@@ -75,6 +126,49 @@ async def get_audience_users(
         q = select(User).where(*base_cond, User.id.in_(buyers_subq))
     elif target_type == "HAS_WALLET":
         q = select(User).where(*base_cond, User.wallet_balance_irr > 0)
+    elif target_type == "SPOTIFY_USERS":
+        spotify_subq = (
+            select(distinct(Subscription.user_id))
+            .where(
+                Subscription.service_type.in_(
+                    [
+                        ServiceType.SPOTIFY_UPGRADE.value,
+                        ServiceType.SPOTIFY_PREMADE.value,
+                    ]
+                )
+            )
+            .scalar_subquery()
+        )
+        q = select(User).where(*base_cond, User.id.in_(spotify_subq))
+    elif target_type == "VPN_USERS":
+        vpn_subq = (
+            select(distinct(Subscription.user_id))
+            .where(Subscription.service_type == ServiceType.VPN_ACCOUNT.value)
+            .scalar_subquery()
+        )
+        q = select(User).where(*base_cond, User.id.in_(vpn_subq))
+    elif target_type == "EXPIRING_SOON":
+        now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+        expiring_subq = (
+            select(distinct(Subscription.user_id))
+            .where(
+                Subscription.status.in_(
+                    [
+                        SubscriptionStatus.ACTIVE.value,
+                        SubscriptionStatus.EXPIRING_SOON.value,
+                    ]
+                ),
+                Subscription.expires_at <= now_utc + timedelta(days=7),
+            )
+            .scalar_subquery()
+        )
+        q = select(User).where(*base_cond, User.id.in_(expiring_subq))
+    elif target_type.startswith("FAMILY:"):
+        try:
+            fid = int(target_type.split(":", 1)[1])
+        except ValueError:
+            return []
+        q = select(User).where(*base_cond, User.spotify_family_id == fid)
     else:  # "ALL"
         q = select(User).where(*base_cond)
 

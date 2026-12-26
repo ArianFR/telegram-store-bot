@@ -28,14 +28,16 @@ from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 from pathlib import Path
 from typing import Optional, List, Literal, Any, Tuple
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from app.config import settings
 from app.database import get_db
 from app.models.product import Product, Category, ProductVariation
+from app.models.subscription import ServiceType, DigitalVaultItem
 from app.models.order import OrderItem
 from app.models.wishlist import WishlistItem
 from app.models.review import Review
+from app.services.fulfillment_service import sync_product_pool_stock
 from app.utils.security import sanitize_html_rich
 from app.web.auth import require_admin, require_permission
 from app.models.admin_user import AdminUser
@@ -61,6 +63,7 @@ def parse_form_datetime(val: Optional[str]) -> Optional[datetime]:
             except Exception:
                 pass
     return None
+
 
 from app.services.currency import (
     get_pricing_config,
@@ -277,6 +280,12 @@ async def add_product(
     low_stock_threshold: int = Form(3),
     description: Optional[str] = Form(None),
     is_catalog: Optional[str] = Form(None),
+    service_type: str = Form("SPOTIFY_UPGRADE"),
+    duration_days: Optional[int] = Form(30),
+    requires_customer_credentials: Optional[str] = Form(None),
+    auto_deliver_from_pool: Optional[str] = Form(None),
+    traffic_gb: Optional[int] = Form(None),
+    max_devices: Optional[int] = Form(None),
     variations_json: Optional[str] = Form(None),
     image: Optional[UploadFile] = File(None),
     admin: AdminUser = Depends(require_permission("products")),
@@ -285,6 +294,19 @@ async def add_product(
     is_catalog_bool = bool(
         is_catalog and str(is_catalog).lower() in ["true", "1", "on"]
     )
+    clean_service_type = (service_type or "SPOTIFY_UPGRADE").strip().upper()
+    if clean_service_type not in ServiceType.__members__:
+        clean_service_type = ServiceType.SPOTIFY_UPGRADE.value
+    req_creds_bool = (
+        str(requires_customer_credentials).lower() in ["true", "1", "on"]
+        if requires_customer_credentials is not None
+        else (clean_service_type == ServiceType.SPOTIFY_UPGRADE.value)
+    )
+    auto_deliver_bool = bool(
+        auto_deliver_from_pool
+        and str(auto_deliver_from_pool).lower() in ["true", "1", "on"]
+    )
+    clean_duration_days = max(1, int(duration_days)) if duration_days else None
     image_url = None
     if image and image.filename:
         content = await image.read()
@@ -377,6 +399,12 @@ async def add_product(
         image_url=image_url,
         is_active=True,
         is_catalog=is_catalog_bool,
+        service_type=clean_service_type,
+        duration_days=clean_duration_days,
+        requires_customer_credentials=req_creds_bool,
+        auto_deliver_from_pool=auto_deliver_bool,
+        traffic_gb=traffic_gb if traffic_gb and traffic_gb > 0 else None,
+        max_devices=max_devices if max_devices and max_devices > 0 else None,
     )
     db.add(new_prod)
     await db.flush()
@@ -903,6 +931,7 @@ async def send_products_to_supergroup_route(
         "product_count": len(products),
     }
 
+
 async def download_external_product_image(
     image_url: Optional[str], identifier: Any = ""
 ) -> Optional[str]:
@@ -964,7 +993,9 @@ async def download_external_product_image(
                 )
                 return image_url
     except Exception as e:
-        logger.warning(f"Error downloading external product image from {image_url}: {e}")
+        logger.warning(
+            f"Error downloading external product image from {image_url}: {e}"
+        )
         return image_url
 
 
@@ -980,9 +1011,12 @@ async def download_external_images_in_background(tasks: List[Tuple[int, str]]):
     async def _process_item(prod_id: int, url: str):
         async with sem:
             try:
-                local_url = await download_external_product_image(url, identifier=str(prod_id))
+                local_url = await download_external_product_image(
+                    url, identifier=str(prod_id)
+                )
                 if local_url and local_url != url:
                     from app.database import AsyncSessionLocal
+
                     async with AsyncSessionLocal() as session:
                         p = await session.get(Product, prod_id)
                         if p:
@@ -1079,7 +1113,9 @@ async def import_products_excel(
 
     # Snapshot existing IDs and WC product IDs before loop starts to prevent newly created products
     # in this batch from colliding with or overwriting rows later in the same batch
-    initial_existing_db_ids = set((await db.execute(select(Product.id))).scalars().all())
+    initial_existing_db_ids = set(
+        (await db.execute(select(Product.id))).scalars().all()
+    )
     initial_wc_map = dict(
         (
             await db.execute(
@@ -1279,14 +1315,18 @@ async def import_products_excel(
 
             title = re.sub(r"^↳\s*تنوع:\s*", "", raw_title).strip()
 
-            brand = str(get_val(row, "brand")).strip() if get_val(row, "brand") else None
+            brand = (
+                str(get_val(row, "brand")).strip() if get_val(row, "brand") else None
+            )
             if brand in ("—", "-", "None"):
                 brand = None
             if brand:
                 brand = brand[:128]
 
             cat_name = (
-                str(get_val(row, "category")).strip() if get_val(row, "category") else None
+                str(get_val(row, "category")).strip()
+                if get_val(row, "category")
+                else None
             )
             if cat_name in ("—", "-", "None", "عمومی"):
                 cat_name = None
@@ -1321,7 +1361,15 @@ async def import_products_excel(
             is_active = True
             if raw_active is not None:
                 s_act = str(raw_active).strip().lower()
-                if s_act in ("غیرفعال", "غیر فعال", "false", "0", "no", "inactive", "خاموش"):
+                if s_act in (
+                    "غیرفعال",
+                    "غیر فعال",
+                    "false",
+                    "0",
+                    "no",
+                    "inactive",
+                    "خاموش",
+                ):
                     is_active = False
 
             wc_pid = _to_int(get_val(row, "wc_product_id"))
@@ -1361,7 +1409,11 @@ async def import_products_excel(
                         v_price = fixed_irr
                     elif base_usd and base_usd > 0:
                         v_price = compute_toman_price(
-                            base_usd, usd_rate, eff_mrg, eff_fee, margin_mode=margin_mode
+                            base_usd,
+                            usd_rate,
+                            eff_mrg,
+                            eff_fee,
+                            margin_mode=margin_mode,
                         )
                     elif current_irr and current_irr > 0:
                         v_price = current_irr
@@ -1370,7 +1422,11 @@ async def import_products_excel(
 
                     if not ws_irr and ws_usd and ws_usd > 0:
                         ws_irr = compute_toman_price(
-                            ws_usd, usd_rate, min(eff_mrg, 5.0), 0, margin_mode=margin_mode
+                            ws_usd,
+                            usd_rate,
+                            min(eff_mrg, 5.0),
+                            0,
+                            margin_mode=margin_mode,
                         )
 
                     # Update if variation with this title already exists on target_prod
@@ -1459,7 +1515,8 @@ async def import_products_excel(
                             elif img_bytes.startswith(b"\x89PNG"):
                                 ext = ".png"
                             elif (
-                                img_bytes.startswith(b"RIFF") and b"WEBP" in img_bytes[:16]
+                                img_bytes.startswith(b"RIFF")
+                                and b"WEBP" in img_bytes[:16]
                             ):
                                 ext = ".webp"
                             unique_name = f"restored_{uuid.uuid4().hex[:8]}{ext}"
@@ -1476,11 +1533,19 @@ async def import_products_excel(
                 prod = None
 
                 # Check for existing product only among records that existed BEFORE this import run
-                if row_id and (row_id in initial_existing_db_ids) and (row_id not in updated_in_this_run):
+                if (
+                    row_id
+                    and (row_id in initial_existing_db_ids)
+                    and (row_id not in updated_in_this_run)
+                ):
                     prod = await db.get(Product, row_id)
                     if prod:
                         updated_in_this_run.add(row_id)
-                elif wc_pid and (wc_pid in initial_wc_map) and (initial_wc_map[wc_pid] not in updated_in_this_run):
+                elif (
+                    wc_pid
+                    and (wc_pid in initial_wc_map)
+                    and (initial_wc_map[wc_pid] not in updated_in_this_run)
+                ):
                     prod = await db.get(Product, initial_wc_map[wc_pid])
                     if prod:
                         updated_in_this_run.add(prod.id)
@@ -1580,7 +1645,14 @@ async def import_products_excel(
                 id_map[prod.id] = prod
                 id_map[str(prod.id)] = prod
 
-                if prod and resolved_image_url and (resolved_image_url.startswith("http://") or resolved_image_url.startswith("https://")):
+                if (
+                    prod
+                    and resolved_image_url
+                    and (
+                        resolved_image_url.startswith("http://")
+                        or resolved_image_url.startswith("https://")
+                    )
+                ):
                     external_image_tasks.append((prod.id, resolved_image_url))
 
                 if p_type == "variable":
@@ -1594,7 +1666,9 @@ async def import_products_excel(
     await cache_delete("webapp_bootstrap_global")
 
     if external_image_tasks:
-        background_tasks.add_task(download_external_images_in_background, external_image_tasks)
+        background_tasks.add_task(
+            download_external_images_in_background, external_image_tasks
+        )
 
     return RedirectResponse("/admin/products", status_code=status.HTTP_302_FOUND)
 
@@ -1701,16 +1775,16 @@ async def delete_product(
                 .values(variation_id=None)
             )
             await db.execute(
-                delete(ProductVariation).where(ProductVariation.product_id == product_id)
+                delete(ProductVariation).where(
+                    ProductVariation.product_id == product_id
+                )
             )
 
         # 2. Clean up wishlist & reviews
         await db.execute(
             delete(WishlistItem).where(WishlistItem.product_id == product_id)
         )
-        await db.execute(
-            delete(Review).where(Review.product_id == product_id)
-        )
+        await db.execute(delete(Review).where(Review.product_id == product_id))
 
         # 3. Delete product and commit immediately
         await db.delete(prod)
@@ -1721,6 +1795,7 @@ async def delete_product(
         if wc_id:
             try:
                 from app.services.woocommerce import delete_wc_product
+
                 asyncio.create_task(delete_wc_product(wc_id))
             except Exception as e:
                 logger.error(f"Failed to schedule WooCommerce product delete: {e}")
@@ -1857,9 +1932,7 @@ async def flash_sale_bulk_apply(
         else None
     )
     launch_dt = (
-        parse_form_datetime(payload.sale_starts_at)
-        if payload.sale_starts_at
-        else None
+        parse_form_datetime(payload.sale_starts_at) if payload.sale_starts_at else None
     )
 
     count = 0
@@ -1962,6 +2035,17 @@ async def get_product_data(
             "image_url": prod.image_url or "",
             "is_active": prod.is_active,
             "is_catalog": bool(getattr(prod, "is_catalog", False)),
+            "service_type": getattr(prod, "service_type", "SPOTIFY_UPGRADE")
+            or "SPOTIFY_UPGRADE",
+            "duration_days": getattr(prod, "duration_days", 30),
+            "requires_customer_credentials": bool(
+                getattr(prod, "requires_customer_credentials", True)
+            ),
+            "auto_deliver_from_pool": bool(
+                getattr(prod, "auto_deliver_from_pool", False)
+            ),
+            "traffic_gb": getattr(prod, "traffic_gb", None),
+            "max_devices": getattr(prod, "max_devices", None),
             "variations": prod.variations_dict,
         }
     )
@@ -1992,6 +2076,12 @@ async def edit_product(
     description: Optional[str] = Form(None),
     is_active: str = Form("true"),
     is_catalog: Optional[str] = Form(None),
+    service_type: str = Form("SPOTIFY_UPGRADE"),
+    duration_days: Optional[int] = Form(30),
+    requires_customer_credentials: Optional[str] = Form(None),
+    auto_deliver_from_pool: Optional[str] = Form(None),
+    traffic_gb: Optional[int] = Form(None),
+    max_devices: Optional[int] = Form(None),
     image: Optional[UploadFile] = File(None),
     admin: AdminUser = Depends(require_permission("products")),
     db: AsyncSession = Depends(get_db),
@@ -2096,6 +2186,20 @@ async def edit_product(
     prod.description = sanitize_html_rich(description)
     prod.is_active = str(is_active).lower() in ["true", "1", "on"]
     prod.is_catalog = str(is_catalog).lower() in ["true", "1", "on"]
+    clean_st = (service_type or "SPOTIFY_UPGRADE").strip().upper()
+    if clean_st in ServiceType.__members__:
+        prod.service_type = clean_st
+    prod.duration_days = max(1, int(duration_days)) if duration_days else None
+    prod.requires_customer_credentials = bool(
+        requires_customer_credentials
+        and str(requires_customer_credentials).lower() in ["true", "1", "on"]
+    )
+    prod.auto_deliver_from_pool = bool(
+        auto_deliver_from_pool
+        and str(auto_deliver_from_pool).lower() in ["true", "1", "on"]
+    )
+    prod.traffic_gb = traffic_gb if traffic_gb and traffic_gb > 0 else None
+    prod.max_devices = max_devices if max_devices and max_devices > 0 else None
 
     await db.commit()
 
@@ -2111,7 +2215,6 @@ async def edit_product(
 
     await cache_delete("webapp_bootstrap_global")
     return RedirectResponse("/admin/products", status_code=status.HTTP_302_FOUND)
-
 
 
 class BulkProductActionRequest(BaseModel):
@@ -2159,14 +2262,10 @@ async def bulk_product_action(
 
     if payload.action == "delete":
         # 1. Collect WooCommerce IDs to delete in background
-        wc_product_ids = [
-            prod.wc_product_id for prod in products if prod.wc_product_id
-        ]
+        wc_product_ids = [prod.wc_product_id for prod in products if prod.wc_product_id]
 
         # 2. Collect all variation IDs
-        all_variation_ids = [
-            v.id for prod in products for v in prod.variations if v.id
-        ]
+        all_variation_ids = [v.id for prod in products for v in prod.variations if v.id]
 
         # 3. Clean up OrderItem foreign keys to preserve order history and prevent integrity errors
         await db.execute(
@@ -2185,17 +2284,13 @@ async def bulk_product_action(
         await db.execute(
             delete(WishlistItem).where(WishlistItem.product_id.in_(unique_ids))
         )
-        await db.execute(
-            delete(Review).where(Review.product_id.in_(unique_ids))
-        )
+        await db.execute(delete(Review).where(Review.product_id.in_(unique_ids)))
         await db.execute(
             delete(ProductVariation).where(ProductVariation.product_id.in_(unique_ids))
         )
 
         # 5. Delete products
-        await db.execute(
-            delete(Product).where(Product.id.in_(unique_ids))
-        )
+        await db.execute(delete(Product).where(Product.id.in_(unique_ids)))
 
         # 6. Commit immediately to release database locks & complete local deletion in milliseconds
         await db.commit()
@@ -2205,9 +2300,12 @@ async def bulk_product_action(
         if wc_product_ids:
             try:
                 from app.services.woocommerce import delete_wc_products_batch
+
                 asyncio.create_task(delete_wc_products_batch(wc_product_ids))
             except Exception as bg_err:
-                logger.error(f"Failed to start WooCommerce background bulk delete: {bg_err}")
+                logger.error(
+                    f"Failed to start WooCommerce background bulk delete: {bg_err}"
+                )
 
         return {
             "success": True,
@@ -2401,3 +2499,134 @@ async def bulk_product_action(
 
     else:
         raise HTTPException(status_code=400, detail="عملیات درخواستی پشتیبانی نمی‌شود.")
+
+
+# ==============================================================================
+# Digital Vault (VPN configs / Premade accounts) Pool Management
+# ==============================================================================
+
+
+class VaultBulkAddRequest(BaseModel):
+    variation_id: Optional[int] = None
+    items_text: str
+
+
+@router.get("/api/products/{product_id}/vault")
+async def api_list_product_vault(
+    product_id: int,
+    admin: AdminUser = Depends(require_permission("products")),
+    db: AsyncSession = Depends(get_db),
+):
+    """List vault items (both unused & delivered summary) for a digital product."""
+    prod = await db.get(Product, product_id)
+    if not prod:
+        raise HTTPException(status_code=404, detail="محصول یافت نشد")
+
+    res = await db.execute(
+        select(DigitalVaultItem)
+        .where(DigitalVaultItem.product_id == product_id)
+        .order_by(DigitalVaultItem.is_used.asc(), desc(DigitalVaultItem.id))
+        .limit(200)
+    )
+    vault_items = res.scalars().all()
+
+    items_data = []
+    unused_count = 0
+    for item in vault_items:
+        if not item.is_used:
+            unused_count += 1
+        items_data.append(
+            {
+                "id": item.id,
+                "variation_id": item.variation_id,
+                "payload_preview": item.masked_preview,
+                "payload_full": item.decrypted_payload
+                if not item.is_used
+                else item.masked_preview,
+                "is_used": item.is_used,
+                "assigned_order_id": item.assigned_order_id,
+                "used_at": item.used_at.strftime("%Y-%m-%d %H:%M")
+                if item.used_at
+                else None,
+            }
+        )
+
+    return JSONResponse(
+        {
+            "success": True,
+            "product_id": prod.id,
+            "product_title": prod.title,
+            "auto_deliver_from_pool": bool(
+                getattr(prod, "auto_deliver_from_pool", False)
+            ),
+            "unused_count": unused_count,
+            "items": items_data,
+        }
+    )
+
+
+@router.post("/api/products/{product_id}/vault/bulk-add")
+async def api_bulk_add_vault_items(
+    product_id: int,
+    payload: VaultBulkAddRequest,
+    admin: AdminUser = Depends(require_permission("products")),
+    db: AsyncSession = Depends(get_db),
+):
+    """Bulk add VPN configs or premade accounts (one per line) encrypted via Fernet."""
+    prod = await db.get(Product, product_id)
+    if not prod:
+        raise HTTPException(status_code=404, detail="محصول یافت نشد")
+
+    lines = [ln.strip() for ln in (payload.items_text or "").splitlines() if ln.strip()]
+    if not lines:
+        raise HTTPException(
+            status_code=400, detail="حداقل یک کانفیگ یا اکانت وارد کنید."
+        )
+
+    added = 0
+    for ln in lines:
+        v_item = DigitalVaultItem(
+            product_id=prod.id,
+            variation_id=payload.variation_id,
+        )
+        v_item.set_secret_payload(ln)
+        db.add(v_item)
+        added += 1
+
+    await db.flush()
+    new_unused = await sync_product_pool_stock(db, prod.id)
+    await db.commit()
+    await cache_delete("webapp_bootstrap_global")
+
+    return JSONResponse(
+        {
+            "success": True,
+            "added": added,
+            "unused_count": new_unused,
+            "message": f"{added} مورد با رمزنگاری در مخزن ذخیره شد (موجودی فعلی: {new_unused}).",
+        }
+    )
+
+
+@router.delete("/api/products/vault/{item_id}")
+async def api_delete_vault_item(
+    item_id: int,
+    admin: AdminUser = Depends(require_permission("products")),
+    db: AsyncSession = Depends(get_db),
+):
+    item = await db.get(DigitalVaultItem, item_id)
+    if not item:
+        raise HTTPException(status_code=404, detail="آیتم مخزن یافت نشد")
+    if item.is_used:
+        raise HTTPException(status_code=400, detail="آیتم تحویل‌داده‌شده قابل حذف نیست.")
+
+    prod_id = item.product_id
+    await db.delete(item)
+    await db.flush()
+    new_unused = await sync_product_pool_stock(db, prod_id)
+    await db.commit()
+    await cache_delete("webapp_bootstrap_global")
+
+    return JSONResponse(
+        {"success": True, "unused_count": new_unused, "message": "آیتم حذف شد."}
+    )

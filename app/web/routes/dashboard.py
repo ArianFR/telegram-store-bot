@@ -12,6 +12,13 @@ from pathlib import Path
 from app.database import get_db
 from app.models.order import Order, OrderStatus
 from app.models.product import Product, Category
+from app.models.family import SpotifyFamily
+from app.models.subscription import (
+    Subscription,
+    SubscriptionStatus,
+    ServiceType,
+    DigitalVaultItem,
+)
 from app.web.auth import require_permission
 from app.models.admin_user import AdminUser
 from app.models.user import User
@@ -81,6 +88,97 @@ async def dashboard_view(
     )
     low_stock_count = low_stock_res.scalar() or 0
 
+    # SpotiBuy SaaS & Family KPIs
+    now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+    seven_days_later = now_utc + timedelta(days=7)
+
+    active_spotify_subs = (
+        await db.execute(
+            select(func.count(Subscription.id)).where(
+                Subscription.status.in_(
+                    [
+                        SubscriptionStatus.ACTIVE.value,
+                        SubscriptionStatus.EXPIRING_SOON.value,
+                    ]
+                ),
+                Subscription.service_type.in_(
+                    [
+                        ServiceType.SPOTIFY_UPGRADE.value,
+                        ServiceType.SPOTIFY_PREMADE.value,
+                    ]
+                ),
+            )
+        )
+    ).scalar() or 0
+
+    active_vpn_subs = (
+        await db.execute(
+            select(func.count(Subscription.id)).where(
+                Subscription.status.in_(
+                    [
+                        SubscriptionStatus.ACTIVE.value,
+                        SubscriptionStatus.EXPIRING_SOON.value,
+                    ]
+                ),
+                Subscription.service_type == ServiceType.VPN_ACCOUNT.value,
+            )
+        )
+    ).scalar() or 0
+
+    expiring_soon_subs = (
+        await db.execute(
+            select(func.count(Subscription.id)).where(
+                Subscription.status.in_(
+                    [
+                        SubscriptionStatus.ACTIVE.value,
+                        SubscriptionStatus.EXPIRING_SOON.value,
+                    ]
+                ),
+                Subscription.expires_at >= now_utc,
+                Subscription.expires_at <= seven_days_later,
+            )
+        )
+    ).scalar() or 0
+
+    activation_queue_count = (
+        await db.execute(
+            select(func.count(Order.id)).where(
+                Order.status.in_(
+                    [
+                        OrderStatus.APPROVED.value,
+                        OrderStatus.NEED_ACTION.value,
+                        OrderStatus.PROCESSING.value,
+                    ]
+                )
+            )
+        )
+    ).scalar() or 0
+
+    need_action_count = (
+        await db.execute(
+            select(func.count(Order.id)).where(
+                Order.status == OrderStatus.NEED_ACTION.value
+            )
+        )
+    ).scalar() or 0
+
+    families_res = await db.execute(
+        select(SpotifyFamily)
+        .options(selectinload(SpotifyFamily.members))
+        .where(SpotifyFamily.status == "ACTIVE")
+    )
+    active_families = families_res.scalars().all()
+    family_slots_total = sum(f.max_members for f in active_families)
+    family_slots_occupied = sum(f.occupied_slots for f in active_families)
+
+    unused_vault_count = (
+        await db.execute(
+            select(func.count(DigitalVaultItem.id)).where(
+                DigitalVaultItem.is_used.is_(False)
+            )
+        )
+    ).scalar() or 0
+
     # Recent orders
     recent_res = await db.execute(
         select(Order)
@@ -113,6 +211,15 @@ async def dashboard_view(
             "pending_receipts_count": pending_count,
             "pending_orders_count": pending_count,
             "low_stock_count": low_stock_count,
+            "active_spotify_subs": active_spotify_subs,
+            "active_vpn_subs": active_vpn_subs,
+            "expiring_soon_subs": expiring_soon_subs,
+            "activation_queue_count": activation_queue_count,
+            "need_action_count": need_action_count,
+            "family_slots_occupied": family_slots_occupied,
+            "family_slots_total": family_slots_total,
+            "active_families_count": len(active_families),
+            "unused_vault_count": unused_vault_count,
             "recent_orders": recent_orders,
             "categories": categories,
         },

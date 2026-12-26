@@ -16,8 +16,8 @@
                 extend: {
                     fontFamily: { sans: ['Vazirmatn', 'sans-serif'] },
                     colors: {
-                        primary: '#4f46e5',
-                        sidebar: '#111827',
+                        primary: '#1DB954',
+                        sidebar: '#121212',
                         surface: '#ffffff',
                         background: '#f3f4f6',
                     }
@@ -379,16 +379,22 @@
 
                 {% if not current_admin or current_admin.has_permission('orders') %}
                 <a href="/admin/orders" class="nav-link {% if active_page == 'orders' %}active{% endif %} flex items-center gap-3 px-6 py-2.5 text-sm font-medium hover:bg-gray-800 hover:text-white transition-colors">
-                    <i class="ri-shopping-cart-2-line text-lg"></i> سفارشات
+                    <i class="ri-shopping-cart-2-line text-lg"></i> سفارشات و فعالسازی
                     {% if pending_orders_count and pending_orders_count > 0 %}
-                    <span class="mr-auto bg-primary text-white text-[10px] px-2 py-0.5 rounded-full">{{ pending_orders_count }}</span>
+                    <span class="mr-auto bg-primary text-black font-bold text-[10px] px-2 py-0.5 rounded-full">{{ pending_orders_count }}</span>
                     {% endif %}
+                </a>
+                {% endif %}
+
+                {% if not current_admin or current_admin.has_permission('families') %}
+                <a href="/admin/families" class="nav-link {% if active_page == 'families' %}active{% endif %} flex items-center gap-3 px-6 py-2.5 text-sm font-medium hover:bg-gray-800 hover:text-white transition-colors">
+                    <i class="ri-team-line text-lg"></i> فمیلی‌های اسپاتیفای
                 </a>
                 {% endif %}
 
                 {% if not current_admin or current_admin.has_permission('products') or current_admin.has_permission('products_view') %}
                 <a href="/admin/products" class="nav-link {% if active_page == 'products' %}active{% endif %} flex items-center gap-3 px-6 py-2.5 text-sm font-medium hover:bg-gray-800 hover:text-white transition-colors">
-                    <i class="ri-box-3-line text-lg"></i> محصولات و انبار
+                    <i class="ri-disc-line text-lg"></i> سرویس‌ها و مخزن VPN
                 </a>
                 <a href="/admin/taxonomy" class="nav-link {% if active_page == 'taxonomy' %}active{% endif %} flex items-center gap-3 px-6 py-2.5 text-sm font-medium hover:bg-gray-800 hover:text-white transition-colors">
                     <i class="ri-price-tag-3-line text-lg"></i> دسته‌بندی‌ها
@@ -397,7 +403,7 @@
 
                 {% if not current_admin or current_admin.has_permission('users') %}
                 <a href="/admin/users" class="nav-link {% if active_page == 'users' %}active{% endif %} flex items-center gap-3 px-6 py-2.5 text-sm font-medium hover:bg-gray-800 hover:text-white transition-colors">
-                    <i class="ri-group-line text-lg"></i> مدیریت کاربران
+                    <i class="ri-group-line text-lg"></i> مشتریان و دسته‌بندی فمیلی
                 </a>
                 {% endif %}
             </nav>
@@ -427,13 +433,13 @@
             <nav class="space-y-1">
                 {% if not current_admin or current_admin.has_permission('cards') %}
                 <a href="/admin/cards" class="nav-link {% if active_page == 'cards' %}active{% endif %} flex items-center gap-3 px-6 py-2.5 text-sm font-medium hover:bg-gray-800 hover:text-white transition-colors">
-                    <i class="ri-bank-card-line text-lg"></i> حساب‌ها
+                    <i class="ri-bank-card-line text-lg"></i> حساب‌ها و ولت‌ها
                 </a>
                 {% endif %}
 
-                {% if not current_admin or current_admin.has_permission('shipping') %}
-                <a href="/admin/shipping" class="nav-link {% if active_page == 'shipping' %}active{% endif %} flex items-center gap-3 px-6 py-2.5 text-sm font-medium hover:bg-gray-800 hover:text-white transition-colors">
-                    <i class="ri-truck-line text-lg"></i> ارسال
+                {% if not current_admin or current_admin.has_permission('families') %}
+                <a href="/admin/families" class="nav-link {% if active_page == 'families' %}active{% endif %} flex items-center gap-3 px-6 py-2.5 text-sm font-medium hover:bg-gray-800 hover:text-white transition-colors">
+                    <i class="ri-spotify-fill text-lg text-[#1DB954]"></i> مدیریت اشتراک فمیلی
                 </a>
                 {% endif %}
 

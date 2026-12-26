@@ -29,15 +29,14 @@ from app.database import get_db
 from app.web.auth import get_current_webapp_user
 from app.utils.security import is_valid_image, sanitize_text
 from app.models.product import Category, Product, ProductVariation
-from app.models.shipping import ShippingMethod
 from app.models.card import BankCard
 from app.models.user import User, CustomerType
 from app.models.wishlist import WishlistItem
+from app.models.subscription import Subscription
 from app.models.order import (
     Order,
     OrderItem,
     OrderStatus,
-    infer_delivery_type_from_title,
 )
 from app.models.coupon import Coupon
 from app.models.wallet import WalletTransaction, WalletTransactionType
@@ -66,7 +65,7 @@ class WebAppOrderCreateRequest(BaseModel):
     username: Optional[str] = None
     customer_name: str
     phone: str
-    address: str
+    address: Optional[str] = ""
     postal_code: Optional[str] = None
     shipping_method_id: Optional[int] = None
     currency: Optional[str] = "IRT"
@@ -77,6 +76,11 @@ class WebAppOrderCreateRequest(BaseModel):
     latitude: Optional[float] = None
     longitude: Optional[float] = None
     location_url: Optional[str] = None
+    service_account_email: Optional[str] = None
+    service_account_password: Optional[str] = None
+    service_account_mode: Optional[str] = "EXISTING_ACCOUNT"
+    service_region_preference: Optional[str] = None
+    customer_notes: Optional[str] = None
     items: List[WebAppCartItem]
 
 
@@ -84,10 +88,18 @@ class WebAppProfileUpdateRequest(BaseModel):
     telegram_id: int
     full_name: Optional[str] = None
     phone_number: Optional[str] = None
+    spotify_email: Optional[str] = None
     address: Optional[str] = None
     postal_code: Optional[str] = None
     preferred_currency: Optional[str] = "IRT"
     username: Optional[str] = None
+
+
+class WebAppCredentialUpdateRequest(BaseModel):
+    service_account_email: str
+    service_account_password: Optional[str] = None
+    service_account_mode: Optional[str] = "EXISTING_ACCOUNT"
+    service_region_preference: Optional[str] = None
 
 
 @router.get("/webapp", response_class=HTMLResponse)
@@ -250,6 +262,8 @@ async def webapp_bootstrap(
                                     "min_wholesale_quantity": v.min_wholesale_quantity
                                     or 1,
                                     "stock_quantity": v.stock_quantity or 0,
+                                    "duration_days": getattr(v, "duration_days", None),
+                                    "traffic_gb": getattr(v, "traffic_gb", None),
                                     "is_active": True,
                                 }
                             )
@@ -286,6 +300,25 @@ async def webapp_bootstrap(
                             "category_id": p.category_id,
                             "product_type": getattr(p, "product_type", "simple")
                             or "simple",
+                            "service_type": getattr(
+                                p, "service_type", "SPOTIFY_UPGRADE"
+                            )
+                            or "SPOTIFY_UPGRADE",
+                            "service_type_title_fa": getattr(
+                                p, "service_type_title_fa", "🎵 سرویس دیجیتال"
+                            ),
+                            "duration_days": getattr(p, "duration_days", 30) or 30,
+                            "duration_label_fa": getattr(
+                                p, "duration_label_fa", "۱ ماهه"
+                            ),
+                            "requires_customer_credentials": bool(
+                                getattr(p, "effective_requires_credentials", True)
+                            ),
+                            "auto_deliver_from_pool": bool(
+                                getattr(p, "auto_deliver_from_pool", False)
+                            ),
+                            "traffic_gb": getattr(p, "traffic_gb", None),
+                            "max_devices": getattr(p, "max_devices", 1) or 1,
                             "is_variable": bool(getattr(p, "is_variable", False)),
                             "is_catalog": bool(getattr(p, "is_catalog", False)),
                             "min_price_irr": min_p,
@@ -294,12 +327,20 @@ async def webapp_bootstrap(
                             "variations": variations_data,
                             "base_price_usd": p.base_price_usd or calc_usd,
                             "current_price_irr": price_irr,
-                            "compare_at_price_irr": getattr(p, "compare_at_price_irr", None),
-                            "special_sale_until": p.special_sale_until.isoformat() if getattr(p, "special_sale_until", None) else None,
-                            "sale_starts_at": p.sale_starts_at.isoformat() if getattr(p, "sale_starts_at", None) else None,
+                            "compare_at_price_irr": getattr(
+                                p, "compare_at_price_irr", None
+                            ),
+                            "special_sale_until": p.special_sale_until.isoformat()
+                            if getattr(p, "special_sale_until", None)
+                            else None,
+                            "sale_starts_at": p.sale_starts_at.isoformat()
+                            if getattr(p, "sale_starts_at", None)
+                            else None,
                             "has_discount": getattr(p, "has_discount", False),
                             "discount_percent": getattr(p, "discount_percent", 0),
-                            "is_special_sale_active": getattr(p, "is_special_sale_active", False),
+                            "is_special_sale_active": getattr(
+                                p, "is_special_sale_active", False
+                            ),
                             "is_sale_upcoming": getattr(p, "is_sale_upcoming", False),
                             "price_usd": calc_usd,
                             "price_irr": price_irr,
@@ -323,29 +364,8 @@ async def webapp_bootstrap(
         if not tags_set:
             tags_set.update(["پرفروش", "جدید", "ویژه", "تخفیف"])
 
-        # Shipping Methods
+        # Digital Delivery (no physical shipping methods)
         shipping_methods = []
-        try:
-            ship_res = await db.execute(
-                select(ShippingMethod)
-                .where(ShippingMethod.is_active.is_(True))
-                .order_by(ShippingMethod.sort_order, ShippingMethod.id)
-            )
-            shipping_methods = [
-                {
-                    "id": s.id,
-                    "title": s.title or "ارسال",
-                    "name": s.title or "ارسال",
-                    "cost_irr": s.cost_irr or 0,
-                    "formatted_cost": s.formatted_cost
-                    if hasattr(s, "formatted_cost")
-                    else f"{s.cost_irr or 0:,} تومان",
-                    "description": s.description or "",
-                }
-                for s in ship_res.scalars().all()
-            ]
-        except Exception as e:
-            logger.error(f"Error querying shipping methods in webapp_bootstrap: {e}")
 
         # Active payment gateways in system
         active_gateways = ["IRANIAN_CARD"]
@@ -375,7 +395,7 @@ async def webapp_bootstrap(
         }
         await cache_set("webapp_bootstrap_global", global_data, expire=300)
 
-    # User Profile (Wallet, Loyalty Points, Wholesale status, and Saved Shipping details)
+    # User Profile (Wallet, Loyalty Points, Wholesale status, Spotify email, and Subscriptions)
     user_info = {
         "wallet_balance_irr": 0,
         "loyalty_points": 0,
@@ -383,16 +403,23 @@ async def webapp_bootstrap(
         "is_wholesale": False,
         "full_name": "",
         "phone_number": "",
+        "spotify_email": "",
+        "family_name": "",
         "address": "",
         "postal_code": "",
         "preferred_currency": "IRT",
         "username": "",
     }
+    subscriptions_list = []
     # Only expose sensitive user profile data if authenticated via Telegram Mini App initData
     if isinstance(tg_user, dict) and "id" in tg_user:
         auth_tg_id = int(tg_user["id"])
         try:
-            u_res = await db.execute(select(User).where(User.telegram_id == auth_tg_id))
+            u_res = await db.execute(
+                select(User)
+                .options(selectinload(User.spotify_family))
+                .where(User.telegram_id == auth_tg_id)
+            )
             user_obj = u_res.scalar_one_or_none()
             if user_obj:
                 c_type = getattr(user_obj, "customer_type", "RETAIL") or "RETAIL"
@@ -404,12 +431,51 @@ async def webapp_bootstrap(
                     "is_wholesale": (str(c_type) == str(CustomerType.WHOLESALE)),
                     "full_name": getattr(user_obj, "full_name", "") or "",
                     "phone_number": getattr(user_obj, "phone_number", "") or "",
+                    "spotify_email": getattr(user_obj, "spotify_email", "") or "",
+                    "family_name": user_obj.spotify_family.name
+                    if getattr(user_obj, "spotify_family", None)
+                    else "",
                     "address": getattr(user_obj, "address", "") or "",
                     "postal_code": getattr(user_obj, "postal_code", "") or "",
                     "preferred_currency": getattr(user_obj, "preferred_currency", "IRT")
                     or "IRT",
                     "username": getattr(user_obj, "username", "") or "",
                 }
+                sub_res = await db.execute(
+                    select(Subscription)
+                    .options(selectinload(Subscription.spotify_family))
+                    .where(Subscription.user_id == user_obj.id)
+                    .order_by(desc(Subscription.expires_at))
+                    .limit(10)
+                )
+                for s in sub_res.scalars().all():
+                    j_exp = ""
+                    if s.expires_at:
+                        try:
+                            j_exp = jdatetime.datetime.fromgregorian(
+                                datetime=s.expires_at
+                            ).strftime("%Y/%m/%d")
+                        except Exception:
+                            j_exp = s.expires_at.strftime("%Y/%m/%d")
+                    subscriptions_list.append(
+                        {
+                            "id": s.id,
+                            "plan_title": s.plan_title,
+                            "service_type": s.service_type,
+                            "service_title_fa": s.service_title_fa,
+                            "target_account_email": s.target_account_email or "",
+                            "family_name": s.spotify_family.name
+                            if s.spotify_family
+                            else "",
+                            "status": s.status,
+                            "is_active_now": s.is_active_now,
+                            "remaining_days": s.remaining_days,
+                            "duration_days": s.duration_days,
+                            "progress_percent": s.progress_percent,
+                            "expires_at_fa": j_exp,
+                            "delivered_payload": s.decrypted_delivered_payload,
+                        }
+                    )
         except Exception as e:
             logger.warning(f"Error loading user profile for tg_id {auth_tg_id}: {e}")
 
@@ -442,6 +508,7 @@ async def webapp_bootstrap(
             "active_gateways": active_gateways,
             "loyalty_config": loyalty_config,
             "user": user_info,
+            "subscriptions": subscriptions_list,
             "wishlist_ids": wishlist_ids,
         }
     )
@@ -535,8 +602,9 @@ async def webapp_update_profile(
             else payload.username,
             full_name=payload.full_name,
             phone_number=payload.phone_number,
-            address=payload.address,
-            postal_code=payload.postal_code,
+            spotify_email=payload.spotify_email.strip()
+            if payload.spotify_email
+            else None,
             preferred_currency=curr,
             customer_type=str(CustomerType.RETAIL),
             wallet_balance_irr=0,
@@ -547,10 +615,8 @@ async def webapp_update_profile(
             user.full_name = payload.full_name.strip()
         if payload.phone_number is not None:
             user.phone_number = payload.phone_number.strip()
-        if payload.address is not None:
-            user.address = payload.address.strip()
-        if payload.postal_code is not None:
-            user.postal_code = payload.postal_code.strip()
+        if payload.spotify_email is not None:
+            user.spotify_email = payload.spotify_email.strip() or None
         if payload.preferred_currency is not None:
             user.preferred_currency = curr
         if payload.username and not user.username:
@@ -569,8 +635,7 @@ async def webapp_update_profile(
                 "username": user.username or "",
                 "full_name": user.full_name or "",
                 "phone_number": user.phone_number or "",
-                "address": user.address or "",
-                "postal_code": user.postal_code or "",
+                "spotify_email": user.spotify_email or "",
                 "preferred_currency": user.preferred_currency or "IRT",
                 "wallet_balance_irr": user.wallet_balance_irr or 0,
                 "customer_type": str(c_type),
@@ -602,7 +667,11 @@ async def webapp_get_orders(
 
     orders_res = await db.execute(
         select(Order)
-        .options(selectinload(Order.items), selectinload(Order.bank_card))
+        .options(
+            selectinload(Order.items),
+            selectinload(Order.bank_card),
+            selectinload(Order.spotify_family),
+        )
         .where(Order.user_id == user.id)
         .order_by(desc(Order.created_at))
         .limit(20)
@@ -662,6 +731,22 @@ async def webapp_get_orders(
                 }
             )
 
+        exp_fa = ""
+        if getattr(o, "subscription_expires_at", None):
+            try:
+                exp_fa = jdatetime.datetime.fromgregorian(
+                    datetime=o.subscription_expires_at
+                ).strftime("%Y/%m/%d")
+            except Exception:
+                exp_fa = str(o.subscription_expires_at)[:10]
+
+        delivered_creds = ""
+        if o.status == OrderStatus.SHIPPED.value:
+            try:
+                delivered_creds = o.decrypted_delivered_credentials
+            except Exception:
+                delivered_creds = ""
+
         order_list.append(
             {
                 "id": o.id,
@@ -670,31 +755,116 @@ async def webapp_get_orders(
                 "status_title": st_title,
                 "total_amount_irr": o.total_amount_irr,
                 "items_total_irr": o.items_total_irr,
-                "shipping_cost_irr": o.shipping_cost_irr,
-                "shipping_method_title": o.shipping_method_title or "ارسال عادی",
+                "shipping_cost_irr": 0,
+                "shipping_method_title": "تحویل دیجیتال",
                 "discount_amount_irr": o.discount_amount_irr,
                 "wallet_paid_amount_irr": o.wallet_paid_amount_irr,
                 "currency": o.currency,
                 "total_amount_currency": o.total_amount_currency,
                 "created_at": j_date,
                 "reject_reason": o.reject_reason,
-                "tracking_code": getattr(o, "tracking_code", None),
-                "delivery_type": getattr(o, "delivery_type", "POST") or "POST",
-                "courier_phone": getattr(o, "courier_phone", None),
-                "courier_name": getattr(o, "courier_name", None),
-                "pickup_address": getattr(o, "pickup_address", None),
-                "pickup_hours": getattr(o, "pickup_hours", None),
-                "shipping_note": getattr(o, "shipping_note", None),
+                "delivery_type": "DIGITAL",
+                "tracking_code": o.tracking_code,
+                "activation_note": getattr(o, "shipping_note", None),
+                "service_account_email": getattr(o, "service_account_email", None)
+                or "",
+                "service_account_mode": getattr(o, "service_account_mode", None) or "",
+                "service_account_mode_fa": getattr(o, "service_account_mode_fa", ""),
+                "credential_issue_note": getattr(o, "credential_issue_note", None)
+                or "",
+                "subscription_expires_at": exp_fa,
+                "family_name": o.spotify_family.name
+                if getattr(o, "spotify_family", None)
+                else "",
+                "delivered_credentials": delivered_creds,
                 "shipping_full_name": o.shipping_full_name or "",
                 "shipping_phone": o.shipping_phone or "",
-                "shipping_address": o.shipping_address or "",
-                "shipping_postal_code": o.shipping_postal_code or "",
                 "items": items_data,
                 "bank_card": card_info,
             }
         )
 
     return JSONResponse({"success": True, "orders": order_list})
+
+
+@router.post("/api/webapp/orders/{order_id}/update-credentials")
+async def webapp_update_order_credentials(
+    order_id: int,
+    payload: WebAppCredentialUpdateRequest,
+    db: AsyncSession = Depends(get_db),
+    tg_user: Optional[dict] = Depends(get_current_webapp_user),
+):
+    """Allow authenticated Mini App user to update Spotify account credentials for NEED_ACTION or pending orders."""
+    if not tg_user or not isinstance(tg_user, dict) or "id" not in tg_user:
+        raise HTTPException(
+            status_code=401,
+            detail="برای ویرایش اطلاعات اکانت در مینی‌اپ، احراز هویت تلگرام الزامی است.",
+        )
+
+    auth_tg_id = int(tg_user["id"])
+    res = await db.execute(
+        select(Order).options(selectinload(Order.user)).where(Order.id == order_id)
+    )
+    order = res.scalar_one_or_none()
+    if not order:
+        raise HTTPException(status_code=404, detail="سفارش یافت نشد")
+
+    if not order.user or order.user.telegram_id != auth_tg_id:
+        raise HTTPException(status_code=403, detail="عدم دسترسی به این سفارش")
+
+    if order.status not in [
+        OrderStatus.NEED_ACTION.value,
+        OrderStatus.APPROVED.value,
+        OrderStatus.PENDING_PAYMENT.value,
+        OrderStatus.PENDING_APPROVAL.value,
+    ]:
+        raise HTTPException(
+            status_code=400,
+            detail="در وضعیت فعلی سفارش امکان تغییر اطلاعات اکانت وجود ندارد.",
+        )
+
+    clean_email = sanitize_text(payload.service_account_email, max_length=255)
+    clean_mode = (payload.service_account_mode or "EXISTING_ACCOUNT").strip().upper()
+    if clean_mode not in ("EXISTING_ACCOUNT", "CREATE_NEW_ACCOUNT"):
+        clean_mode = "EXISTING_ACCOUNT"
+    clean_pwd = (payload.service_account_password or "").strip()
+
+    if len(clean_email) < 4 or " " in clean_email:
+        raise HTTPException(
+            status_code=400, detail="ایمیل یا نام کاربری اسپاتیفای معتبر نیست."
+        )
+    if clean_mode != "CREATE_NEW_ACCOUNT" and len(clean_pwd) < 4:
+        raise HTTPException(status_code=400, detail="لطفاً رمز عبور معتبر وارد نمایید.")
+
+    order.service_account_email = clean_email
+    order.service_account_mode = clean_mode
+    if payload.service_region_preference is not None:
+        order.service_region_preference = sanitize_text(
+            payload.service_region_preference, max_length=64
+        )
+    if clean_pwd:
+        order.set_service_password(clean_pwd)
+    order.user.spotify_email = clean_email
+
+    if order.status == OrderStatus.NEED_ACTION.value:
+        order.status = OrderStatus.APPROVED.value
+    order.credential_issue_note = None
+    await db.commit()
+
+    try:
+        from app.services.reporting import send_active_order_card
+
+        await send_active_order_card(bot, db, order.id)
+    except Exception:
+        pass
+
+    return JSONResponse(
+        {
+            "success": True,
+            "status": order.status,
+            "message": "اطلاعات اکانت اسپاتیفای بروزرسانی شد و سفارش به صف فعالسازی بازگشت.",
+        }
+    )
 
 
 @router.post("/api/webapp/order")
@@ -793,8 +963,9 @@ async def webapp_create_order(
                 else payload.username,
                 full_name=payload.customer_name,
                 phone_number=clean_phone,
-                address=payload.address,
-                postal_code=payload.postal_code,
+                spotify_email=payload.service_account_email.strip()
+                if payload.service_account_email
+                else None,
                 preferred_currency=(payload.currency or "IRT").upper(),
                 customer_type=CustomerType.RETAIL.value,
                 referrer_id=referrer_id,
@@ -814,10 +985,8 @@ async def webapp_create_order(
                     user.full_name = payload.customer_name
                 if clean_phone:
                     user.phone_number = clean_phone
-                if payload.address:
-                    user.address = payload.address
-                if payload.postal_code:
-                    user.postal_code = payload.postal_code
+                if payload.service_account_email:
+                    user.spotify_email = payload.service_account_email.strip()
                 if payload.currency:
                     user.preferred_currency = payload.currency.upper()
             if user.customer_type is None:
@@ -835,9 +1004,18 @@ async def webapp_create_order(
             str(user.customer_type).upper() == CustomerType.WHOLESALE.value
         )
 
-        # Calculate item totals & resolve wholesale pricing
+        # Verify wallet authorization early before field validation
+        if payload.use_wallet and (user.wallet_balance_irr or 0) > 0:
+            if not tg_user or "id" not in tg_user or user.telegram_id != tg_user["id"]:
+                raise HTTPException(
+                    status_code=401,
+                    detail="برای استفاده از موجودی کیف پول، ورود از طریق مینی‌اپ تلگرام الزامی است.",
+                )
+
+        # Calculate item totals & verify whether customer credentials are required
         items_total = 0
         order_has_wholesale = False
+        requires_credentials = False
         resolved_items = []
 
         for item in payload.items:
@@ -846,6 +1024,8 @@ async def webapp_create_order(
                 raise HTTPException(
                     status_code=400, detail="کالای انتخاب شده دیگر فعال نیست"
                 )
+            if p.effective_requires_credentials:
+                requires_credentials = True
             if p.is_sale_upcoming:
                 raise HTTPException(
                     status_code=400,
@@ -905,16 +1085,59 @@ async def webapp_create_order(
                 }
             )
 
-        # Resolve shipping method
+        # Enforce Spotify credentials if any item requires account upgrade
+        clean_service_email = (
+            sanitize_text(payload.service_account_email, max_length=255)
+            if payload.service_account_email
+            else ""
+        )
+        clean_service_mode = (
+            (
+                payload.service_account_mode
+                or ("EXISTING_ACCOUNT" if requires_credentials else "NO_ACCOUNT_NEEDED")
+            )
+            .strip()
+            .upper()
+        )
+        if clean_service_mode not in (
+            "EXISTING_ACCOUNT",
+            "CREATE_NEW_ACCOUNT",
+            "NO_ACCOUNT_NEEDED",
+        ):
+            clean_service_mode = (
+                "EXISTING_ACCOUNT" if requires_credentials else "NO_ACCOUNT_NEEDED"
+            )
+        clean_service_pwd = (payload.service_account_password or "").strip()
+        clean_region_pref = (
+            sanitize_text(payload.service_region_preference, max_length=64)
+            if payload.service_region_preference
+            else None
+        )
+        clean_notes = (
+            sanitize_text(payload.customer_notes, max_length=500)
+            if payload.customer_notes
+            else None
+        )
+
+        if requires_credentials:
+            if len(clean_service_email) < 4 or " " in clean_service_email:
+                raise HTTPException(
+                    status_code=400,
+                    detail="برای سفارش پرمیوم‌سازی اسپاتیفای، وارد کردن ایمیل یا یوزرنیم اکانت الزامی است.",
+                )
+            if (
+                clean_service_mode != "CREATE_NEW_ACCOUNT"
+                and len(clean_service_pwd) < 4
+            ):
+                raise HTTPException(
+                    status_code=400,
+                    detail="لطفاً رمز عبور اکانت اسپاتیفای خود را وارد نمایید (یا گزینه ساخت اکانت جدید را انتخاب کنید).",
+                )
+
+        # Digital delivery: zero shipping cost
         shipping_cost = 0
-        shipping_title = "ارسال عادی"
+        shipping_title = "تحویل دیجیتال"
         resolved_shipping_id = None
-        if payload.shipping_method_id:
-            ship_method = await db.get(ShippingMethod, payload.shipping_method_id)
-            if ship_method and ship_method.is_active:
-                shipping_cost = ship_method.cost_irr
-                shipping_title = ship_method.title
-                resolved_shipping_id = ship_method.id
 
         # Apply Coupon if present
         coupon_id = None
@@ -1003,9 +1226,6 @@ async def webapp_create_order(
                     )
 
         order_num = f"ORD-{uuid.uuid4().hex[:8].upper()}"
-        clean_loc_url = sanitize_text(payload.location_url, max_length=500) if payload.location_url else None
-        if not clean_loc_url and payload.latitude is not None and payload.longitude is not None:
-            clean_loc_url = f"https://www.google.com/maps?q={payload.latitude},{payload.longitude}"
 
         new_order = Order(
             order_number=order_num,
@@ -1024,23 +1244,30 @@ async def webapp_create_order(
             coupon_id=coupon_id,
             coupon_code=coupon_code,
             wallet_paid_amount_irr=wallet_paid,
-            shipping_cost_irr=shipping_cost,
-            shipping_method_id=resolved_shipping_id,
-            shipping_method_title=shipping_title,
-            delivery_type=infer_delivery_type_from_title(shipping_title),
-            shipping_latitude=payload.latitude,
-            shipping_longitude=payload.longitude,
-            shipping_location_url=clean_loc_url,
+            shipping_cost_irr=0,
+            shipping_method_id=None,
+            shipping_method_title="تحویل دیجیتال",
+            delivery_type="DIGITAL",
             total_amount_irr=final_bill_irr,
             is_wholesale=order_has_wholesale,
-            status=OrderStatus.PENDING_APPROVAL.value
+            status=OrderStatus.APPROVED.value
             if is_fully_paid_by_wallet
             else OrderStatus.PENDING_PAYMENT.value,
+            approved_by="کیف پول کاربر" if is_fully_paid_by_wallet else None,
+            approved_at=__import__("datetime")
+            .datetime.now(__import__("datetime").timezone.utc)
+            .replace(tzinfo=None)
+            if is_fully_paid_by_wallet
+            else None,
             shipping_full_name=payload.customer_name,
             shipping_phone=clean_phone,
-            shipping_address=payload.address,
-            shipping_postal_code=payload.postal_code,
+            service_account_email=clean_service_email or None,
+            service_account_mode=clean_service_mode,
+            service_region_preference=clean_region_pref,
+            customer_notes=clean_notes,
         )
+        if clean_service_pwd:
+            new_order.set_service_password(clean_service_pwd)
         db.add(new_order)
         await db.flush()
 
@@ -1077,8 +1304,22 @@ async def webapp_create_order(
         await db.commit()
 
         if is_fully_paid_by_wallet:
+            from app.services.fulfillment_service import try_auto_fulfill_digital_order
+
+            auto_delivered = False
+            try:
+                auto_delivered = await try_auto_fulfill_digital_order(
+                    bot, db, new_order.id
+                )
+            except Exception as e:
+                logger.warning(f"Auto-vault wallet delivery check failed: {e}")
+
             try:
                 await send_new_order_alert(bot, db, new_order.id)
+                if not auto_delivered:
+                    from app.services.reporting import send_active_order_card
+
+                    await send_active_order_card(bot, db, new_order.id)
             except Exception as e:
                 logger.warning(f"Could not send new order alert for wallet order: {e}")
 
@@ -1086,14 +1327,17 @@ async def webapp_create_order(
                 {
                     "success": True,
                     "paid_by_wallet": True,
+                    "auto_delivered": auto_delivered,
                     "order_id": new_order.id,
                     "order_number": new_order.order_number,
                     "items_total": items_total,
                     "discount_amount": discount_amount,
                     "wallet_paid": wallet_paid,
-                    "shipping_cost": shipping_cost,
+                    "shipping_cost": 0,
                     "final_total": final_bill_irr,
-                    "message": "سفارش شما با موفقیت از محل کیف پول پرداخت گردید و ثبت شد.",
+                    "message": "سفارش پرداخت و اشتراک شما به صورت خودکار تحویل داده شد!"
+                    if auto_delivered
+                    else "سفارش شما با موفقیت از محل کیف پول پرداخت و وارد صف فعالسازی شد.",
                 }
             )
 

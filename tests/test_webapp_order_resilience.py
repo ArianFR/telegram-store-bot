@@ -101,8 +101,9 @@ class TestWebAppOrderResilience(unittest.IsolatedAsyncioTestCase):
                 "telegram_id": None,
                 "customer_name": "سارا محمدی مهمان",
                 "phone": "09120000001",
-                "address": "تهران، میدان ونک، پلاک ۱۰",
-                "postal_code": "1994712345",
+                "service_account_email": "sara-guest@spotify.com",
+                "service_account_password": "TestPassword!123",
+                "service_account_mode": "EXISTING_ACCOUNT",
                 "shipping_method_id": self.shipping_id,
                 "items": [{"product_id": self.product_id, "quantity": 1}],
             }
@@ -122,7 +123,9 @@ class TestWebAppOrderResilience(unittest.IsolatedAsyncioTestCase):
                 "telegram_id": 0,
                 "customer_name": "امیر حسینی مهمان",
                 "phone": "09120000002",
-                "address": "شیراز، خیابان زند، کوچه ۱",
+                "service_account_email": "amir-guest@spotify.com",
+                "service_account_password": "TestPassword!123",
+                "service_account_mode": "EXISTING_ACCOUNT",
                 "shipping_method_id": self.shipping_id,
                 "items": [{"product_id": self.product_id, "quantity": 2}],
             }
@@ -139,7 +142,9 @@ class TestWebAppOrderResilience(unittest.IsolatedAsyncioTestCase):
                 "telegram_id": 99887766,
                 "customer_name": "محسن رضوانی",
                 "phone": "09120000003",
-                "address": "اصفهان، چهارباغ عباسی",
+                "service_account_email": "mohsen@spotify.com",
+                "service_account_password": "TestPassword!123",
+                "service_account_mode": "EXISTING_ACCOUNT",
                 "shipping_method_id": self.shipping_id,
                 "coupon_code": "TESTDISC10",
                 "items": [{"product_id": self.product_id, "quantity": 1}],
@@ -198,7 +203,9 @@ class TestWebAppOrderResilience(unittest.IsolatedAsyncioTestCase):
                 "telegram_id": 77665544,
                 "customer_name": "سفارش‌دهنده تلگرام",
                 "phone": "09120000001",
-                "address": "تهران",
+                "service_account_email": "tg-rcpt@spotify.com",
+                "service_account_password": "TestPassword!123",
+                "service_account_mode": "EXISTING_ACCOUNT",
                 "shipping_method_id": self.shipping_id,
                 "items": [{"product_id": self.product_id, "quantity": 1}],
             }
@@ -241,7 +248,9 @@ class TestWebAppOrderResilience(unittest.IsolatedAsyncioTestCase):
                 "telegram_id": 11223344,
                 "customer_name": "کاربر الف",
                 "phone": "09120000001",
-                "address": "اصفهان، میدان آزادی",
+                "service_account_email": "tg-forbid@spotify.com",
+                "service_account_password": "TestPassword!123",
+                "service_account_mode": "EXISTING_ACCOUNT",
                 "shipping_method_id": self.shipping_id,
                 "items": [{"product_id": self.product_id, "quantity": 1}],
             }
@@ -271,6 +280,7 @@ class TestWebAppOrderResilience(unittest.IsolatedAsyncioTestCase):
     def test_webapp_bootstrap_with_redis_cache_hit_returns_200(self):
         """Verify /api/webapp/bootstrap returns 200 and valid JSON when cached in Redis without UnboundLocalError."""
         from unittest.mock import patch, AsyncMock
+
         mock_cached = {
             "categories": [{"id": 1, "name": "دسته‌بندی تست", "description": ""}],
             "products": [],
@@ -283,7 +293,9 @@ class TestWebAppOrderResilience(unittest.IsolatedAsyncioTestCase):
             "eur_rate": 70000.0,
             "active_gateways": ["IRANIAN_CARD"],
         }
-        with patch("app.web.routes.webapp.cache_get", AsyncMock(return_value=mock_cached)):
+        with patch(
+            "app.web.routes.webapp.cache_get", AsyncMock(return_value=mock_cached)
+        ):
             with TestClient(app) as client:
                 res = client.get("/api/webapp/bootstrap")
                 self.assertEqual(res.status_code, 200)
@@ -293,4 +305,3 @@ class TestWebAppOrderResilience(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(data["categories"][0]["name"], "دسته‌بندی تست")
                 self.assertIn("brands", data)
                 self.assertIn("products", data)
-

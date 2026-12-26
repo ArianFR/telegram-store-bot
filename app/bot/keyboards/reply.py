@@ -51,7 +51,7 @@ def get_admin_reply_keyboard() -> ReplyKeyboardMarkup:
         ],
         [
             KeyboardButton(text="💵 استعلام نرخ ارز و سود"),
-            KeyboardButton(text="⚠️ هشدار کسری موجودی انبار"),
+            KeyboardButton(text="⚠️ وضعیت ظرفیت فمیلی و مخزن"),
         ],
         [
             KeyboardButton(text="🛍 مشاهده نمای مشتری"),

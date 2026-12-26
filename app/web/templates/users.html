@@ -5,9 +5,13 @@
 {% block header_title %}مدیریت و جزئیات کاربران{% endblock %}
 
 {% block header_actions %}
-  <a href="/admin/users/export?q={{ q }}&role={{ role }}&status_filter={{ status_filter }}&has_wallet={{ has_wallet }}" class="btn btn-secondary" title="دریافت فایل اکسل کامل مشتریان و مانده کیف‌پول‌ها">
+  <a href="/admin/users/export?q={{ q }}&role={{ role }}&status_filter={{ status_filter }}&has_wallet={{ has_wallet }}&family_id={{ family_id }}" class="btn btn-secondary" title="دریافت فایل اکسل کامل مشتریان و دسته‌بندی فمیلی">
     <span>📊</span>
     <span>خروجی اکسل مشتریان</span>
+  </a>
+  <a href="/admin/families" class="btn btn-primary" style="background: #1DB954; color: #121212; font-weight: 800; border: none;">
+    <span>👨‍👩‍👧‍👦</span>
+    <span>مدیریت فمیلی‌ها</span>
   </a>
   <button class="btn btn-secondary" onclick="location.reload()">
     <span>🔄</span>
@@ -67,12 +71,54 @@
   </div>
 </div>
 
+<!-- Spotify Family Categorization Filter Pills -->
+<div class="glass-card" style="margin-bottom: 1.25rem; padding: 1rem 1.25rem;">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem;">
+    <span style="font-size: 0.9rem; font-weight: 800; color: #0f172a;">👨‍👩‍👧‍👦 دسته‌بندی مشتریان بر اساس فمیلی اسپاتیفای:</span>
+    <div id="bulk-family-bar" style="display: none; align-items: center; gap: 0.5rem; background: #ecfdf5; border: 1px solid #6ee7b7; padding: 0.35rem 0.75rem; border-radius: 8px;">
+      <span style="font-size: 0.78rem; font-weight: 700; color: #065f46;"><span id="bulk-selected-cnt">0</span> مشتری انتخاب شد</span>
+      <select id="bulk-family-select" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.78rem; width: auto;">
+        <option value="">— تغییر دسته‌بندی به —</option>
+        <option value="0">خروج از فمیلی (بدون فمیلی)</option>
+        {% for fam in families %}
+          <option value="{{ fam.id }}">{{ fam.name }} ({{ fam.members_count }}/{{ fam.max_members }})</option>
+        {% endfor %}
+      </select>
+      <button type="button" onclick="applyBulkFamilyAssign()" class="btn btn-primary btn-sm" style="background: #1DB954; color: #121212; border: none; font-weight: 800;">اعمال گروهی</button>
+    </div>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
+    <a href="/admin/users?q={{ q }}&role={{ role }}&status_filter={{ status_filter }}&has_wallet={{ has_wallet }}" class="btn btn-sm {% if not family_id %}btn-primary{% else %}btn-secondary{% endif %}" {% if not family_id %}style="background: #121212; color: #1DB954; border: none; font-weight: 800;"{% endif %}>
+      همه مشتریان ({{ total_users_count }})
+    </a>
+    <a href="/admin/users?family_id=none&q={{ q }}&role={{ role }}&status_filter={{ status_filter }}&has_wallet={{ has_wallet }}" class="btn btn-sm {% if family_id == 'none' %}btn-primary{% else %}btn-secondary{% endif %}" {% if family_id == 'none' %}style="background: #121212; color: #1DB954; border: none; font-weight: 800;"{% endif %}>
+      بدون فمیلی ({{ unassigned_count }})
+    </a>
+    {% for fam in families %}
+      <a href="/admin/users?family_id={{ fam.id }}&q={{ q }}&role={{ role }}&status_filter={{ status_filter }}&has_wallet={{ has_wallet }}" class="btn btn-sm {% if family_id == fam.id|string %}btn-primary{% else %}btn-secondary{% endif %}" {% if family_id == fam.id|string %}style="background: #1DB954; color: #121212; border: none; font-weight: 800;"{% endif %}>
+        🎵 {{ fam.name }} ({{ fam.members_count }}/{{ fam.max_members }})
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
 <!-- Filter & Search Bar -->
 <div class="glass-card" style="margin-bottom: 1.5rem; padding: 1.25rem;">
-  <form method="GET" action="/admin/users" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 0.75rem; align-items: end;">
+  <form method="GET" action="/admin/users" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto; gap: 0.75rem; align-items: end;">
     <div>
       <label class="form-label" style="display: block; margin-bottom: 0.35rem; font-size: 0.82rem; color: #0f172a; font-weight: 700;">🔍 جستجوی کاربر</label>
-      <input type="text" name="q" class="form-control" placeholder="نام، یوزرنیم، شماره یا شناسه عددی تلگرام..." value="{{ q }}" style="width: 100%; background: #ffffff; border: 1.5px solid #cbd5e1; color: #0f172a; font-weight: 500; padding: 0.6rem 0.85rem; border-radius: 8px;">
+      <input type="text" name="q" class="form-control" placeholder="نام، یوزرنیم، شماره، ایمیل اسپاتیفای یا آیدی..." value="{{ q }}" style="width: 100%; background: #ffffff; border: 1.5px solid #cbd5e1; color: #0f172a; font-weight: 500; padding: 0.6rem 0.85rem; border-radius: 8px;">
+    </div>
+
+    <div>
+      <label class="form-label" style="display: block; margin-bottom: 0.35rem; font-size: 0.82rem; color: #0f172a; font-weight: 700;">👨‍👩‍👧‍👦 فمیلی</label>
+      <select name="family_id" class="form-control" style="width: 100%; background: #ffffff; border: 1.5px solid #cbd5e1; color: #0f172a; font-weight: 500; padding: 0.6rem 0.85rem; border-radius: 8px;">
+        <option value="">همه فمیلی‌ها</option>
+        <option value="none" {% if family_id == 'none' %}selected{% endif %}>بدون فمیلی</option>
+        {% for fam in families %}
+          <option value="{{ fam.id }}" {% if family_id == fam.id|string %}selected{% endif %}>{{ fam.name }} ({{ fam.members_count }}/{{ fam.max_members }})</option>
+        {% endfor %}
+      </select>
     </div>
 
     <div>
@@ -106,7 +152,7 @@
       <button type="submit" class="btn btn-primary" style="padding: 0.6rem 1.15rem;">
         <span>فیلتر</span>
       </button>
-      {% if q or role or status_filter or has_wallet %}
+      {% if q or role or status_filter or has_wallet or family_id %}
         <a href="/admin/users" class="btn btn-secondary" style="padding: 0.6rem 0.85rem;" title="پاک کردن فیلترها">✕</a>
       {% endif %}
     </div>
@@ -123,7 +169,9 @@
     <table>
       <thead>
         <tr>
+          <th style="width: 34px;"><input type="checkbox" id="select-all-users" onchange="toggleSelectAllUsers(this)"></th>
           <th>کاربر</th>
+          <th>فمیلی اسپاتیفای و ایمیل</th>
           <th>سطح دسترسی</th>
           <th>موجودی کیف پول</th>
           <th>امتیاز وفاداری</th>
@@ -139,6 +187,9 @@
         {% set u = item.user %}
         <tr id="user-row-{{ u.id }}">
           <td>
+            <input type="checkbox" class="user-row-cb" value="{{ u.id }}" onchange="updateBulkUserBar()">
+          </td>
+          <td>
             <div style="display: flex; align-items: center; gap: 0.75rem;">
               <div style="width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #a855f7); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.95rem; color: #ffffff; flex-shrink: 0;">
                 {{ (u.full_name or u.username or 'ک')[0] }}
@@ -152,6 +203,24 @@
                   <span>ID: <code style="color: #334155; font-weight: 600; background: #f1f5f9; padding: 1px 5px; border-radius: 4px;">{{ u.telegram_id }}</code></span>
                 </div>
               </div>
+            </div>
+          </td>
+          <td>
+            <div style="display: flex; flex-direction: column; gap: 0.3rem; min-width: 170px;">
+              <select class="form-control" style="padding: 0.25rem 0.45rem; font-size: 0.78rem; border: 1.5px solid {% if u.spotify_family %}#1DB954{% else %}#cbd5e1{% endif %};" onchange="quickAssignUserFamily({{ u.id }}, this.value)">
+                <option value="">— بدون فمیلی —</option>
+                {% for fam in families %}
+                  <option value="{{ fam.id }}" {% if u.spotify_family_id == fam.id %}selected{% endif %}>{{ fam.name }} ({{ fam.members_count }}/{{ fam.max_members }})</option>
+                {% endfor %}
+              </select>
+              {% if u.spotify_email %}
+                <span style="font-size: 0.72rem; color: #0284c7; font-family: monospace;" dir="ltr">{{ u.spotify_email }}</span>
+              {% endif %}
+              {% if item.latest_sub %}
+                <span class="badge {% if item.latest_sub.is_active_now %}badge-success{% else %}badge-danger{% endif %}" style="font-size: 0.66rem; width: fit-content;">
+                  {% if item.latest_sub.is_active_now %}⏳ {{ item.latest_sub.remaining_days }} روز مانده{% else %}🔴 اشتراک منقضی{% endif %}
+                </span>
+              {% endif %}
             </div>
           </td>
           <td>
@@ -262,7 +331,7 @@
         </tr>
         {% else %}
         <tr>
-          <td colspan="9" style="text-align: center; color: var(--text-dim); padding: 3rem;">
+          <td colspan="11" style="text-align: center; color: var(--text-dim); padding: 3rem;">
             کاربری با این مشخصات یافت نشد.
           </td>
         </tr>
@@ -983,6 +1052,60 @@
         btn.style.color = data.is_blocked ? '#059669' : '#dc2626';
       }
 
+    } catch (err) {
+      showToast(err.message, 'danger');
+    }
+  }
+
+  function toggleSelectAllUsers(master) {
+    document.querySelectorAll('.user-row-cb').forEach(cb => { cb.checked = master.checked; });
+    updateBulkUserBar();
+  }
+
+  function updateBulkUserBar() {
+    const selected = document.querySelectorAll('.user-row-cb:checked');
+    const bar = document.getElementById('bulk-family-bar');
+    const cnt = document.getElementById('bulk-selected-cnt');
+    if (cnt) cnt.textContent = selected.length;
+    if (bar) bar.style.display = selected.length > 0 ? 'flex' : 'none';
+  }
+
+  async function quickAssignUserFamily(userId, famIdStr) {
+    const famId = famIdStr ? parseInt(famIdStr) : null;
+    try {
+      const res = await fetch(`/admin/api/users/${userId}/assign-family`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ family_id: famId })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.detail || 'خطا در دسته‌بندی');
+      showToast(data.message, 'success');
+    } catch (err) {
+      showToast(err.message, 'danger');
+      setTimeout(() => location.reload(), 900);
+    }
+  }
+
+  async function applyBulkFamilyAssign() {
+    const famVal = document.getElementById('bulk-family-select').value;
+    if (famVal === '') {
+      showToast('لطفاً فمیلی مقصد را انتخاب کنید.', 'warning');
+      return;
+    }
+    const famId = famVal === '0' ? null : parseInt(famVal);
+    const userIds = Array.from(document.querySelectorAll('.user-row-cb:checked')).map(cb => parseInt(cb.value));
+    if (!userIds.length) return;
+    try {
+      const res = await fetch('/admin/api/users/bulk-assign-family', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_ids: userIds, family_id: famId })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.detail || 'خطا');
+      showToast(data.message, 'success');
+      setTimeout(() => location.reload(), 600);
     } catch (err) {
       showToast(err.message, 'danger');
     }

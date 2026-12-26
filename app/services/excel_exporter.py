@@ -3,6 +3,7 @@ import os
 import logging
 from typing import List, Dict, Any, Optional
 from pathlib import Path
+
 try:
     from PIL import Image as PILImage
 except ImportError:
@@ -15,6 +16,7 @@ from openpyxl.drawing.image import Image as OpenpyxlImage
 from app.models.product import Product
 from app.models.order import Order, OrderStatus
 from app.models.card import BankCard
+from app.models.family import SpotifyFamily
 from app.config import BASE_DIR, settings
 
 logger = logging.getLogger("store_bot.excel_exporter")
@@ -441,26 +443,21 @@ def _get_order_status_fa(o: Order) -> str:
 
 
 def _get_order_delivery_name(o: Order) -> str:
-    delivery_names = {
-        "POST": "📮 پست پیشتاز",
-        "COURIER": "🛵 پیک موتوری / شهری",
-        "IN_PERSON": "🏬 تحویل حضوری",
-        "CUSTOM": "📦 اختصاصی",
-    }
-    return delivery_names.get(o.delivery_type, o.delivery_type or "پست پیشتاز")
+    return "⚡ تحویل دیجیتال / اشتراک"
 
 
-def _get_order_tracking_info(o: Order) -> str:
-    tracking_info = []
-    if o.tracking_code:
-        tracking_info.append(f"کد رهگیری: {o.tracking_code}")
-    if o.courier_name:
-        tracking_info.append(f"پیک: {o.courier_name}")
-    if o.courier_phone:
-        tracking_info.append(f"تماس پیک: {o.courier_phone}")
-    if o.pickup_address:
-        tracking_info.append(f"محل تحویل: {o.pickup_address}")
-    return " | ".join(tracking_info) if tracking_info else "—"
+def _get_order_service_email(o: Order) -> str:
+    return getattr(o, "service_account_email", None) or "—"
+
+
+def _get_order_family_name(o: Order) -> str:
+    fam = getattr(o, "spotify_family", None)
+    return fam.name if fam else "—"
+
+
+def _get_order_sub_expiry(o: Order) -> str:
+    exp = getattr(o, "subscription_expires_at", None)
+    return exp.strftime("%Y/%m/%d") if exp else "—"
 
 
 def _get_order_items_summary(o: Order) -> str:
@@ -496,7 +493,9 @@ ORDER_EXPORT_COLUMNS: Dict[str, Dict[str, Any]] = {
     "created_at": {
         "title": "تاریخ ثبت سفارش",
         "align": "center",
-        "getter": lambda o: o.created_at.strftime("%Y/%m/%d %H:%M") if o.created_at else "—",
+        "getter": lambda o: o.created_at.strftime("%Y/%m/%d %H:%M")
+        if o.created_at
+        else "—",
     },
     "status": {
         "title": "وضعیت سفارش",
@@ -511,47 +510,53 @@ ORDER_EXPORT_COLUMNS: Dict[str, Dict[str, Any]] = {
     "customer_name": {
         "title": "نام و گیرنده سفارش",
         "align": "right",
-        "getter": lambda o: o.shipping_full_name or (o.user.full_name if o.user else "—"),
+        "getter": lambda o: o.shipping_full_name
+        or (o.user.full_name if o.user else "—"),
     },
     "customer_phone": {
         "title": "شماره تماس گیرنده",
         "align": "center",
-        "getter": lambda o: o.shipping_phone or (o.user.phone_number if o.user else "—"),
+        "getter": lambda o: o.shipping_phone
+        or (o.user.phone_number if o.user else "—"),
     },
     "telegram_id": {
         "title": "شناسه تلگرام مشتری",
         "align": "center",
-        "getter": lambda o: str(o.user.telegram_id) if (o.user and o.user.telegram_id) else "—",
+        "getter": lambda o: str(o.user.telegram_id)
+        if (o.user and o.user.telegram_id)
+        else "—",
     },
     "telegram_username": {
         "title": "یوزرنیم تلگرام",
         "align": "center",
-        "getter": lambda o: f"@{o.user.username}" if (o.user and o.user.username) else "—",
+        "getter": lambda o: f"@{o.user.username}"
+        if (o.user and o.user.username)
+        else "—",
     },
     "delivery_type": {
-        "title": "شیوه تحویل",
+        "title": "نوع تحویل",
         "align": "center",
         "getter": _get_order_delivery_name,
     },
-    "shipping_cost": {
-        "title": "هزینه ارسال (تومان)",
+    "service_account_email": {
+        "title": "ایمیل اکانت اسپاتیفای",
         "align": "center",
-        "getter": lambda o: o.shipping_cost_irr or 0,
+        "getter": _get_order_service_email,
     },
-    "tracking_info": {
-        "title": "کد رهگیری / مشخصات ارسال",
+    "spotify_family": {
+        "title": "فمیلی اسپاتیفای",
         "align": "right",
-        "getter": _get_order_tracking_info,
+        "getter": _get_order_family_name,
     },
-    "shipping_address": {
-        "title": "آدرس تحویل",
-        "align": "right",
-        "getter": lambda o: o.shipping_address or (o.user.address if o.user else "—"),
-    },
-    "postal_code": {
-        "title": "کد پستی",
+    "service_account_mode": {
+        "title": "حالت اکانت",
         "align": "center",
-        "getter": lambda o: o.shipping_postal_code or (o.user.postal_code if o.user else "—"),
+        "getter": lambda o: getattr(o, "service_account_mode_fa", "تحویل دیجیتال"),
+    },
+    "subscription_expires_at": {
+        "title": "تاریخ انقضای اشتراک",
+        "align": "center",
+        "getter": _get_order_sub_expiry,
     },
     "total_amount_irr": {
         "title": "مبلغ نهایی فاکتور (تومان)",
@@ -576,7 +581,9 @@ ORDER_EXPORT_COLUMNS: Dict[str, Dict[str, Any]] = {
     "currency": {
         "title": "واحد و مبلغ ارزی",
         "align": "center",
-        "getter": lambda o: f"{o.total_amount_currency:.2f} {o.currency}" if o.total_amount_currency else (o.currency or "IRT"),
+        "getter": lambda o: f"{o.total_amount_currency:.2f} {o.currency}"
+        if o.total_amount_currency
+        else (o.currency or "IRT"),
     },
     "payment_method": {
         "title": "شیوه پرداخت",
@@ -611,7 +618,9 @@ ORDER_EXPORT_COLUMNS: Dict[str, Dict[str, Any]] = {
     "shipped_at": {
         "title": "تاریخ ارسال / تحویل",
         "align": "center",
-        "getter": lambda o: o.shipped_at.strftime("%Y/%m/%d %H:%M") if o.shipped_at else "—",
+        "getter": lambda o: o.shipped_at.strftime("%Y/%m/%d %H:%M")
+        if o.shipped_at
+        else "—",
     },
 }
 
@@ -688,14 +697,14 @@ def export_users_to_excel(users_data: List[Dict[str, Any]]) -> bytes:
         "نام و نام خانوادگی",
         "یوزرنیم تلگرام",
         "شماره تماس",
+        "ایمیل اسپاتیفای",
+        "فمیلی اسپاتیفای",
         "نوع مشتری",
         "موجودی کیف پول (تومان)",
         "امتیاز وفاداری",
         "واحد پولی ترجیحی",
         "تعداد کل سفارشات",
         "مجموع خرید موفق (تومان)",
-        "آدرس ثبت شده",
-        "کد پستی",
         "کد معرف اختصاصی",
         "شناسه دعوت‌کننده (معرف)",
         "وضعیت حساب",
@@ -711,6 +720,11 @@ def export_users_to_excel(users_data: List[Dict[str, Any]]) -> bytes:
         status_label = "⛔ مسدود" if u.is_blocked else "✅ فعال"
         tg_user = f"@{u.username}" if u.username else "—"
         created_str = u.created_at.strftime("%Y/%m/%d %H:%M") if u.created_at else ""
+        fam_name = (
+            u.spotify_family.name
+            if getattr(u, "spotify_family", None)
+            else "بدون فمیلی"
+        )
 
         _append_safe_row(
             ws,
@@ -720,14 +734,14 @@ def export_users_to_excel(users_data: List[Dict[str, Any]]) -> bytes:
                 u.full_name or "—",
                 tg_user,
                 u.phone_number or "—",
+                getattr(u, "spotify_email", None) or "—",
+                fam_name,
                 role_label,
                 u.wallet_balance_irr or 0,
                 u.loyalty_points or 0,
                 u.preferred_currency or "IRT",
                 item.get("orders_count", 0),
                 item.get("total_spend_irr", 0),
-                u.address or "—",
-                u.postal_code or "—",
                 u.referral_code or "—",
                 u.referrer_id or "—",
                 status_label,
@@ -812,6 +826,70 @@ def export_cards_to_excel(cards: List[BankCard]) -> bytes:
 
     _auto_fit_columns(ws)
 
+    output = io.BytesIO()
+    wb.save(output)
+    output.seek(0)
+    return output.getvalue()
+
+
+def export_families_to_excel(families: List[SpotifyFamily]) -> bytes:
+    """Generate Excel report for Spotify Family groups and assigned members."""
+    wb = openpyxl.Workbook()
+    ws = wb.active
+
+    headers = [
+        "شناسه فمیلی",
+        "نام فمیلی",
+        "ریجن",
+        "ایمیل اکانت مادر",
+        "وضعیت",
+        "تعداد اعضا",
+        "حداکثر ظرفیت",
+        "اسلات آزاد",
+        "تاریخ تمدید مادر",
+        "هزینه ماهانه (تومان)",
+        "لیست ایمیل اعضای عضو",
+    ]
+    _format_sheet(ws, "فمیلی‌های اسپاتیفای", headers)
+
+    current_row = 2
+    for f in families:
+        members = f.members or []
+        members_str = (
+            " | ".join(
+                [
+                    f"{m.full_name or m.username or m.id} ({m.spotify_email or 'بدون ایمیل'})"
+                    for m in members
+                ]
+            )
+            or "—"
+        )
+        renews_str = f.renews_at.strftime("%Y/%m/%d") if f.renews_at else "—"
+        _append_safe_row(
+            ws,
+            [
+                f.id,
+                f.name,
+                f.region,
+                f.master_email,
+                f.status_title_fa,
+                f.members_count,
+                f.max_members,
+                f.free_slots,
+                renews_str,
+                f.monthly_cost_irr or 0,
+                members_str,
+            ],
+        )
+        ws.row_dimensions[current_row].height = 24
+        for col_idx in range(1, len(headers) + 1):
+            cell = ws.cell(row=current_row, column=col_idx)
+            cell.font = DATA_FONT
+            cell.border = THIN_BORDER
+            cell.alignment = RIGHT_ALIGN if col_idx in [2, 11] else CENTER_ALIGN
+        current_row += 1
+
+    _auto_fit_columns(ws, max_limit=55)
     output = io.BytesIO()
     wb.save(output)
     output.seek(0)

@@ -21,6 +21,11 @@ from app.services.gamification import (
     award_loyalty_points,
     refund_order_wallet_if_needed,
 )
+from app.services.fulfillment_service import (
+    try_auto_fulfill_digital_order,
+    fulfill_order_and_activate_subscription,
+    flag_order_credential_issue,
+)
 
 logger = logging.getLogger("store_bot.approval")
 router = Router(name="group_approval_router")
@@ -90,34 +95,49 @@ async def cb_approve_receipt(query: CallbackQuery):
         # Deduct inventory & check low stock
         low_stock_prods = await deduct_order_inventory(session, order.id)
 
+        # Attempt instant digital auto-delivery from vault (e.g. VPN / Premade)
+        auto_fulfilled = False
+        try:
+            auto_fulfilled = await try_auto_fulfill_digital_order(
+                query.bot, session, order.id
+            )
+        except Exception as e:
+            logger.warning(f"Auto-vault delivery failed on receipt approval: {e}")
+
         # Update topic message in Supergroup
         await update_receipt_status_in_group(
             bot=query.bot,
             session=session,
             order=order,
-            new_status=OrderStatus.APPROVED,
+            new_status=OrderStatus.SHIPPED if auto_fulfilled else OrderStatus.APPROVED,
             admin_name=admin_name,
         )
 
-        # Send to Active Orders topic for packing & shipping
-        await send_active_order_card(query.bot, session, order.id)
+        # Send to Active Orders topic for activation if not auto-delivered
+        if not auto_fulfilled:
+            await send_active_order_card(query.bot, session, order.id)
 
         # Trigger inventory alerts if needed
         for prod in low_stock_prods:
             await send_low_stock_alert(query.bot, session, prod)
 
-        # Notify customer in private chat
-        try:
-            await send_order_followup_to_customer(
-                bot=query.bot,
-                session=session,
-                order_id=order.id,
-                new_status=OrderStatus.APPROVED.value,
-            )
-        except Exception as e:
-            logger.warning(f"Failed to notify customer about order approval: {e}")
+        # Notify customer in private chat if auto-vault didn't already send delivery payload
+        if not auto_fulfilled:
+            try:
+                await send_order_followup_to_customer(
+                    bot=query.bot,
+                    session=session,
+                    order_id=order.id,
+                    new_status=OrderStatus.APPROVED.value,
+                )
+            except Exception as e:
+                logger.warning(f"Failed to notify customer about order approval: {e}")
 
-    await query.answer("✅ فیش واریزی با موفقیت تایید و موجودی انبار کسر شد.")
+    await query.answer(
+        "✅ فیش تایید و اشتراک به صورت خودکار تحویل شد!"
+        if auto_fulfilled
+        else "✅ فیش واریزی تایید و سفارش به صف فعالسازی ارسال شد."
+    )
 
     # If the callback came from a message with inline keyboard in private chat, edit it
     if query.message.chat.type == "private":
@@ -227,10 +247,12 @@ async def cb_mark_shipped_by_member(query: CallbackQuery):
             )
             return
 
-        # Update order status
-        order.status = OrderStatus.SHIPPED.value
-        order.shipped_by = member_name
-        order.shipped_at = datetime.now(timezone.utc).replace(tzinfo=None)
+        # Activate digital subscription & mark order as SHIPPED
+        await fulfill_order_and_activate_subscription(
+            session=session,
+            order=order,
+            admin_label=member_name,
+        )
         await session.commit()
 
         # Bi-directional sync with WooCommerce
@@ -255,9 +277,53 @@ async def cb_mark_shipped_by_member(query: CallbackQuery):
                 new_status=OrderStatus.SHIPPED.value,
             )
         except Exception as e:
-            logger.warning(f"Failed to notify customer about shipment: {e}")
+            logger.warning(f"Failed to notify customer about activation: {e}")
 
-    await query.answer("✅ ثبت شد! سفارش به عنوان ارسال شده علامت‌گذاری گردید.")
+    await query.answer("✅ ثبت شد! اشتراک فعال و به مشتری اطلاع‌رسانی گردید.")
+
+
+@router.callback_query(F.data.startswith("cred_issue:"))
+async def cb_flag_credential_issue(query: CallbackQuery):
+    """Admin/member in Supergroup flags Spotify credential error and prompts customer to fix."""
+    if settings.admin_ids and query.from_user.id not in settings.admin_ids:
+        try:
+            member = await query.bot.get_chat_member(
+                query.message.chat.id, query.from_user.id
+            )
+            if member.status not in ["creator", "administrator"]:
+                await query.answer("⛔️ دسترسی مجاز نیست.", show_alert=True)
+                return
+        except Exception:
+            await query.answer("⛔️ دسترسی مجاز نیست.", show_alert=True)
+            return
+
+    order_id = int(query.data.split(":")[1])
+    admin_name = query.from_user.full_name or f"@{query.from_user.username}"
+    issue_msg = "ایمیل یا رمز عبور اکانت اسپاتیفای نیاز به اصلاح دارد (یا اکانت با گوگل ساخته شده و محدودیت فمیلی دارد)."
+
+    async with get_session_context() as session:
+        result = await session.execute(
+            select(Order).options(selectinload(Order.user)).where(Order.id == order_id)
+        )
+        order = result.scalar_one_or_none()
+        if not order:
+            await query.answer("سفارش یافت نشد!", show_alert=True)
+            return
+
+        sent = await flag_order_credential_issue(
+            bot=query.bot,
+            session=session,
+            order=order,
+            issue_reason=issue_msg,
+            admin_label=admin_name,
+        )
+
+    await query.answer(
+        "⚠️ وضعیت سفارش به «نیازمند اصلاح اطلاعات» تغییر یافت و به مشتری پیام داده شد."
+        if sent
+        else "⚠️ وضعیت سفارش به «نیازمند اصلاح اطلاعات» تغییر یافت.",
+        show_alert=True,
+    )
 
 
 @router.callback_query(F.data.startswith("adm_user_role:"))

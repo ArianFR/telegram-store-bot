@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <rect width="600" height="600" fill="#1DB954"/>
+  <rect x="24" y="24" width="552" height="552" fill="#121212" stroke="#121212" stroke-width="10"/>
+  <rect x="48" y="48" width="210" height="44" fill="#1DB954"/>
+  <text x="153" y="77" font-family="Arial, sans-serif" font-size="20" font-weight="900" fill="#121212" text-anchor="middle">INSTANT ACCOUNT</text>
+  <polygon points="320,155 230,290 295,290 275,400 375,260 308,260" fill="#1ED760"/>
+  <text x="300" y="465" font-family="Arial, sans-serif" font-size="34" font-weight="900" fill="#FFFFFF" text-anchor="middle">READY ACCOUNT</text>
+  <text x="300" y="515" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#1DB954" text-anchor="middle">FAST DELIVERY • 30 DAYS</text>
+</svg>

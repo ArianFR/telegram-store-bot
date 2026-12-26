@@ -32,10 +32,13 @@
         ✅ تایید شده {% if counts %}<span class="badge" style="background: rgba(16, 185, 129, 0.25); color: #34d399; margin-right: 0.3rem;">{{ counts.APPROVED }}</span>{% endif %}
       </a>
       <a href="/admin/orders?status=PROCESSING" class="btn btn-secondary btn-sm {% if current_filter == 'PROCESSING' %}active{% endif %}">
-        📦 در حال پردازش {% if counts %}<span class="badge" style="background: rgba(168, 85, 247, 0.25); color: #c084fc; margin-right: 0.3rem;">{{ counts.PROCESSING }}</span>{% endif %}
+        ⚙️ در حال فعالسازی {% if counts %}<span class="badge" style="background: rgba(168, 85, 247, 0.25); color: #c084fc; margin-right: 0.3rem;">{{ counts.PROCESSING }}</span>{% endif %}
+      </a>
+      <a href="/admin/orders?status=NEED_ACTION" class="btn btn-secondary btn-sm {% if current_filter == 'NEED_ACTION' %}active{% endif %}">
+        ⚠️ نیازمند اصلاح اکانت {% if counts %}<span class="badge" style="background: rgba(249, 115, 22, 0.25); color: #fb923c; margin-right: 0.3rem;">{{ counts.NEED_ACTION }}</span>{% endif %}
       </a>
       <a href="/admin/orders?status=SHIPPED" class="btn btn-secondary btn-sm {% if current_filter == 'SHIPPED' %}active{% endif %}">
-        🚚 ارسال شده {% if counts %}<span class="badge" style="background: rgba(99, 102, 241, 0.25); color: #818cf8; margin-right: 0.3rem;">{{ counts.SHIPPED }}</span>{% endif %}
+        🚀 فعال و تحویل شده {% if counts %}<span class="badge" style="background: rgba(29, 185, 84, 0.25); color: #1DB954; margin-right: 0.3rem;">{{ counts.SHIPPED }}</span>{% endif %}
       </a>
       <a href="/admin/orders?status=REJECTED" class="btn btn-secondary btn-sm {% if current_filter == 'REJECTED' %}active{% endif %}">
         ❌ رد شده {% if counts %}<span class="badge" style="background: rgba(239, 68, 68, 0.25); color: #f87171; margin-right: 0.3rem;">{{ counts.REJECTED }}</span>{% endif %}
@@ -51,14 +54,14 @@
       <thead>
         <tr>
           <th>شماره سفارش</th>
-          <th>مشتری و آدرس پستی</th>
-          <th>اقلام سفارش</th>
+          <th>مشتری و اکانت هدف / فمیلی</th>
+          <th>سرویس‌های سفارش</th>
           <th>مبلغ کل</th>
-          <th>کارت اختصاص یافته</th>
+          <th>حساب / درگاه پرداخت</th>
           <th>تصویر فیش</th>
           <th>وضعیت</th>
           <th>تاریخ ثبت</th>
-          <th>عملیات مالی و ویرایش</th>
+          <th>عملیات و فعالسازی</th>
         </tr>
       </thead>
       <tbody>
@@ -76,16 +79,19 @@
           <td>
             <strong>{{ o.shipping_full_name or (o.user.full_name if o.user else 'نامشخص') }}</strong>
             <div style="font-size: 0.78rem; color: var(--accent-cyan);">📞 {{ o.shipping_phone or (o.user.phone_number if o.user else '-') }}</div>
-            <div style="font-size: 0.75rem; color: var(--text-dim); max-width: 220px;">📍 {{ o.shipping_address or '-' }} (کد پستی: {{ o.shipping_postal_code or '-' }})</div>
-            <div style="margin-top: 0.35rem;">
-              <span class="badge" style="background: rgba(14, 165, 233, 0.15); color: #0284c7; border: 1px solid rgba(14, 165, 233, 0.3); font-size: 0.74rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem;">
-                🚚 {{ o.shipping_method_title or 'ارسال پستی عادی' }}
-                {% if o.shipping_cost_irr and o.shipping_cost_irr > 0 %}
-                  ({{ "{:,.0f}".format(o.shipping_cost_irr) }} ت)
-                {% else %}
-                  (رایگان)
-                {% endif %}
-              </span>
+            {% if o.service_account_email %}
+              <div style="font-size: 0.76rem; color: #0f172a; margin-top: 0.25rem; font-family: monospace; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; width: fit-content;" dir="ltr">
+                📧 {{ o.service_account_email }}
+              </div>
+              <div style="font-size: 0.7rem; color: #64748b; margin-top: 0.15rem;">🎛 {{ o.service_account_mode_fa }}</div>
+            {% endif %}
+            <div style="margin-top: 0.3rem; display: flex; gap: 0.25rem; flex-wrap: wrap;">
+              {% if o.spotify_family %}
+                <span class="badge badge-success" style="font-size: 0.7rem;">👨‍👩‍👧‍👦 {{ o.spotify_family.name }}</span>
+              {% endif %}
+              {% if o.subscription_expires_at %}
+                <span class="badge" style="background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; font-size: 0.7rem;">⏳ انقضا: {{ o.subscription_expires_at.strftime('%Y/%m/%d') }}</span>
+              {% endif %}
             </div>
           </td>
           <td>
@@ -145,9 +151,11 @@
             {% elif o.status == 'APPROVED' %}
               <span class="badge badge-success">✅ تایید شده</span>
             {% elif o.status == 'PROCESSING' %}
-              <span class="badge" style="background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3);">📦 در حال پردازش</span>
+              <span class="badge" style="background: rgba(168, 85, 247, 0.15); color: #9333ea; border: 1px solid rgba(168, 85, 247, 0.3);">⚙️ در حال فعالسازی</span>
+            {% elif o.status == 'NEED_ACTION' %}
+              <span class="badge" style="background: #fff7ed; color: #c2410c; border: 1px solid #fdba74;">⚠️ نیازمند اصلاح اکانت</span>
             {% elif o.status == 'SHIPPED' %}
-              <span class="badge badge-primary">🚚 ارسال شده</span>
+              <span class="badge badge-success">🚀 فعال و تحویل شد</span>
             {% elif o.status == 'REJECTED' %}
               <span class="badge badge-danger">❌ رد شده</span>
             {% elif o.status == 'CANCELLED' %}
@@ -156,17 +164,8 @@
               <span class="badge badge-secondary">{{ o.status }}</span>
             {% endif %}
 
-            {% if o.resolved_delivery_type == 'COURIER' %}
-              <div style="font-size: 0.72rem; color: #fbbf24; margin-top: 0.25rem;">🛵 پیک: {% if o.courier_phone %}<code>{{ o.courier_phone }}</code>{% else %}<span style="color: #f59e0b;">منتظر ثبت پیک</span>{% endif %}{% if o.courier_name %} <small style="color: var(--text-dim);">({{ o.courier_name }})</small>{% endif %}</div>
-              {% if o.shipping_location_url %}
-                <div style="font-size: 0.72rem; margin-top: 0.2rem;"><a href="{{ o.shipping_location_url }}" target="_blank" rel="noopener noreferrer" style="color: #38bdf8; text-decoration: underline; font-weight: bold;">📍 لوکیشن تحویل پیک ↗</a></div>
-              {% elif o.shipping_latitude and o.shipping_longitude %}
-                <div style="font-size: 0.72rem; margin-top: 0.2rem;"><a href="https://www.google.com/maps?q={{ o.shipping_latitude }},{{ o.shipping_longitude }}" target="_blank" rel="noopener noreferrer" style="color: #38bdf8; text-decoration: underline; font-weight: bold;">📍 لوکیشن تحویل پیک ({{ "%.4f"|format(o.shipping_latitude) }}, {{ "%.4f"|format(o.shipping_longitude) }}) ↗</a></div>
-              {% endif %}
-            {% elif o.resolved_delivery_type == 'IN_PERSON' %}
-              <div style="font-size: 0.72rem; color: #38bdf8; margin-top: 0.25rem;">🏪 تحویل حضوری{% if o.pickup_hours %} <small style="color: var(--text-dim);">({{ o.pickup_hours }})</small>{% endif %}</div>
-            {% elif o.tracking_code %}
-              <div style="font-size: 0.72rem; color: #34d399; margin-top: 0.25rem;">📮 کد پست: <code>{{ o.tracking_code }}</code></div>
+            {% if o.credential_issue_note %}
+              <div style="font-size: 0.7rem; color: #c2410c; margin-top: 0.2rem;">⚠️ {{ o.credential_issue_note[:30] }}</div>
             {% endif %}
             {% if o.reject_reason %}
               <div style="font-size: 0.7rem; color: #f87171; margin-top: 0.2rem;" title="{{ o.reject_reason }}">علت: {{ o.reject_reason[:24] }}{% if o.reject_reason|length > 24 %}...{% endif %}</div>
@@ -183,9 +182,9 @@
                   <span>✏️</span>
                   <span>ویرایش</span>
                 </button>
-                <button class="btn btn-primary btn-sm" style="flex: 1; min-width: 95px; padding: 0.35rem 0.4rem; background: linear-gradient(135deg, #6366f1, #3b82f6); border: none;" onclick="openDispatchModal({{ o.id }}, '{{ o.order_number }}', '{{ (o.shipping_full_name or (o.user.full_name if o.user else ''))|replace('\'', '\\\'') }}', '{{ (o.shipping_phone or (o.user.phone_number if o.user else ''))|replace('\'', '\\\'') }}', '{{ (o.shipping_address or '')|replace('\'', '\\\'') }}', '{{ o.status }}', '{{ o.resolved_delivery_type }}', '{{ (o.tracking_code or '')|replace('\'', '\\\'') }}', '{{ (o.courier_phone or '')|replace('\'', '\\\'') }}', '{{ (o.courier_name or '')|replace('\'', '\\\'') }}', '{{ (o.pickup_address or '')|replace('\'', '\\\'') }}', '{{ (o.pickup_hours or '')|replace('\'', '\\\'') }}', '{{ (o.shipping_note or '')|replace('\'', '\\\'') }}', '{{ (o.shipping_method_title or 'ارسال پستی عادی')|replace('\'', '\\\'') }}', {{ o.shipping_cost_irr or 0 }}, '{{ (o.shipping_location_url or '')|replace('\'', '\\\'') }}', {{ o.shipping_latitude or 'null' }}, {{ o.shipping_longitude or 'null' }})" title="ثبت مشخصات تحویل / کد رهگیری / پیک و ارسال پیام به مشتری">
-                  <span>🚚</span>
-                  <span>ارسال و رهگیری</span>
+                <button class="btn btn-primary btn-sm" style="flex: 1; min-width: 115px; padding: 0.35rem 0.45rem; background: #1DB954; color: #121212; font-weight: 800; border: none;" onclick="openDigitalFulfillmentModal({{ o.id }}, '{{ o.order_number }}', '{{ (o.shipping_full_name or (o.user.full_name if o.user else ''))|replace('\'', '\\\'') }}', '{{ (o.shipping_phone or (o.user.phone_number if o.user else ''))|replace('\'', '\\\'') }}', '{{ o.status }}')" title="میز کار فعالسازی اشتراک، فمیلی و تحویل کانفیگ">
+                  <span>⚡</span>
+                  <span>فعالسازی و تحویل</span>
                 </button>
                 {% endif %}
                 {% if (not current_admin or current_admin.has_permission('receipts')) and o.status == 'PENDING_APPROVAL' %}
@@ -238,9 +237,10 @@
           <option value="INQUIRY">📩 استعلام قیمت کاتالوگ (INQUIRY)</option>
           <option value="PENDING_PAYMENT">⏳ در انتظار واریز و ارسال فیش (PENDING_PAYMENT)</option>
           <option value="PENDING_APPROVAL">🧾 فیش ارسال شده - در انتظار بررسی (PENDING_APPROVAL)</option>
-          <option value="APPROVED">✅ تایید شده - در صف پردازش و انبارداری (APPROVED)</option>
-          <option value="PROCESSING">📦 در حال بسته‌بندی و آماده‌سازی انبار (PROCESSING)</option>
-          <option value="SHIPPED">🚚 تحویل پست / پیک شده (SHIPPED)</option>
+          <option value="APPROVED">✅ پرداخت تایید شد - در صف فعالسازی (APPROVED)</option>
+          <option value="PROCESSING">⚙️ در حال فعالسازی اشتراک (PROCESSING)</option>
+          <option value="NEED_ACTION">⚠️ نیازمند اصلاح اطلاعات اکانت (NEED_ACTION)</option>
+          <option value="SHIPPED">🚀 فعال و تحویل داده شد (SHIPPED)</option>
           <option value="REJECTED">❌ فیش یا سفارش رد شده (REJECTED)</option>
           <option value="CANCELLED">🚫 لغو شده (CANCELLED)</option>
         </select>
@@ -282,170 +282,112 @@
   </div>
 </div>
 
-<!-- Dispatch & Delivery Tracking Modal -->
+<!-- Digital Fulfillment & Family Assignment Modal -->
 <div id="dispatch-tracking-modal" class="modal-backdrop">
-  <div class="modal-content" style="max-width: 600px;">
+  <div class="modal-content" style="max-width: 640px;">
     <div class="modal-header" style="border-bottom: 1.5px solid #e2e8f0;">
-      <h3 style="font-size: 1.15rem; color: #0f172a; font-weight: 800;">🚚 ثبت مشخصات تحویل و ارسال به مشتری</h3>
+      <h3 style="font-size: 1.15rem; color: #0f172a; font-weight: 800;">⚡ میز کار فعالسازی دیجیتال، فمیلی و تحویل کانفیگ</h3>
       <button class="modal-close" onclick="closeModal('dispatch-tracking-modal')" style="color: #64748b;">&times;</button>
     </div>
 
-    <form id="dispatch-tracking-form" onsubmit="handleDispatchSubmit(event)">
+    <form id="dispatch-tracking-form" onsubmit="handleDigitalFulfillSubmit(event)">
       <input type="hidden" id="dispatch-order-id" value="">
 
-      <!-- Order Summary Bar -->
-      <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 0.75rem;">
+      <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 1rem;">
         <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.35rem;">
-          <span style="color: #64748b; font-weight: 600;">شماره فاکتور:</span>
-          <strong id="dispatch-order-num" style="color: #4f46e5; font-family: monospace;">-</strong>
+          <span style="color: #64748b; font-weight: 600;">شماره سفارش:</span>
+          <strong id="dispatch-order-num" style="color: #0f172a; font-family: monospace;">-</strong>
         </div>
-        <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.35rem;">
-          <span style="color: #64748b; font-weight: 600;">نام و تماس خریدار:</span>
+        <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+          <span style="color: #64748b; font-weight: 600;">مشتری و تماس:</span>
           <span style="color: #0f172a; font-weight: 700;"><span id="dispatch-customer-name">-</span> (<span id="dispatch-customer-phone" dir="ltr" style="color: #0284c7;">-</span>)</span>
         </div>
-        <div style="font-size: 0.82rem; color: #64748b; font-weight: 500;">
-          <span>📍 مقصد: </span><span id="dispatch-customer-addr" style="color: #0f172a; font-weight: 600;">-</span>
-        </div>
       </div>
 
-      <!-- Customer Chosen Shipping Method Banner (Locked & Automated) -->
-      <div style="background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(99, 102, 241, 0.08)); border: 1px solid rgba(14, 165, 233, 0.35); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1.25rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+      <!-- Customer Spotify Credentials Reveal Box -->
+      <div style="background: #121212; color: #fff; border-radius: 10px; padding: 0.9rem 1rem; margin-bottom: 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <span style="color: #1DB954; font-weight: 800; font-size: 0.85rem;">🎵 اطلاعات اکانت ارسالی مشتری</span>
+          <span id="df-mode-badge" style="font-size: 0.72rem; background: #1f2937; color: #e2e8f0; padding: 2px 8px; border-radius: 6px;">-</span>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; font-size: 0.82rem;">
           <div>
-            <div style="font-size: 0.74rem; color: #0284c7; font-weight: 700; display: flex; align-items: center; gap: 0.3rem;">
-              <span>🚚</span>
-              <span>روش ارسال انتخابی خریدار (هنگام ثبت سفارش):</span>
-            </div>
-            <div style="font-size: 0.95rem; font-weight: 800; color: #0f172a; margin-top: 0.2rem;" id="dispatch-chosen-method-title">
-              -
-            </div>
+            <span style="color: #94a3b8; display: block; font-size: 0.72rem;">ایمیل اکانت:</span>
+            <code id="df-email" dir="ltr" style="color: #fff; font-weight: 700;">—</code>
           </div>
-          <div style="text-align: left;">
-            <span class="badge" style="background: #0284c7; color: #fff; font-size: 0.78rem; padding: 0.25rem 0.6rem; border-radius: 6px; font-weight: 700;" id="dispatch-chosen-method-cost">
-              -
-            </span>
-            <div style="font-size: 0.7rem; color: #059669; font-weight: 700; margin-top: 0.25rem;">
-              🔒 تنظیم خودکار بر اساس انتخاب مشتری
+          <div>
+            <span style="color: #94a3b8; display: block; font-size: 0.72rem;">رمز عبور:</span>
+            <div style="display: flex; align-items: center; gap: 0.4rem;">
+              <code id="df-pwd" dir="ltr" style="color: #1ED760; font-weight: 700;">••••••••</code>
+              <button type="button" onclick="toggleRevealOrderPwd()" style="background: #1f2937; border: 1px solid #374151; color: #fff; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; cursor: pointer;">👁 نمایش/کپی</button>
             </div>
           </div>
         </div>
+        <div id="df-region-row" style="font-size: 0.74rem; color: #cbd5e1; margin-top: 0.45rem;"></div>
       </div>
 
-      <!-- Delivery Method Pills -->
-      <div class="form-group" style="margin-bottom: 1.25rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.4rem;">
-          <label class="form-label" style="font-weight: 700; margin: 0;">روش ارسال / تحویل مرسوله</label>
-          <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <span id="dispatch-lock-msg" style="font-size: 0.72rem; color: #059669; font-weight: 700;">🔒 قفل شده بر اساس انتخاب مشتری</span>
-            <button type="button" id="btn-toggle-dispatch-lock" onclick="toggleDispatchLock()" style="background: rgba(245, 158, 11, 0.12); color: #f59e0b; border: 1px dashed rgba(245, 158, 11, 0.4); border-radius: 4px; padding: 0.15rem 0.5rem; font-size: 0.68rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease;">
-              🔓 تغییر اجباری
-            </button>
-          </div>
+      <!-- Spotify Family Slot Selector -->
+      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
+        <div class="form-group" style="margin: 0;">
+          <label class="form-label" for="df-family-id">👨‍👩‍👧‍👦 تخصیص به فمیلی اسپاتیفای</label>
+          <select id="df-family-id" class="form-control">
+            <option value="0">— بدون فمیلی (تکی / VPN) —</option>
+            {% for fam in families %}
+              <option value="{{ fam.id }}">{{ fam.name }} ({{ fam.members_count }}/{{ fam.max_members }} اسلات)</option>
+            {% endfor %}
+          </select>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;" id="delivery-type-tabs">
-          <button type="button" class="btn btn-secondary btn-sm dispatch-tab-btn active" onclick="switchDispatchTab('POST')" id="tab-btn-POST" style="padding: 0.6rem 0.4rem; text-align: center; border-radius: 8px; transition: all 0.2s ease;">
-            <div style="font-size: 1.1rem; margin-bottom: 0.2rem;">📮</div>
-            <div style="font-weight: 700; font-size: 0.8rem;">پست / تیپاکس</div>
-            <div id="tab-badge-POST" style="display: none; font-size: 0.65rem; margin-top: 0.2rem;"></div>
-          </button>
-          <button type="button" class="btn btn-secondary btn-sm dispatch-tab-btn" onclick="switchDispatchTab('COURIER')" id="tab-btn-COURIER" style="padding: 0.6rem 0.4rem; text-align: center; border-radius: 8px; transition: all 0.2s ease;">
-            <div style="font-size: 1.1rem; margin-bottom: 0.2rem;">🛵</div>
-            <div style="font-weight: 700; font-size: 0.8rem;">پیک موتوری</div>
-            <div id="tab-badge-COURIER" style="display: none; font-size: 0.65rem; margin-top: 0.2rem;"></div>
-          </button>
-          <button type="button" class="btn btn-secondary btn-sm dispatch-tab-btn" onclick="switchDispatchTab('IN_PERSON')" id="tab-btn-IN_PERSON" style="padding: 0.6rem 0.4rem; text-align: center; border-radius: 8px; transition: all 0.2s ease;">
-            <div style="font-size: 1.1rem; margin-bottom: 0.2rem;">🏪</div>
-            <div style="font-weight: 700; font-size: 0.8rem;">تحویل حضوری</div>
-            <div id="tab-badge-IN_PERSON" style="display: none; font-size: 0.65rem; margin-top: 0.2rem;"></div>
-          </button>
-        </div>
-        <input type="hidden" id="dispatch-delivery-type" value="POST">
-      </div>
-
-      <!-- Tab 1: POST Fields -->
-      <div id="dispatch-fields-POST" class="dispatch-fields-group">
-        <div class="form-group" style="margin-bottom: 1rem;">
-          <label class="form-label" for="dispatch-tracking-code">کد رهگیری پستی (۲۴ رقمی یا کد تیپاکس)</label>
-          <div style="display: flex; gap: 0.5rem;">
-            <input type="text" id="dispatch-tracking-code" class="form-control" placeholder="مثال: 198765432100012345678911" dir="ltr" style="text-align: left; font-family: monospace; font-size: 0.9rem;" oninput="updateDispatchPreview()">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="testPostTrackingLink()" style="white-space: nowrap;">تست لینک پست 🔗</button>
-          </div>
-          <small class="form-help">دکمه شیشه‌ای رهگیری آنلاین به همراه لینک مستقیم سامانه پست برای خریدار ارسال می‌شود.</small>
+        <div class="form-group" style="margin: 0;">
+          <label class="form-label" for="df-duration-days">مدت اشتراک (روز - اختیاری)</label>
+          <input type="number" id="df-duration-days" class="form-control" placeholder="پیش‌فرض پلن">
         </div>
       </div>
 
-      <!-- Tab 2: COURIER Fields -->
-      <div id="dispatch-fields-COURIER" class="dispatch-fields-group" style="display: none;">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
-          <div class="form-group">
-            <label class="form-label" for="dispatch-courier-phone">شماره تماس راننده / پیک</label>
-            <input type="tel" id="dispatch-courier-phone" class="form-control" placeholder="0912..." dir="ltr" style="text-align: left; font-family: monospace;" oninput="updateDispatchPreview()">
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="dispatch-courier-name">نام راننده یا شرکت پیک</label>
-            <input type="text" id="dispatch-courier-name" class="form-control" placeholder="مثال: آقای رضایی (الوپیک / اسنپ‌باکس)" oninput="updateDispatchPreview()">
-          </div>
-        </div>
-        <div id="dispatch-courier-location-box" style="background: rgba(56, 189, 248, 0.08); border: 1px dashed rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 0.6rem 0.75rem; margin-bottom: 1rem; display: none;">
-          <div style="font-size: 0.8rem; font-weight: bold; color: #38bdf8; display: flex; align-items: center; justify-content: space-between;">
-            <span>📍 لوکیشن ثبت‌شده توسط مشتری:</span>
-            <a id="dispatch-courier-loc-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.5rem; font-size: 0.72rem;">مشاهده نقشه ↗</a>
-          </div>
-          <div id="dispatch-courier-loc-text" style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.3rem; word-break: break-all; font-family: monospace;"></div>
-        </div>
-      </div>
-
-      <!-- Tab 3: IN_PERSON Fields -->
-      <div id="dispatch-fields-IN_PERSON" class="dispatch-fields-group" style="display: none;">
-        <div class="form-group" style="margin-bottom: 0.75rem;">
-          <label class="form-label" for="dispatch-pickup-address">آدرس و لوکیشن محل تحویل حضوری</label>
-          <textarea id="dispatch-pickup-address" class="form-control" rows="2" placeholder="آدرس دقیق فروشگاه / انبار جهت مراجعه مشتری..." oninput="updateDispatchPreview()"></textarea>
-        </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
-          <div class="form-group">
-            <label class="form-label" for="dispatch-pickup-hours">ساعات و روزهای تحویل</label>
-            <input type="text" id="dispatch-pickup-hours" class="form-control" placeholder="مثال: شنبه تا چهارشنبه ۱۰ الی ۱۹" oninput="updateDispatchPreview()">
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="dispatch-pickup-phone">تلفن هماهنگی تحویل</label>
-            <input type="tel" id="dispatch-pickup-phone" class="form-control" placeholder="021..." dir="ltr" style="text-align: left; font-family: monospace;" oninput="updateDispatchPreview()">
-          </div>
-        </div>
-      </div>
-
-      <!-- Common Shipping Note -->
+      <!-- Delivered Payload (VPN Config / Subscription Link / Premade Account) -->
       <div class="form-group" style="margin-bottom: 1rem;">
-        <label class="form-label" for="dispatch-shipping-note">توضیحات تکمیلی یا زمان تقریبی تحویل (اختیاری)</label>
-        <input type="text" id="dispatch-shipping-note" class="form-control" placeholder="مثال: تحویل تا ۲ ساعت آینده، لطفاً تلفن خود را پاسخگو باشید." oninput="updateDispatchPreview()">
+        <label class="form-label" for="df-delivered-payload">🔐 کانفیگ VPN / لینک اشتراک یا مشخصات اکانت تحویلی (اختیاری)</label>
+        <textarea id="df-delivered-payload" class="form-control" rows="3" dir="ltr" placeholder="vless://... یا ایمیل و رمز اکانت آماده تحویلی به مشتری"></textarea>
+        <small class="form-help">در صورت پر کردن این بخش، کانفیگ در پیام تلگرام و پنل سفارش مشتری با دکمه کپی نمایش داده می‌شود.</small>
       </div>
 
-      <!-- Status change select -->
-      <div class="form-group" style="margin-bottom: 1rem;">
-        <label class="form-label" for="dispatch-status-action">تغییر وضعیت سفارش پس از ثبت</label>
-        <select id="dispatch-status-action" class="form-control">
-          <option value="SHIPPED" selected>🚚 تغییر به: ارسال شده / تحویل داده شده (SHIPPED)</option>
-          <option value="PROCESSING">📦 تغییر به: در حال پردازش و بسته‌بندی (PROCESSING)</option>
+      <!-- Status Action & Credential Issue Presets -->
+      <div class="form-group" style="margin-bottom: 0.85rem;">
+        <label class="form-label" for="dispatch-status-action">عملیات / وضعیت نهایی سفارش</label>
+        <select id="dispatch-status-action" class="form-control" onchange="onDigitalStatusChange(this.value)">
+          <option value="SHIPPED" selected>🚀 فعالسازی تکمیل شد و تحویل داده شد (SHIPPED)</option>
+          <option value="PROCESSING">⚙️ در حال انجام روی اکانت (PROCESSING)</option>
+          <option value="NEED_ACTION">⚠️ نیازمند اصلاح ایمیل / رمز اکانت توسط مشتری (NEED_ACTION)</option>
           <option value="NO_CHANGE">عدم تغییر وضعیت فعلی</option>
         </select>
       </div>
 
-      <!-- Telegram Notification Checkbox -->
-      <div style="margin-bottom: 1rem; background: rgba(56, 189, 248, 0.05); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 8px; padding: 0.75rem 1rem;">
-        <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-size: 0.85rem; color: #e0f2fe; margin: 0;">
-          <input type="checkbox" id="dispatch-notify" checked style="width: 1.1rem; height: 1.1rem; accent-color: var(--accent-cyan);" onchange="updateDispatchPreview()">
-          <span>ارسال نوتیفیکیشن تلگرام با جزئیات رهگیری به خریدار 📩</span>
-        </label>
+      <div id="df-issue-presets" style="display: none; background: #fff7ed; border: 1px solid #fdba74; border-radius: 8px; padding: 0.75rem; margin-bottom: 0.85rem;">
+        <div style="font-size: 0.76rem; font-weight: 800; color: #9a3412; margin-bottom: 0.45rem;">انتخاب سریع علت خطای اکانت (ارسال پیام اصلاح به مشتری):</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.5rem;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="setIssueNote('رمز عبور وارد شده برای اکانت اسپاتیفای اشتباه است.')">🔑 رمز اشتباه</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="setIssueNote('اکانت شما با گوگل ساخته شده و رمز ندارد؛ لطفاً در تنظیمات اسپاتیفای رمز ست کنید یا ایمیل جدید بدهید.')">🌐 لاگین گوگل</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="setIssueNote('اکانت شما در ۱۲ ماه گذشته عضو فمیلی دیگری بوده و محدودیت ۱۲ ماهه دارد. ایمیل جدید ارسال کنید.')">⏳ محدودیت ۱۲ ماهه فمیلی</button>
+        </div>
+        <input type="text" id="df-issue-note" class="form-control" placeholder="متن توضیح برای مشتری جهت اصلاح اطلاعات اکانت...">
       </div>
 
-      <!-- Live Telegram Message Preview Bubble -->
-      <div style="margin-bottom: 1.25rem;">
-        <div style="font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.35rem;">پیش‌نمایش پیام تلگرام مشتری:</div>
-        <div id="dispatch-preview-bubble" style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 0.75rem; font-size: 0.82rem; line-height: 1.6; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; white-space: pre-line;"></div>
+      <!-- Activation Note -->
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label class="form-label" for="dispatch-shipping-note">📝 پیام یا راهنمای تکمیلی فعالسازی برای مشتری (اختیاری)</label>
+        <input type="text" id="dispatch-shipping-note" class="form-control" placeholder="مثال: اکانت شما روی فمیلی ترکیه فعال شد؛ لطفاً وارد حساب شوید.">
+      </div>
+
+      <!-- Telegram Notification Checkbox -->
+      <div style="margin-bottom: 1rem; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 0.75rem 1rem;">
+        <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-size: 0.85rem; color: #166534; font-weight: 700; margin: 0;">
+          <input type="checkbox" id="dispatch-notify" checked style="width: 1.1rem; height: 1.1rem; accent-color: #1DB954;">
+          <span>ارسال پیام وضعیت/کانفیگ به تلگرام مشتری 📩</span>
+        </label>
       </div>
 
       <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
         <button type="button" class="btn btn-secondary" onclick="closeModal('dispatch-tracking-modal')">انصراف</button>
-        <button type="submit" id="btn-save-dispatch" class="btn btn-primary" style="background: linear-gradient(135deg, #6366f1, #3b82f6); border: none;">
+        <button type="submit" id="btn-save-dispatch" class="btn btn-primary" style="background: #1DB954; color: #121212; font-weight: 800; border: none;">
           <span>🚀</span>
           <span>ثبت و ارسال به مشتری</span>
         </button>
@@ -466,7 +408,7 @@
     </div>
 
     <form method="GET" action="/admin/orders/export" id="exportOrdersForm" onsubmit="setTimeout(() => closeModal('export-orders-modal'), 600);">
-      
+
       <!-- Top Filters: Date Range & Status -->
       <div style="background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 10px; padding: 1rem; margin-bottom: 1.25rem;">
         <div style="font-weight: 700; font-size: 0.85rem; color: #c7d2fe; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem;">
@@ -474,7 +416,7 @@
           <span>فیلتر بازه زمانی و وضعیت سفارشات</span>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem;">
-          
+
           <div class="form-group" style="margin: 0;">
             <label class="form-label" style="font-size: 0.78rem; font-weight: 600;">بازه زمانی ثبت سفارش:</label>
             <select name="date_range" id="export_date_range" class="form-control" onchange="handleOrderDateRangeChange(this.value)" style="font-size: 0.82rem; padding: 0.45rem 0.6rem;">
@@ -525,7 +467,7 @@
         <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
           <button type="button" class="btn btn-secondary btn-sm" onclick="applyOrderExportPreset('all')" style="padding: 0.2rem 0.55rem; font-size: 0.75rem;">همه ستون‌ها</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="applyOrderExportPreset('essential')" style="padding: 0.2rem 0.55rem; font-size: 0.75rem;">ستون‌های اصلی</button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="applyOrderExportPreset('shipping')" style="padding: 0.2rem 0.55rem; font-size: 0.75rem;">ارسال و آدرس</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="applyOrderExportPreset('shipping')" style="padding: 0.2rem 0.55rem; font-size: 0.75rem;">اکانت، فمیلی و تحویل</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="applyOrderExportPreset('financial')" style="padding: 0.2rem 0.55rem; font-size: 0.75rem;">گزارش مالی</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="applyOrderExportPreset('none')" style="padding: 0.2rem 0.55rem; font-size: 0.75rem; color: #f87171;">لغو همه</button>
         </div>
@@ -533,7 +475,7 @@
 
       <!-- Column Categories Container -->
       <div style="max-height: 320px; overflow-y: auto; padding-right: 0.25rem; display: flex; flex-direction: column; gap: 0.75rem;">
-        
+
         <!-- Category 1: Order Details -->
         <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 8px; padding: 0.65rem 0.85rem;">
           <div style="font-size: 0.82rem; font-weight: 700; color: #818cf8; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
@@ -586,36 +528,36 @@
           </div>
         </div>
 
-        <!-- Category 3: Shipping & Delivery Details -->
+        <!-- Category 3: Digital Fulfillment & Subscription Details -->
         <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 8px; padding: 0.65rem 0.85rem;">
           <div style="font-size: 0.82rem; font-weight: 700; color: #f59e0b; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
-            <span>🚚</span>
-            <span>ارسال، رهگیری و آدرس</span>
+            <span>🎧</span>
+            <span>تحویل دیجیتال، فمیلی و اشتراک</span>
           </div>
           <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.45rem;">
             <label style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; cursor: pointer; user-select: none;">
               <input type="checkbox" name="columns" value="delivery_type" checked class="order-export-col-cb">
-              <span>روش ارسال مرسوله</span>
+              <span>نوع تحویل دیجیتال</span>
             </label>
             <label style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; cursor: pointer; user-select: none;">
-              <input type="checkbox" name="columns" value="shipping_cost" class="order-export-col-cb">
-              <span>هزینه ارسال</span>
+              <input type="checkbox" name="columns" value="service_account_email" checked class="order-export-col-cb">
+              <span>ایمیل اکانت اسپاتیفای</span>
             </label>
             <label style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; cursor: pointer; user-select: none;">
-              <input type="checkbox" name="columns" value="tracking_info" checked class="order-export-col-cb">
-              <span>کد رهگیری / مشخصات پیک</span>
+              <input type="checkbox" name="columns" value="spotify_family" checked class="order-export-col-cb">
+              <span>فمیلی اسپاتیفای</span>
             </label>
             <label style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; cursor: pointer; user-select: none;">
-              <input type="checkbox" name="columns" value="shipping_address" class="order-export-col-cb">
-              <span>آدرس کامل پستی</span>
+              <input type="checkbox" name="columns" value="subscription_expires_at" checked class="order-export-col-cb">
+              <span>تاریخ انقضای اشتراک</span>
             </label>
             <label style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; cursor: pointer; user-select: none;">
-              <input type="checkbox" name="columns" value="postal_code" class="order-export-col-cb">
-              <span>کد پستی</span>
+              <input type="checkbox" name="columns" value="tracking_info" class="order-export-col-cb">
+              <span>کد فعال‌سازی / پیگیری</span>
             </label>
             <label style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; cursor: pointer; user-select: none;">
               <input type="checkbox" name="columns" value="shipped_at" class="order-export-col-cb">
-              <span>تاریخ و زمان ارسال</span>
+              <span>تاریخ و زمان تحویل</span>
             </label>
           </div>
         </div>
@@ -689,7 +631,7 @@
       <!-- Action Buttons -->
       <div style="margin-top: 1.25rem; display: flex; gap: 0.6rem; justify-content: flex-end; flex-wrap: wrap;">
         <button type="button" class="btn btn-secondary" onclick="closeModal('export-orders-modal')">انصراف</button>
-        
+
         <button type="button" class="btn btn-secondary" style="display: flex; align-items: center; gap: 0.4rem;" onclick="previewAndCopyOrdersText()">
           <span>📋</span>
           <span>مشاهده و کپی متنی</span>
@@ -804,289 +746,92 @@ async function handleEditOrderSubmit(e) {
   }
 }
 
-// Helper to resolve delivery type from code or title
-function resolveDeliveryType(deliveryType, shippingTitle) {
-  if (deliveryType && (deliveryType === 'COURIER' || deliveryType === 'IN_PERSON')) {
-    return deliveryType;
-  }
-  const title = (shippingTitle || '').toLowerCase();
-  if (title.includes('پیک') || title.includes('اسنپ') || title.includes('تپسی') || title.includes('موتور') || title.includes('courier')) {
-    return 'COURIER';
-  }
-  if (title.includes('حضوری') || title.includes('مراجعه') || title.includes('فروشگاه') || title.includes('انبار') || title.includes('pickup')) {
-    return 'IN_PERSON';
-  }
-  return deliveryType || 'POST';
-}
+let _revealedOrderPwd = '';
+let _isOrderPwdVisible = false;
 
-// Dispatch & Tracking Modal Functions
-function openDispatchModal(orderId, orderNum, customerName, customerPhone, customerAddr, currentStatus, deliveryType, trackingCode, courierPhone, courierName, pickupAddr, pickupHours, shippingNote, shippingMethodTitle, shippingCost, locationUrl, lat, lng) {
+async function openDigitalFulfillmentModal(orderId, orderNum, customerName, customerPhone, currentStatus) {
   document.getElementById('dispatch-order-id').value = orderId;
   document.getElementById('dispatch-order-num').textContent = orderNum;
   document.getElementById('dispatch-customer-name').textContent = customerName || 'نامشخص';
   document.getElementById('dispatch-customer-phone').textContent = customerPhone || '-';
-  document.getElementById('dispatch-customer-addr').textContent = customerAddr || 'نامشخص';
+  document.getElementById('df-email').textContent = 'در حال بارگذاری...';
+  document.getElementById('df-pwd').textContent = '••••••••';
+  document.getElementById('df-mode-badge').textContent = '...';
+  document.getElementById('df-region-row').textContent = '';
+  document.getElementById('df-delivered-payload').value = '';
+  document.getElementById('dispatch-shipping-note').value = '';
+  document.getElementById('df-issue-note').value = '';
+  document.getElementById('df-duration-days').value = '';
+  _revealedOrderPwd = '';
+  _isOrderPwdVisible = false;
 
-  // Shipping Method chosen by customer
-  const shipTitle = shippingMethodTitle || 'ارسال پستی عادی';
-  const shipCostNum = Number(shippingCost) || 0;
-  const shipCostText = shipCostNum > 0 ? (shipCostNum.toLocaleString() + ' تومان') : 'رایگان';
-
-  document.getElementById('dispatch-chosen-method-title').textContent = '🚚 ' + shipTitle;
-  document.getElementById('dispatch-chosen-method-cost').textContent = shipCostText;
-
-  document.getElementById('dispatch-tracking-code').value = trackingCode || '';
-  document.getElementById('dispatch-courier-phone').value = courierPhone || '';
-  document.getElementById('dispatch-courier-name').value = courierName || '';
-  document.getElementById('dispatch-pickup-address').value = pickupAddr || '';
-  document.getElementById('dispatch-pickup-hours').value = pickupHours || '';
-  document.getElementById('dispatch-pickup-phone').value = (deliveryType === 'IN_PERSON' ? courierPhone : '') || '';
-  document.getElementById('dispatch-shipping-note').value = shippingNote || '';
-  document.getElementById('dispatch-notify').checked = true;
-
-  // Courier Location Box display
-  const locBox = document.getElementById('dispatch-courier-location-box');
-  const locLink = document.getElementById('dispatch-courier-loc-link');
-  const locText = document.getElementById('dispatch-courier-loc-text');
-  let finalLocUrl = locationUrl || '';
-  if (!finalLocUrl && lat != null && lng != null) {
-    finalLocUrl = `https://www.google.com/maps?q=${lat},${lng}`;
-  }
-  if (finalLocUrl && locBox) {
-    locBox.style.display = 'block';
-    if (locLink) locLink.href = finalLocUrl;
-    if (locText) locText.textContent = finalLocUrl;
-  } else if (locBox) {
-    locBox.style.display = 'none';
-  }
-
-  // Set default target status
   const statusSel = document.getElementById('dispatch-status-action');
-  if (currentStatus === 'SHIPPED') {
-    statusSel.value = 'NO_CHANGE';
-  } else {
-    statusSel.value = 'SHIPPED';
-  }
-
-  // Automatically resolve and fix to customer's chosen method
-  const dType = resolveDeliveryType(deliveryType, shipTitle);
-  window.currentCustomerDeliveryType = dType;
-  window.isDeliveryTypeLocked = true;
-  switchDispatchTab(dType, true);
-  applyDispatchLockUI(true);
-  updateDispatchPreview();
+  statusSel.value = currentStatus === 'SHIPPED' ? 'NO_CHANGE' : 'SHIPPED';
+  onDigitalStatusChange(statusSel.value);
   document.getElementById('dispatch-tracking-modal').classList.add('active');
 
-  // Auto-focus relevant field
-  setTimeout(() => {
-    if (dType === 'POST') {
-      const el = document.getElementById('dispatch-tracking-code');
-      if (el) el.focus();
-    } else if (dType === 'COURIER') {
-      const el = document.getElementById('dispatch-courier-phone');
-      if (el) el.focus();
-    } else if (dType === 'IN_PERSON') {
-      const el = document.getElementById('dispatch-pickup-address');
-      if (el) el.focus();
+  try {
+    const res = await fetch(`/admin/api/orders/${orderId}/credentials`);
+    const data = await res.json();
+    if (res.ok && data.success) {
+      document.getElementById('df-email').textContent = data.service_account_email || 'ثبت نشده (VPN / اکانت آماده)';
+      document.getElementById('df-mode-badge').textContent = data.service_account_mode_fa || '-';
+      _revealedOrderPwd = data.service_account_password || '';
+      document.getElementById('df-pwd').textContent = _revealedOrderPwd ? '••••••••' : 'ندارد';
+      document.getElementById('df-region-row').textContent = data.service_region_preference ? ('🌍 توضیحات/ریجن: ' + data.service_region_preference) : '';
+      document.getElementById('df-family-id').value = data.spotify_family_id ? String(data.spotify_family_id) : '0';
+      document.getElementById('df-delivered-payload').value = data.delivered_credentials || '';
+      document.getElementById('dispatch-shipping-note').value = data.activation_note || '';
+      document.getElementById('df-issue-note').value = data.credential_issue_note || '';
     }
-  }, 100);
-}
-
-function applyDispatchLockUI(isLocked) {
-  const types = ['POST', 'COURIER', 'IN_PERSON'];
-  const customerType = window.currentCustomerDeliveryType || 'POST';
-  const lockMsg = document.getElementById('dispatch-lock-msg');
-  const toggleBtn = document.getElementById('btn-toggle-dispatch-lock');
-
-  types.forEach(t => {
-    const btn = document.getElementById(`tab-btn-${t}`);
-    if (!btn) return;
-    if (isLocked) {
-      if (t === customerType) {
-        btn.disabled = false;
-        btn.style.pointerEvents = 'auto';
-        btn.style.opacity = '1';
-        btn.style.cursor = 'default';
-        btn.style.filter = 'none';
-      } else {
-        btn.disabled = true;
-        btn.style.pointerEvents = 'none';
-        btn.style.opacity = '0.35';
-        btn.style.cursor = 'not-allowed';
-        btn.style.filter = 'grayscale(80%)';
-      }
-    } else {
-      btn.disabled = false;
-      btn.style.pointerEvents = 'auto';
-      btn.style.opacity = '1';
-      btn.style.cursor = 'pointer';
-      btn.style.filter = 'none';
-    }
-  });
-
-  if (lockMsg) {
-    if (isLocked) {
-      lockMsg.innerHTML = '🔒 قفل شده بر اساس انتخاب مشتری';
-      lockMsg.style.color = '#059669';
-    } else {
-      lockMsg.innerHTML = '⚠️ قفل باز شد (امکان تغییر دستی)';
-      lockMsg.style.color = '#f59e0b';
-    }
-  }
-
-  if (toggleBtn) {
-    if (isLocked) {
-      toggleBtn.innerHTML = '🔓 تغییر اجباری';
-      toggleBtn.style.color = '#f59e0b';
-      toggleBtn.style.background = 'rgba(245, 158, 11, 0.12)';
-      toggleBtn.style.borderColor = 'rgba(245, 158, 11, 0.4)';
-    } else {
-      toggleBtn.innerHTML = '🔒 قفل مجدد روی انتخاب مشتری';
-      toggleBtn.style.color = '#059669';
-      toggleBtn.style.background = 'rgba(16, 185, 129, 0.12)';
-      toggleBtn.style.borderColor = 'rgba(16, 185, 129, 0.4)';
-    }
+  } catch (e) {
+    console.error(e);
   }
 }
 
-function toggleDispatchLock() {
-  window.isDeliveryTypeLocked = !window.isDeliveryTypeLocked;
-  applyDispatchLockUI(window.isDeliveryTypeLocked);
-  if (window.isDeliveryTypeLocked && window.currentCustomerDeliveryType) {
-    switchDispatchTab(window.currentCustomerDeliveryType, true);
-  }
-}
-
-function switchDispatchTab(type, bypassLockCheck = false) {
-  if (!bypassLockCheck && window.isDeliveryTypeLocked && type !== window.currentCustomerDeliveryType) {
+function toggleRevealOrderPwd() {
+  const el = document.getElementById('df-pwd');
+  if (!_revealedOrderPwd) {
+    showToast('رمزی برای این سفارش ثبت نشده است.', 'info');
     return;
   }
-  document.getElementById('dispatch-delivery-type').value = type;
-
-  // Update tabs style and customer choice badge
-  const types = ['POST', 'COURIER', 'IN_PERSON'];
-  const chosen = window.currentCustomerDeliveryType || type;
-
-  types.forEach(t => {
-    const btn = document.getElementById(`tab-btn-${t}`);
-    const grp = document.getElementById(`dispatch-fields-${t}`);
-    const badge = document.getElementById(`tab-badge-${t}`);
-
-    if (badge) {
-      if (t === chosen) {
-        badge.style.display = 'block';
-        badge.innerHTML = '<span class="badge" style="background: rgba(14, 165, 233, 0.2); color: #0284c7; border: 1px solid rgba(14, 165, 233, 0.4); font-size: 0.65rem; padding: 0.1rem 0.35rem;">انتخاب مشتری 🔒</span>';
-      } else {
-        badge.style.display = 'none';
-      }
-    }
-
-    if (t === type) {
-      if (btn) {
-        btn.classList.add('active');
-        btn.style.borderColor = 'var(--accent-cyan)';
-        btn.style.background = 'rgba(56, 189, 248, 0.15)';
-      }
-      if (grp) grp.style.display = 'block';
-    } else {
-      if (btn) {
-        btn.classList.remove('active');
-        btn.style.borderColor = 'transparent';
-        btn.style.background = 'rgba(255, 255, 255, 0.05)';
-      }
-      if (grp) grp.style.display = 'none';
-    }
-  });
-
-  updateDispatchPreview();
+  _isOrderPwdVisible = !_isOrderPwdVisible;
+  el.textContent = _isOrderPwdVisible ? _revealedOrderPwd : '••••••••';
+  if (_isOrderPwdVisible && navigator.clipboard) {
+    navigator.clipboard.writeText(_revealedOrderPwd).then(() => showToast('رمز در کلیپ‌بورد کپی شد', 'success')).catch(() => {});
+  }
 }
 
-function updateDispatchPreview() {
-  const type = document.getElementById('dispatch-delivery-type').value;
-  const orderNum = document.getElementById('dispatch-order-num').textContent;
-  const note = document.getElementById('dispatch-shipping-note').value.trim();
-  const willNotify = document.getElementById('dispatch-notify').checked;
-  const previewBox = document.getElementById('dispatch-preview-bubble');
-
-  if (!willNotify) {
-    previewBox.innerHTML = '<span style="color: var(--text-dim);"><i>ارسال نوتیفیکیشن تلگرام غیرفعال است (پیامی برای کاربر ارسال نخواهد شد).</i></span>';
-    return;
-  }
-
-  let text = '';
-  if (type === 'COURIER') {
-    const phone = document.getElementById('dispatch-courier-phone').value.trim();
-    const name = document.getElementById('dispatch-courier-name').value.trim();
-    text = `🛵 <b>سفارش شما تحویل پیک موتوری شد!</b>\n` +
-           `━━━━━━━━━━━━━━━━━━━━\n` +
-           `🔖 <b>شماره سفارش:</b> <code>${orderNum}</code>\n\n` +
-           (name ? `👤 <b>سفیر / پیک:</b> ${name}\n` : '') +
-           (phone ? `📞 <b>شماره تماس راننده:</b> <code>${phone}</code>\n` : '') +
-           (note ? `⏱ <b>توضیحات:</b> ${note}\n` : '') +
-           `\nلطفاً در زمان تحویل در دسترس باشید. با تشکر! 🌹`;
-  } else if (type === 'IN_PERSON') {
-    const addr = document.getElementById('dispatch-pickup-address').value.trim();
-    const hours = document.getElementById('dispatch-pickup-hours').value.trim();
-    const phone = document.getElementById('dispatch-pickup-phone').value.trim();
-    text = `🏪 <b>سفارش شما آماده تحویل حضوری است!</b>\n` +
-           `━━━━━━━━━━━━━━━━━━━━\n` +
-           `🔖 <b>شماره سفارش:</b> <code>${orderNum}</code>\n\n` +
-           (addr ? `📍 <b>آدرس تحویل:</b> ${addr}\n` : '') +
-           (hours ? `🕒 <b>ساعات مراجعه:</b> ${hours}\n` : '') +
-           (phone ? `📞 <b>تلفن هماهنگی:</b> <code>${phone}</code>\n` : '') +
-           (note ? `📝 <b>یادداشت:</b> ${note}\n` : '') +
-           `\n🔑 <b>شماره فاکتور جهت تحویل:</b> <code>${orderNum}</code>`;
-  } else {
-    const code = document.getElementById('dispatch-tracking-code').value.trim();
-    text = `🚚 <b>سفارش شما تحویل اداره پست / تیپاکس شد!</b>\n` +
-           `━━━━━━━━━━━━━━━━━━━━\n` +
-           `🔖 <b>شماره سفارش:</b> <code>${orderNum}</code>\n\n` +
-           (code ? `📮 <b>کد رهگیری پستی (۲۴ رقمی):</b>\n<code>${code}</code>\n🔗 سامانه رهگیری آنلاین شرکت ملی پست\n` : '') +
-           (note ? `📝 <b>توضیحات ارسال:</b> ${note}\n` : '') +
-           `\nبا تشکر از اعتماد و خرید شما! 🌹`;
-  }
-
-  previewBox.innerHTML = text.replace(/\n/g, '<br>');
+function onDigitalStatusChange(val) {
+  const box = document.getElementById('df-issue-presets');
+  if (box) box.style.display = val === 'NEED_ACTION' ? 'block' : 'none';
 }
 
-function testPostTrackingLink() {
-  const code = document.getElementById('dispatch-tracking-code').value.trim();
-  if (!code) {
-    showToast('لطفاً ابتدا کد رهگیری را وارد کنید.', 'warning');
-    return;
-  }
-  window.open(`https://tracking.post.ir/?id=${encodeURIComponent(code)}`, '_blank');
+function setIssueNote(txt) {
+  document.getElementById('df-issue-note').value = txt;
 }
 
-async function handleDispatchSubmit(e) {
+async function handleDigitalFulfillSubmit(e) {
   e.preventDefault();
   const orderId = document.getElementById('dispatch-order-id').value;
-  const type = document.getElementById('dispatch-delivery-type').value;
   const newStatus = document.getElementById('dispatch-status-action').value;
   const notify = document.getElementById('dispatch-notify').checked;
-  const note = document.getElementById('dispatch-shipping-note').value.trim();
-
-  let payload = {
-    delivery_type: type,
+  const famVal = parseInt(document.getElementById('df-family-id').value || '0');
+  const durVal = parseInt(document.getElementById('df-duration-days').value || '0');
+  const payload = {
+    delivery_type: 'DIGITAL',
     new_status: newStatus,
     notify_customer: notify,
-    shipping_note: note
+    spotify_family_id: famVal > 0 ? famVal : null,
+    delivered_credentials: document.getElementById('df-delivered-payload').value.trim() || null,
+    activation_note: document.getElementById('dispatch-shipping-note').value.trim() || null,
+    credential_issue_note: document.getElementById('df-issue-note').value.trim() || null,
+    duration_days: durVal > 0 ? durVal : null
   };
-
-  if (type === 'POST') {
-    payload.tracking_code = document.getElementById('dispatch-tracking-code').value.trim();
-  } else if (type === 'COURIER') {
-    payload.courier_phone = document.getElementById('dispatch-courier-phone').value.trim();
-    payload.courier_name = document.getElementById('dispatch-courier-name').value.trim();
-  } else if (type === 'IN_PERSON') {
-    payload.pickup_address = document.getElementById('dispatch-pickup-address').value.trim();
-    payload.pickup_hours = document.getElementById('dispatch-pickup-hours').value.trim();
-    payload.courier_phone = document.getElementById('dispatch-pickup-phone').value.trim();
-  }
 
   const btn = document.getElementById('btn-save-dispatch');
   btn.disabled = true;
-  btn.innerHTML = '<span>⏳ در حال ثبت و ارسال...</span>';
+  btn.innerHTML = '<span>⏳ در حال ثبت...</span>';
 
   try {
     const res = await fetch(`/admin/api/orders/${orderId}/dispatch-tracking`, {
@@ -1096,11 +841,11 @@ async function handleDispatchSubmit(e) {
     });
     const data = await res.json();
     if (res.ok && data.success) {
-      showToast(data.message || 'مشخصات تحویل با موفقیت ثبت و ارسال شد.', 'success');
+      showToast(data.message || 'ثبت شد.', 'success');
       closeModal('dispatch-tracking-modal');
-      setTimeout(() => location.reload(), 700);
+      setTimeout(() => location.reload(), 650);
     } else {
-      showToast(data.detail || 'خطا در ثبت اطلاعات ارسال', 'danger');
+      showToast(data.detail || 'خطا در ثبت اطلاعات', 'danger');
       btn.disabled = false;
       btn.innerHTML = '<span>🚀</span><span>ثبت و ارسال به مشتری</span>';
     }
@@ -1126,7 +871,7 @@ const ORDER_EXPORT_PRESETS = {
   ],
   shipping: [
     'order_number', 'created_at', 'customer_name', 'customer_phone',
-    'delivery_type', 'tracking_info', 'shipping_address', 'postal_code', 'status', 'shipped_at'
+    'service_account_email', 'spotify_family', 'subscription_expires_at', 'status', 'shipped_at'
   ],
   financial: [
     'order_number', 'created_at', 'status', 'customer_name',

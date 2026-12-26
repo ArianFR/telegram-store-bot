@@ -18,10 +18,10 @@ class TestTaxonomyAndResponsiveness(unittest.IsolatedAsyncioTestCase):
 
     def test_default_brand_seeding(self):
         """Verify default brands are seeded into the database"""
-        self.assertGreaterEqual(len(self.brands), 8)
+        self.assertGreaterEqual(len(self.brands), 2)
         brand_names = [b.name for b in self.brands]
-        self.assertIn("برند نمونه الف", brand_names)
-        self.assertIn("برند نمونه ب", brand_names)
+        self.assertIn("Spotify", brand_names)
+        self.assertIn("SpotiVPN", brand_names)
 
     def test_placeholder_image_accessible(self):
         """Verify fallback product image exists and responds with 200"""

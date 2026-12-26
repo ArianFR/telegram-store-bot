@@ -45,11 +45,13 @@
               extend: {
                   fontFamily: { sans: ['Vazirmatn', 'sans-serif'] },
                   colors: {
-                      brutalYellow: '#FFDE00',
-                      brutalBlack: '#111111',
-                      brutalGray: '#f4f4f4',
-                      brutalBlue: '#0047FF',
-                      primary: '#FFDE00'
+                      brutalYellow: '#1DB954',
+                      spotifyGreen: '#1DB954',
+                      spotifyBright: '#1ED760',
+                      brutalBlack: '#121212',
+                      brutalGray: '#F4F5F6',
+                      brutalBlue: '#15803D',
+                      primary: '#1DB954'
                   },
                   borderWidth: { '3': '3px' }
               }
@@ -58,43 +60,43 @@
   </script>
   <style>
       :root {
-          --primary: {{ sf.store_theme_color or '#FFDE00' }};
+          --primary: {{ sf.store_theme_color or '#1DB954' }};
       }
       body {
           font-family: 'Vazirmatn', sans-serif;
           background-color: #ffffff;
-          color: #111111;
+          color: #121212;
       }
       .brutal-border {
-          border: 3px solid #111111;
-          box-shadow: 6px 6px 0px #111111;
+          border: 3px solid #121212;
+          box-shadow: 6px 6px 0px #121212;
           transition: all 0.2s ease;
       }
       .brutal-border:hover {
           transform: translate(-4px, -4px);
-          box-shadow: 10px 10px 0px #111111;
+          box-shadow: 10px 10px 0px #121212;
       }
       .brutal-btn {
-          background-color: #111111;
-          color: #ffffff;
-          border: 3px solid #111111;
+          background-color: #121212;
+          color: #1ED760;
+          border: 3px solid #121212;
           box-shadow: 6px 6px 0px rgba(0,0,0,0.2);
           transition: all 0.2s ease;
       }
       .brutal-btn:hover {
-          background-color: #FFDE00;
-          color: #111111;
+          background-color: #1DB954;
+          color: #121212;
           transform: translate(-4px, -4px);
-          box-shadow: 10px 10px 0px #111111;
+          box-shadow: 10px 10px 0px #121212;
       }
       .store-toast {
           position: fixed;
           bottom: 2rem;
           left: 50%;
           transform: translateX(-50%) translateY(100px);
-          background: #FFE600;
-          color: #000;
-          border: 3px solid #000;
+          background: #121212;
+          color: #1ED760;
+          border: 3px solid #1DB954;
           padding: 0.75rem 1.5rem;
           display: flex;
           align-items: center;
@@ -167,7 +169,7 @@
                   {% if sf.store_logo_url %}
                   <img src="{{ sf.store_logo_url }}" alt="{{ store_name }}" class="h-10 border-2 border-black bg-white">
                   {% else %}
-                  <span class="w-10 h-10 border-2 border-black bg-brutalYellow flex items-center justify-center text-xl font-black">⚡</span>
+                  <span class="w-10 h-10 border-2 border-black bg-[#121212] text-[#1ED760] flex items-center justify-center text-xl font-black">🎧</span>
                   {% endif %}
                   <span class="tracking-tight">{{ store_name }}</span>
               </a>
@@ -177,7 +179,7 @@
           <div class="hidden md:flex flex-1 max-w-xl mx-4">
             <form action="/products" method="GET" class="relative w-full">
               <input type="text" name="q" id="store-main-search-input" value="{{ search_query or '' }}"
-                     placeholder="جستجوی محصول، ویپ، پاد، جویس و سالت..."
+                     placeholder="جستجوی اشتراک اسپاتیفای، فمیلی، فردی و اکانت VPN..."
                      class="w-full bg-white border-3 border-black text-sm text-black font-black placeholder-black/50 py-2.5 pr-10 pl-9 outline-none shadow-[4px_4px_0px_#111] focus:bg-brutalYellow/15 transition-colors">
               <button type="submit" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-black font-black text-base flex items-center" aria-label="جستجو">
                 <i class="ri-search-line"></i>
@@ -258,8 +260,8 @@
           </nav>
           <div class="flex items-center gap-4 text-xs font-black">
             <a href="/order-tracking" class="hover:underline flex items-center gap-1">
-              <i class="ri-truck-line text-sm"></i>
-              <span>پیگیری سفارش</span>
+              <i class="ri-radar-line text-sm"></i>
+              <span>پیگیری سفارش و اشتراک</span>
             </a>
           </div>
         </div>
@@ -269,7 +271,7 @@
       <div class="md:hidden px-4 pb-3 pt-1 border-t-2 border-black/20">
         <form action="/products" method="GET" class="relative w-full">
           <input type="text" name="q" value="{{ search_query or '' }}"
-                 placeholder="جستجوی محصولات، ویپ، پاد..."
+                 placeholder="جستجوی اسپاتیفای پرمیوم و اکانت VPN..."
                  class="w-full bg-white border-2 border-black text-xs text-black font-bold placeholder-black/50 py-2 pr-9 pl-3 outline-none shadow-[2px_2px_0px_#111]">
           <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 text-black font-black text-sm">
             <i class="ri-search-line"></i>
@@ -420,7 +422,7 @@
         </a>
         <span class="hidden sm:inline font-black text-black/30">|</span>
         <p class="text-xs font-bold text-black/80 max-w-sm">
-          {{ sf.footer_about_text or store_description or 'مرجع تخصصی ویپ و پاد با تضمین ۱۰۰٪ اصالت کالا' }}
+          {{ sf.footer_about_text or store_description or 'پلتفرم تخصصی خرید اشتراک پرمیوم اسپاتیفای و اکانت پرسرعت VPN' }}
         </p>
       </div>
 
@@ -476,9 +478,9 @@
         {{ sf.footer_copyright or ('تمامی حقوق متعلق به ' ~ store_name ~ ' است.') }}
       </div>
       <div class="flex items-center gap-2">
-        <span>تضمین اصالت کالا</span>
+        <span>گارانتی کامل مدت اشتراک</span>
         <span>•</span>
-        <span>تحویل سریع به سراسر کشور ⚡</span>
+        <span>تحویل دیجیتال و آنی ⚡</span>
       </div>
     </div>
   </footer>
@@ -506,7 +508,7 @@
           showToast('فروش این کالا هنوز آغاز نشده است و خرید آن قفل است ⏳', '⚠️');
           return;
         }
-        // item: { id, variation_id, title, var_title, price, image, max_stock }
+        // item: { id, variation_id, title, var_title, price, image, max_stock, requires_credentials, service_type }
         let items = this.get();
         const existing = items.find(x => x.id === item.id && (x.variation_id || null) === (item.variation_id || null));
         if (existing) {
@@ -525,6 +527,8 @@
             price: Number(item.price) || 0,
             image: item.image || '',
             max_stock: item.max_stock || 99,
+            requires_credentials: item.requires_credentials !== undefined ? Boolean(item.requires_credentials) : true,
+            service_type: item.service_type || 'SPOTIFY_UPGRADE',
             qty: item.qty || 1
           });
         }

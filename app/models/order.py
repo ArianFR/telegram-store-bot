@@ -17,12 +17,13 @@ from app.database import Base
 
 
 class OrderStatus(str, enum.Enum):
-    INQUIRY = "INQUIRY"  # استعلام قیمت (حالت کاتالوگ)
+    INQUIRY = "INQUIRY"  # استعلام قیمت / سفارش سفارشی
     PENDING_PAYMENT = "PENDING_PAYMENT"  # در انتظار پرداخت و ارسال فیش
     PENDING_APPROVAL = "PENDING_APPROVAL"  # فیش ارسال شده، در انتظار تایید ادمین
-    APPROVED = "APPROVED"  # تایید شده (پرداخت تایید شد)
-    PROCESSING = "PROCESSING"  # در حال آماده‌سازی و پردازش بسته
-    SHIPPED = "SHIPPED"  # مرسوله تحویل پست/پیک/آماده تحویل شد
+    APPROVED = "APPROVED"  # پرداخت تایید شد (در صف فعالسازی)
+    PROCESSING = "PROCESSING"  # در حال فعالسازی روی اکانت مشتری
+    NEED_ACTION = "NEED_ACTION"  # نیازمند اصلاح رمز/اطلاعات اکانت توسط مشتری
+    SHIPPED = "SHIPPED"  # اشتراک فعال و تحویل داده شد
     REJECTED = "REJECTED"  # فیش یا سفارش رد شد
     CANCELLED = "CANCELLED"  # لغو شده توسط کاربر یا سیستم
 
@@ -30,11 +31,12 @@ class OrderStatus(str, enum.Enum):
     def fa_title(self) -> str:
         titles = {
             "INQUIRY": "📩 استعلام قیمت (کاتالوگ)",
-            "PENDING_PAYMENT": "⏳ در انتظار واریز",
+            "PENDING_PAYMENT": "⏳ در انتظار پرداخت",
             "PENDING_APPROVAL": "🧾 فیش ارسال شده (در انتظار بررسی)",
-            "APPROVED": "✅ تایید شده (پرداخت تایید شد)",
-            "PROCESSING": "📦 در حال آماده‌سازی و بسته‌بندی",
-            "SHIPPED": "🚚 تحویل پست / ارسال شده",
+            "APPROVED": "✅ پرداخت تایید شد (در صف فعالسازی)",
+            "PROCESSING": "⚙️ در حال فعالسازی اشتراک",
+            "NEED_ACTION": "⚠️ نیازمند اصلاح اطلاعات اکانت",
+            "SHIPPED": "🚀 فعال و تحویل داده شد",
             "REJECTED": "❌ فیش نامعتبر (رد شده)",
             "CANCELLED": "🚫 لغو شده",
         }
@@ -115,9 +117,13 @@ class Order(Base):
     shipping_phone = Column(String(32), nullable=True)
     shipping_address = Column(Text, nullable=True)
     shipping_postal_code = Column(String(32), nullable=True)
-    shipping_latitude = Column(Float, nullable=True)  # موقعیت جغرافیایی تحویل (ویژه پیک)
+    shipping_latitude = Column(
+        Float, nullable=True
+    )  # موقعیت جغرافیایی تحویل (ویژه پیک)
     shipping_longitude = Column(Float, nullable=True)
-    shipping_location_url = Column(String(500), nullable=True)  # لینک گوگل‌مپ / نشان / بلد
+    shipping_location_url = Column(
+        String(500), nullable=True
+    )  # لینک گوگل‌مپ / نشان / بلد
     customer_notes = Column(Text, nullable=True)
 
     # Admin verification info
@@ -148,6 +154,23 @@ class Order(Base):
     pickup_hours = Column(String(128), nullable=True)  # ساعات مراجعه تحویل حضوری
     shipping_note = Column(Text, nullable=True)  # توضیحات تکمیلی ارسال
 
+    # Digital Service Credentials, Spotify Family Assignment & Delivery Payload
+    spotify_family_id = Column(
+        Integer,
+        ForeignKey("spotify_families.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    service_account_email = Column(String(255), nullable=True, index=True)
+    service_password_encrypted = Column(Text, nullable=True)
+    service_account_mode = Column(
+        String(32), default="EXISTING_ACCOUNT", nullable=True
+    )  # EXISTING_ACCOUNT, CREATE_NEW_ACCOUNT, NO_ACCOUNT_NEEDED
+    service_region_preference = Column(String(64), nullable=True)
+    delivered_credentials_encrypted = Column(Text, nullable=True)
+    credential_issue_note = Column(Text, nullable=True)
+    subscription_expires_at = Column(DateTime, nullable=True)
+
     # WooCommerce Integration
     wc_order_id = Column(Integer, nullable=True, index=True)
 
@@ -167,6 +190,49 @@ class Order(Base):
     items = relationship(
         "OrderItem", back_populates="order", cascade="all, delete-orphan"
     )
+    spotify_family = relationship("SpotifyFamily", back_populates="orders")
+    subscriptions = relationship("Subscription", back_populates="order")
+
+    def set_service_password(self, raw_password: Optional[str]) -> None:
+        from app.utils.crypto_vault import encrypt_secret
+
+        if raw_password is not None and str(raw_password).strip():
+            self.service_password_encrypted = encrypt_secret(str(raw_password).strip())
+
+    @property
+    def decrypted_service_password(self) -> str:
+        from app.utils.crypto_vault import decrypt_secret
+
+        return decrypt_secret(self.service_password_encrypted)
+
+    @property
+    def masked_service_password(self) -> str:
+        from app.utils.crypto_vault import mask_secret
+
+        return mask_secret(self.service_password_encrypted)
+
+    def set_delivered_credentials(self, raw_payload: Optional[str]) -> None:
+        from app.utils.crypto_vault import encrypt_secret
+
+        if raw_payload is not None and str(raw_payload).strip():
+            self.delivered_credentials_encrypted = encrypt_secret(
+                str(raw_payload).strip()
+            )
+
+    @property
+    def decrypted_delivered_credentials(self) -> str:
+        from app.utils.crypto_vault import decrypt_secret
+
+        return decrypt_secret(self.delivered_credentials_encrypted)
+
+    @property
+    def service_account_mode_fa(self) -> str:
+        mapping = {
+            "EXISTING_ACCOUNT": "فعالسازی روی اکانت موجود مشتری",
+            "CREATE_NEW_ACCOUNT": "ساخت اکانت جدید روی ایمیل مشتری",
+            "NO_ACCOUNT_NEEDED": "تحویل مستقیم کانفیگ / اکانت",
+        }
+        return mapping.get(self.service_account_mode or "", "تحویل دیجیتال")
 
     @property
     def telegram_id(self) -> Optional[int]:
@@ -180,7 +246,10 @@ class Order(Base):
         Respects custom delivery_type if set, otherwise automatically infers
         it from the customer's chosen shipping_method_title.
         """
-        if self.delivery_type and self.delivery_type.strip().upper() in ["COURIER", "IN_PERSON"]:
+        if self.delivery_type and self.delivery_type.strip().upper() in [
+            "COURIER",
+            "IN_PERSON",
+        ]:
             return self.delivery_type.strip().upper()
         if self.shipping_method_title:
             return infer_delivery_type_from_title(self.shipping_method_title)
@@ -199,7 +268,9 @@ def infer_delivery_type_from_title(title: Optional[str]) -> str:
     t = title.lower()
     if any(k in t for k in ["پیک", "اسنپ", "تپسی", "الوپیک", "موتور", "courier"]):
         return "COURIER"
-    if any(k in t for k in ["حضوری", "مراجعه", "فروشگاه", "انبار", "pickup", "in_person"]):
+    if any(
+        k in t for k in ["حضوری", "مراجعه", "فروشگاه", "انبار", "pickup", "in_person"]
+    ):
         return "IN_PERSON"
     return "POST"
 

@@ -1,7 +1,9 @@
+import html
 import logging
 from typing import Optional, Tuple
+import jdatetime
 from aiogram import Bot
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -17,7 +19,7 @@ def format_order_followup_message(
 ) -> Tuple[str, Optional[InlineKeyboardMarkup]]:
     """
     Constructs an informative, polite, Persian HTML message and inline keyboard
-    for customer order lifecycle follow-up notifications.
+    for customer digital subscription lifecycle notifications (Spotify & VPN).
     """
     extra = extra_data or {}
     status_str = status_val.upper() if isinstance(status_val, str) else str(status_val)
@@ -26,117 +28,107 @@ def format_order_followup_message(
     if order.items:
         for it in order.items:
             var_txt = f" ({it.variation_title})" if it.variation_title else ""
-            items_list.append(f"▫️ {it.product_title}{var_txt} (×{it.quantity})")
-    items_summary = "\n".join(items_list) if items_list else "اقلام ثبت‌شده در سفارش"
+            items_list.append(
+                f"▫️ {html.escape(it.product_title)}{html.escape(var_txt)} (×{it.quantity})"
+            )
+    items_summary = "\n".join(items_list) if items_list else "سرویس‌های ثبت‌شده در سفارش"
 
     total_price = f"{order.total_amount_irr:,.0f} تومان"
     if order.currency and order.currency != "IRT" and order.total_amount_currency:
         total_price = f"{order.total_amount_currency:,.2f} {order.currency} (معادل {order.total_amount_irr:,.0f} تومان)"
 
     keyboard_buttons = []
+    is_https = settings.WEBAPP_URL.strip().startswith("https://")
+    orders_webapp_url = f"{settings.clean_webapp_url}?tab=orders"
+
+    email_line = (
+        f"\n📧 <b>اکانت هدف:</b> <code>{html.escape(order.service_account_email)}</code>"
+        if getattr(order, "service_account_email", None)
+        else ""
+    )
 
     if status_str == OrderStatus.APPROVED.value:
-        title = "🎉 <b>سفارش شما تایید شد!</b>"
+        title = "🎉 <b>پرداخت سفارش شما تایید شد!</b>"
         body = (
-            "فیش واریزی شما توسط بخش مالی تایید گردید و فاکتور نهایی شد. ✨\n\n"
-            "📦 <b>وضعیت کنونی:</b> در صف پردازش و بسته‌بندی انبار\n"
-            "به محض آماده‌سازی و ارسال مرسوله، مشخصات تحویل به اطلاع شما خواهد رسید."
+            f"واریزی شما توسط بخش مالی تایید گردید و سفارش وارد صف فعالسازی دیجیتال شد. ✨"
+            f"{email_line}\n\n"
+            "⚡ <b>وضعیت کنونی:</b> در صف فعالسازی سرویس روی اکانت شما\n"
+            "به محض فعالسازی پرمیوم یا آماده‌سازی اشتراک، نتیجه از همین طریق برای شما ارسال می‌شود."
         )
 
     elif status_str == OrderStatus.PROCESSING.value:
-        title = "📦 <b>سفارش شما در حال پردازش و بسته‌بندی است</b>"
+        title = "⚙️ <b>اشتراک شما در حال فعالسازی است</b>"
         body = (
-            "اقلام سفارش شما توسط تیم انبارداری در حال جمع‌آوری، کنترل اصالت و بسته‌بندی نهایی است. ⏳\n\n"
-            "به زودی مرسوله جهت ارسال تحویل شرکت حمل‌ونقل یا پیک خواهد شد."
+            f"کارشناس فنی هم‌اکنون در حال فعالسازی سرویس روی اکانت شما می‌باشد. ⏳"
+            f"{email_line}\n\n"
+            "لطفاً تا پایان فعالسازی، از تغییر رمز عبور اکانت خودداری فرمایید."
         )
 
+    elif status_str == OrderStatus.NEED_ACTION.value:
+        title = "⚠️ <b>نیاز به اصلاح اطلاعات اکانت اسپاتیفای</b>"
+        reason = (
+            extra.get("reason")
+            or getattr(order, "credential_issue_note", None)
+            or "ایمیل یا رمز عبور اکانت اسپاتیفای نیاز به بررسی و اصلاح دارد."
+        )
+        body = (
+            f"هنگام فعالسازی سفارش شما مورد زیر مشاهده شد:{email_line}\n\n"
+            f"🔸 <b>توضیح کارشناس:</b> {html.escape(str(reason))}\n\n"
+            "👇 لطفاً روی دکمه زیر بزنید و اطلاعات اکانت خود را ویرایش کنید تا سفارش فوراً به صف فعالسازی برگردد:"
+        )
+        edit_btn = (
+            InlineKeyboardButton(
+                text="✏️ اصلاح اطلاعات اکانت در مینی‌اپ",
+                web_app=WebAppInfo(url=orders_webapp_url),
+            )
+            if is_https
+            else InlineKeyboardButton(
+                text="✏️ اصلاح اطلاعات اکانت در مینی‌اپ",
+                url=orders_webapp_url,
+            )
+        )
+        keyboard_buttons.append([edit_btn])
+
     elif status_str == OrderStatus.SHIPPED.value:
-        deliv_type = getattr(order, "delivery_type", "POST") or "POST"
-        deliv_type = deliv_type.upper()
-
-        if deliv_type == "COURIER":
-            title = "🛵 <b>سفارش شما تحویل پیک موتوری شد!</b>"
-            c_name = getattr(order, "courier_name", None)
-            c_phone = getattr(order, "courier_phone", None)
-            s_note = getattr(order, "shipping_note", None)
-            c_info = []
-            if c_name:
-                c_info.append(f"👤 <b>سفیر / پیک:</b> {c_name}")
-            if c_phone:
-                c_info.append(
-                    f"📞 <b>شماره تماس راننده پیک:</b> <code>{c_phone}</code>"
-                )
-            if s_note:
-                c_info.append(f"⏱ <b>توضیحات و هماهنگی:</b> {s_note}")
-
-            info_block = "\n".join(c_info) if c_info else "مرسوله تحویل پیک گردید."
-            addr_block = f"\n📍 <b>آدرس تحویل:</b> {order.shipping_address or '-'}"
-            body = (
-                f"سفارش شما بسته‌بندی شده و جهت تحویل سریع به سفیر پیک موتوری تحویل داده شد.\n\n"
-                f"{info_block}"
-                f"{addr_block}\n\n"
-                f"لطفاً در زمان تحویل در دسترس باشید. با تشکر از خرید شما! 🌹"
+        title = "🚀 <b>اشتراک شما فعال و تحویل داده شد!</b>"
+        details = []
+        if getattr(order, "service_account_email", None):
+            details.append(
+                f"📧 <b>اکانت هدف:</b> <code>{html.escape(order.service_account_email)}</code>"
+            )
+        if getattr(order, "subscription_expires_at", None):
+            try:
+                j_exp = jdatetime.datetime.fromgregorian(
+                    datetime=order.subscription_expires_at
+                ).strftime("%Y/%m/%d")
+                details.append(f"🗓 <b>تاریخ اعتبار اشتراک:</b> {j_exp}")
+            except Exception:
+                pass
+        if getattr(order, "shipping_note", None):
+            details.append(
+                f"📝 <b>توضیحات فعالسازی:</b> {html.escape(order.shipping_note)}"
             )
 
-        elif deliv_type == "IN_PERSON":
-            title = "🏪 <b>سفارش شما آماده تحویل حضوری است!</b>"
-            p_addr = getattr(order, "pickup_address", None)
-            p_hours = getattr(order, "pickup_hours", None)
-            p_phone = getattr(order, "courier_phone", None)
-            s_note = getattr(order, "shipping_note", None)
+        delivered_secret = ""
+        try:
+            delivered_secret = order.decrypted_delivered_credentials
+        except Exception:
+            delivered_secret = ""
 
-            p_info = []
-            if p_addr:
-                p_info.append(f"📍 <b>آدرس تحویل حضوری:</b> {p_addr}")
-            if p_hours:
-                p_info.append(f"🕒 <b>ساعات مراجعه:</b> {p_hours}")
-            if p_phone:
-                p_info.append(f"📞 <b>تلفن هماهنگی تحویل:</b> <code>{p_phone}</code>")
-            if s_note:
-                p_info.append(f"📝 <b>یادداشت مراجعه:</b> {s_note}")
-
-            info_block = (
-                "\n".join(p_info) if p_info else "بسته شما در فروشگاه آماده تحویل است."
-            )
-            body = (
-                f"بسته سفارش شما بسته‌بندی شده و آماده تحویل به شما می‌باشد.\n\n"
-                f"{info_block}\n\n"
-                f"🔑 <b>شماره فاکتور جهت ارائه در محل:</b> <code>{order.order_number}</code>\n"
-                f"منتظر دیدار شما هستیم! ✨"
+        payload_block = ""
+        if delivered_secret:
+            payload_block = (
+                "\n\n🔐 <b>اطلاعات اشتراک / کانفیگ تحویلی (برای کپی لمس کنید):</b>\n"
+                f"<pre><code>{html.escape(delivered_secret)}</code></pre>"
             )
 
-        else:  # POST or CUSTOM
-            title = "🚚 <b>سفارش شما تحویل اداره پست / تیپاکس شد!</b>"
-            tr_code = getattr(order, "tracking_code", None)
-            s_note = getattr(order, "shipping_note", None)
-
-            tr_lines = []
-            if tr_code:
-                tr_lines.append(
-                    f"📮 <b>کد رهگیری پستی (۲۴ رقمی):</b>\n<code>{tr_code}</code>"
-                )
-                post_url = f"https://tracking.post.ir/?id={tr_code}"
-                tr_lines.append(
-                    f"🔗 <a href='{post_url}'>کلیک جهت رهگیری در سامانه شرکت ملی پست</a>"
-                )
-                keyboard_buttons.append(
-                    [
-                        InlineKeyboardButton(
-                            text="🔎 سامانه آنلاین رهگیری پست", url=post_url
-                        )
-                    ]
-                )
-            if s_note:
-                tr_lines.append(f"📝 <b>توضیحات ارسال:</b> {s_note}")
-
-            tr_block = ("\n\n" + "\n".join(tr_lines)) if tr_lines else ""
-            addr_block = f"\n📍 <b>آدرس مقصد:</b> {order.shipping_address or '-'}"
-            body = (
-                f"مرسوله شما بسته‌بندی شده و به شرکت پست / تیپاکس تحویل داده شد."
-                f"{tr_block}"
-                f"{addr_block}\n\n"
-                f"با تشکر از اعتماد و خرید شما! 🌹"
-            )
+        info_section = ("\n".join(details) + "\n") if details else ""
+        body = (
+            f"سفارش دیجیتال شما با موفقیت فعال و تحویل گردید! 🎧✨\n\n"
+            f"{info_section}"
+            f"{payload_block}\n\n"
+            f"پیش از پایان مهلت اشتراک، یادآور تمدید برای شما ارسال خواهد شد. از اعتماد شما سپاسگزاریم! 💚"
+        )
 
     elif status_str == OrderStatus.REJECTED.value:
         title = "❌ <b>عدم تایید فیش / سفارش</b>"
@@ -147,8 +139,8 @@ def format_order_followup_message(
         )
         body = (
             f"فیش واریزی ارسال‌شده برای سفارش شما تایید نگردید.\n\n"
-            f"⚠️ <b>علت:</b> {reason}\n\n"
-            f"در صورتی که مبلغ از حسابتان کسر شده یا نیاز به ارسال مجدد فیش دارید، لطفاً از طریق بخش پیگیری سفارشات یا پشتیبانی در ارتباط باشید."
+            f"⚠️ <b>علت:</b> {html.escape(str(reason))}\n\n"
+            f"در صورتی که مبلغ از حسابتان کسر شده یا نیاز به ارسال مجدد فیش دارید، با پشتیبانی در ارتباط باشید."
         )
 
     elif status_str == OrderStatus.CANCELLED.value:
@@ -160,7 +152,7 @@ def format_order_followup_message(
         )
         body = (
             f"این سفارش لغو شده است.\n\n"
-            f"علت: {reason}\n\n"
+            f"علت: {html.escape(str(reason))}\n\n"
             f"جهت کسب اطلاعات بیشتر می‌توانید با پشتیبانی هماهنگ فرمایید."
         )
 
@@ -173,28 +165,29 @@ def format_order_followup_message(
         title = f"🔔 <b>بروزرسانی وضعیت سفارش: {status_fa}</b>"
         body = f"وضعیت سفارش شما به <b>{status_fa}</b> تغییر یافت."
 
-    # Build final message text
     msg = (
         f"{title}\n"
         f"━━━━━━━━━━━━━━━━━━━━\n"
         f"🔖 <b>شماره سفارش:</b> <code>{order.order_number}</code>\n"
         f"💰 <b>مبلغ کل:</b> {total_price}\n"
-        f"🛍 <b>اقلام سفارش:</b>\n{items_summary}\n"
+        f"🎧 <b>سرویس‌های سفارش:</b>\n{items_summary}\n"
         f"━━━━━━━━━━━━━━━━━━━━\n"
         f"{body}"
     )
 
-    # Support button if configured
-    sup_user = getattr(settings, "support_chat_username", None)
+    sup_user = getattr(settings, "TELEGRAM_SUPPORT", None) or getattr(
+        settings, "support_chat_username", None
+    )
     if sup_user:
         sup_user = str(sup_user).lstrip("@")
-        keyboard_buttons.append(
-            [
-                InlineKeyboardButton(
-                    text="💬 ارتباط با پشتیبانی", url=f"https://t.me/{sup_user}"
-                )
-            ]
-        )
+        if sup_user:
+            keyboard_buttons.append(
+                [
+                    InlineKeyboardButton(
+                        text="💬 ارتباط با پشتیبانی", url=f"https://t.me/{sup_user}"
+                    )
+                ]
+            )
 
     kb = (
         InlineKeyboardMarkup(inline_keyboard=keyboard_buttons)
@@ -214,7 +207,6 @@ async def send_order_followup_to_customer(
     """
     Loads order with relationships, generates rich notification,
     and sends follow-up telegram message to customer.
-    Safely catches any TelegramAPIError or network error.
     """
     try:
         stmt = (
@@ -225,7 +217,12 @@ async def send_order_followup_to_customer(
         res = await session.execute(stmt)
         order = res.scalar_one_or_none()
 
-        if not order or not order.user or not order.user.telegram_id:
+        if (
+            not order
+            or not order.user
+            or not order.user.telegram_id
+            or order.user.telegram_id <= 0
+        ):
             logger.info(
                 f"Order #{order_id} has no valid customer telegram_id to notify."
             )

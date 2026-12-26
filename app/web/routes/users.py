@@ -2,7 +2,7 @@ import logging
 import html
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
+from typing import Optional, List
 from pydantic import BaseModel
 
 from fastapi import APIRouter, Request, Depends, HTTPException
@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.models.user import User, CustomerType
 from app.models.order import OrderStatus
+from app.models.family import SpotifyFamily
 from app.models.wallet import WalletTransaction, WalletTransactionType
 from app.web.auth import require_permission
 from app.models.admin_user import AdminUser
@@ -50,6 +51,17 @@ class DirectMessageRequest(BaseModel):
     message: str
 
 
+class AssignFamilyRequest(BaseModel):
+    family_id: Optional[int] = None
+    spotify_email: Optional[str] = None
+    force: bool = False
+
+
+class BulkAssignFamilyRequest(BaseModel):
+    user_ids: List[int]
+    family_id: Optional[int] = None
+
+
 @router.get("/users", response_class=HTMLResponse)
 async def users_list_page(
     request: Request,
@@ -57,6 +69,7 @@ async def users_list_page(
     role: Optional[str] = None,
     status_filter: Optional[str] = None,
     has_wallet: Optional[str] = None,
+    family_id: Optional[str] = None,
     admin: AdminUser = Depends(require_permission("users")),
     db: AsyncSession = Depends(get_db),
 ):
@@ -97,7 +110,12 @@ async def users_list_page(
     # 2. Main Query
     query = (
         select(User)
-        .options(selectinload(User.orders), selectinload(User.wallet_transactions))
+        .options(
+            selectinload(User.orders),
+            selectinload(User.wallet_transactions),
+            selectinload(User.spotify_family),
+            selectinload(User.subscriptions),
+        )
         .order_by(desc(User.id))
     )
 
@@ -109,6 +127,7 @@ async def users_list_page(
             User.full_name.ilike(search_term),
             User.username.ilike(search_term),
             User.phone_number.ilike(search_term),
+            User.spotify_email.ilike(search_term),
         ]
         if numeric_id is not None:
             conditions.append(User.telegram_id == numeric_id)
@@ -133,10 +152,28 @@ async def users_list_page(
     if has_wallet == "1":
         query = query.where(User.wallet_balance_irr > 0)
 
+    clean_fam_filter = (family_id or "").strip()
+    if clean_fam_filter == "none":
+        query = query.where(User.spotify_family_id.is_(None))
+    elif clean_fam_filter.isdigit():
+        query = query.where(User.spotify_family_id == int(clean_fam_filter))
+
     res = await db.execute(query)
     users = res.scalars().all()
 
-    # Precalculate summary stats for each user (order counts, total spend, referral count)
+    fam_res = await db.execute(
+        select(SpotifyFamily)
+        .options(selectinload(SpotifyFamily.members))
+        .order_by(SpotifyFamily.id.asc())
+    )
+    families = fam_res.scalars().all()
+    unassigned_count = (
+        await db.execute(
+            select(func.count(User.id)).where(User.spotify_family_id.is_(None))
+        )
+    ).scalar() or 0
+
+    # Precalculate summary stats for each user (order counts, total spend, latest subscription)
     user_stats = []
     for u in users:
         orders_count = len(u.orders)
@@ -146,12 +183,22 @@ async def users_list_page(
             if o.status in [OrderStatus.APPROVED.value, OrderStatus.SHIPPED.value]
         ]
         total_spend_irr = sum(o.total_amount_irr for o in approved_orders)
+        latest_sub = (
+            sorted(
+                u.subscriptions or [],
+                key=lambda s: s.expires_at or datetime.min,
+                reverse=True,
+            )[0]
+            if getattr(u, "subscriptions", None)
+            else None
+        )
 
         user_stats.append(
             {
                 "user": u,
                 "orders_count": orders_count,
                 "total_spend_irr": total_spend_irr,
+                "latest_sub": latest_sub,
                 "referral_count": 0,
             }
         )
@@ -163,6 +210,9 @@ async def users_list_page(
             "active_page": "users",
             "current_admin": admin,
             "users_data": user_stats,
+            "families": families,
+            "unassigned_count": unassigned_count,
+            "family_id": clean_fam_filter,
             "total_users_count": total_users_count,
             "wholesale_count": wholesale_count,
             "visitor_count": visitor_count,
@@ -183,13 +233,18 @@ async def export_users_excel(
     role: Optional[str] = None,
     status_filter: Optional[str] = None,
     has_wallet: Optional[str] = None,
+    family_id: Optional[str] = None,
     admin: AdminUser = Depends(require_permission("users")),
     db: AsyncSession = Depends(get_db),
 ):
     """Generate and download complete registered customers list in Excel format"""
     query = (
         select(User)
-        .options(selectinload(User.orders), selectinload(User.wallet_transactions))
+        .options(
+            selectinload(User.orders),
+            selectinload(User.wallet_transactions),
+            selectinload(User.spotify_family),
+        )
         .order_by(desc(User.id))
     )
 
@@ -200,6 +255,7 @@ async def export_users_excel(
             User.full_name.ilike(search_term),
             User.username.ilike(search_term),
             User.phone_number.ilike(search_term),
+            User.spotify_email.ilike(search_term),
         ]
         if numeric_id is not None:
             conditions.append(User.telegram_id == numeric_id)
@@ -223,6 +279,12 @@ async def export_users_excel(
 
     if has_wallet == "1":
         query = query.where(User.wallet_balance_irr > 0)
+
+    clean_fam_filter = (family_id or "").strip()
+    if clean_fam_filter == "none":
+        query = query.where(User.spotify_family_id.is_(None))
+    elif clean_fam_filter.isdigit():
+        query = query.where(User.spotify_family_id == int(clean_fam_filter))
 
     query = query.execution_options(yield_per=1000)
     res = await db.stream_scalars(query)
@@ -268,6 +330,8 @@ async def api_get_user_details(
             selectinload(User.orders),
             selectinload(User.wallet_transactions),
             selectinload(User.referrer),
+            selectinload(User.spotify_family),
+            selectinload(User.subscriptions),
         )
         .where(User.id == user_id)
     )
@@ -348,6 +412,11 @@ async def api_get_user_details(
                 "loyalty_points": user.loyalty_points or 0,
                 "customer_type": user.customer_type,
                 "is_blocked": user.is_blocked,
+                "spotify_email": user.spotify_email or "-",
+                "spotify_family_id": user.spotify_family_id,
+                "spotify_family_name": user.spotify_family.name
+                if user.spotify_family
+                else "بدون فمیلی",
                 "referral_code": user.referral_code or "-",
                 "referrer": {
                     "id": user.referrer.id,
@@ -363,6 +432,110 @@ async def api_get_user_details(
             "orders": orders_data,
             "wallet_transactions": wallet_tx_data,
             "referrals": referrals_data,
+            "subscriptions": [
+                {
+                    "id": s.id,
+                    "plan_title": s.plan_title,
+                    "service_type": s.service_type,
+                    "target_account_email": s.target_account_email or "-",
+                    "status": s.status,
+                    "remaining_days": s.remaining_days,
+                    "expires_at": s.expires_at.strftime("%Y/%m/%d")
+                    if s.expires_at
+                    else "-",
+                }
+                for s in sorted(
+                    user.subscriptions or [], key=lambda x: x.id, reverse=True
+                )
+            ],
+        }
+    )
+
+
+@router.post("/api/users/{user_id}/assign-family")
+async def api_assign_user_family(
+    user_id: int,
+    payload: AssignFamilyRequest,
+    admin: AdminUser = Depends(require_permission("users")),
+    db: AsyncSession = Depends(get_db),
+):
+    """Assign or unassign a customer to a SpotifyFamily group for categorization."""
+    user = await db.get(User, user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="کاربر یافت نشد")
+
+    fam_name = "بدون فمیلی"
+    if payload.family_id:
+        fam_res = await db.execute(
+            select(SpotifyFamily)
+            .options(selectinload(SpotifyFamily.members))
+            .where(SpotifyFamily.id == payload.family_id)
+        )
+        fam = fam_res.scalar_one_or_none()
+        if not fam:
+            raise HTTPException(status_code=404, detail="فمیلی انتخاب‌شده یافت نشد")
+        if (
+            user.spotify_family_id != fam.id
+            and fam.free_slots <= 0
+            and not payload.force
+        ):
+            raise HTTPException(
+                status_code=400,
+                detail=f"ظرفیت «{fam.name}» تکمیل است ({fam.members_count}/{fam.max_members}).",
+            )
+        user.spotify_family_id = fam.id
+        fam_name = fam.name
+    else:
+        user.spotify_family_id = None
+
+    if payload.spotify_email is not None:
+        user.spotify_email = payload.spotify_email.strip() or None
+
+    await db.commit()
+    return JSONResponse(
+        {
+            "success": True,
+            "family_id": user.spotify_family_id,
+            "family_name": fam_name,
+            "spotify_email": user.spotify_email or "",
+            "message": f"دسته‌بندی فمیلی مشتری به «{fam_name}» تغییر یافت.",
+        }
+    )
+
+
+@router.post("/api/users/bulk-assign-family")
+async def api_bulk_assign_family(
+    payload: BulkAssignFamilyRequest,
+    admin: AdminUser = Depends(require_permission("users")),
+    db: AsyncSession = Depends(get_db),
+):
+    """Bulk categorize selected customers into a SpotifyFamily (or clear assignment)."""
+    if not payload.user_ids:
+        raise HTTPException(status_code=400, detail="هیچ کاربری انتخاب نشده است")
+
+    fam_name = "بدون فمیلی"
+    if payload.family_id:
+        fam_res = await db.execute(
+            select(SpotifyFamily)
+            .options(selectinload(SpotifyFamily.members))
+            .where(SpotifyFamily.id == payload.family_id)
+        )
+        fam = fam_res.scalar_one_or_none()
+        if not fam:
+            raise HTTPException(status_code=404, detail="فمیلی یافت نشد")
+        fam_name = fam.name
+
+    res = await db.execute(select(User).where(User.id.in_(payload.user_ids)))
+    users = res.scalars().all()
+    for u in users:
+        u.spotify_family_id = payload.family_id or None
+
+    await db.commit()
+    return JSONResponse(
+        {
+            "success": True,
+            "updated_count": len(users),
+            "message": f"{len(users)} مشتری در دسته «{fam_name}» قرار گرفتند.",
         }
     )
 

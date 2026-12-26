@@ -81,10 +81,49 @@
                 مشاهده <i class="ri-arrow-left-s-line"></i>
             </a>
         </div>
-        <p class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">کالاهای رو به اتمام انبار</p>
+        <p class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">سرویس‌های نیازمند شارژ / مخزن</p>
         <h3 class="text-2xl lg:text-3xl font-black text-slate-950 tracking-tight">
-            {{ low_stock_count }} <span class="text-sm font-bold text-slate-600">مورد</span>
+            {{ low_stock_count }} <span class="text-sm font-bold text-slate-600">مورد ({{ unused_vault_count }} آماده مخزن)</span>
         </h3>
+    </div>
+</div>
+
+<!-- SpotiBuy Digital Operations & Family KPIs -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-7">
+    <div class="dash-card p-5 border border-emerald-200/90 bg-emerald-50/30">
+        <div class="flex justify-between items-start mb-3">
+            <span class="text-xs font-black text-emerald-900 bg-emerald-100 px-2.5 py-1 rounded-lg">🎧 اشتراک‌های فعال</span>
+            <a href="/admin/users" class="text-xs font-bold text-emerald-700 hover:underline">لیست مشتریان</a>
+        </div>
+        <div class="text-2xl font-black text-slate-950">{{ active_spotify_subs + active_vpn_subs }} <span class="text-xs font-bold text-slate-600">اشتراک</span></div>
+        <div class="text-xs font-semibold text-slate-600 mt-1">اسپاتیفای: {{ active_spotify_subs }} | VPN: {{ active_vpn_subs }}</div>
+    </div>
+
+    <div class="dash-card p-5 border border-slate-200/90">
+        <div class="flex justify-between items-start mb-3">
+            <span class="text-xs font-black text-sky-900 bg-sky-100 px-2.5 py-1 rounded-lg">👨‍👩‍👧‍👦 اسلات‌های فمیلی</span>
+            <a href="/admin/families" class="text-xs font-bold text-sky-700 hover:underline">مدیریت فمیلی‌ها</a>
+        </div>
+        <div class="text-2xl font-black text-slate-950" style="direction:ltr; text-align:right;">{{ family_slots_occupied }} / {{ family_slots_total }}</div>
+        <div class="text-xs font-semibold text-slate-600 mt-1">در {{ active_families_count }} فمیلی فعال (ظرفیت آزاد: {{ [family_slots_total - family_slots_occupied, 0]|max }})</div>
+    </div>
+
+    <div class="dash-card p-5 border border-amber-200/90 bg-amber-50/20">
+        <div class="flex justify-between items-start mb-3">
+            <span class="text-xs font-black text-amber-900 bg-amber-100 px-2.5 py-1 rounded-lg">⏳ رو به انقضا (۷ روز)</span>
+            <a href="/admin/broadcast" class="text-xs font-bold text-amber-800 hover:underline">یادآوری تمدید</a>
+        </div>
+        <div class="text-2xl font-black text-slate-950">{{ expiring_soon_subs }} <span class="text-xs font-bold text-slate-600">اکانت</span></div>
+        <div class="text-xs font-semibold text-slate-600 mt-1">نیازمند پیگیری تمدید</div>
+    </div>
+
+    <div class="dash-card p-5 border border-purple-200/90 bg-purple-50/20">
+        <div class="flex justify-between items-start mb-3">
+            <span class="text-xs font-black text-purple-900 bg-purple-100 px-2.5 py-1 rounded-lg">🚀 صف فعال‌سازی</span>
+            <a href="/admin/orders?status=APPROVED" class="text-xs font-bold text-purple-800 hover:underline">انجام سفارش</a>
+        </div>
+        <div class="text-2xl font-black text-slate-950">{{ activation_queue_count }} <span class="text-xs font-bold text-slate-600">سفارش</span></div>
+        <div class="text-xs font-semibold text-rose-700 mt-1">نیازمند اصلاح رمز مشتری: {{ need_action_count }} مورد</div>
     </div>
 </div>
 
@@ -303,7 +342,7 @@ document.addEventListener("DOMContentLoaded", function() {
         .then(response => response.json())
         .then(data => {
             const ctx = document.getElementById('salesChart').getContext('2d');
-            
+
             // Create sleek indigo gradient fill
             const gradient = ctx.createLinearGradient(0, 0, 0, 240);
             gradient.addColorStop(0, 'rgba(79, 70, 229, 0.22)');

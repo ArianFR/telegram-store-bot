@@ -213,6 +213,30 @@
             <div class="audience-badge">{{ counts.HAS_WALLET }} نفر موجودی‌دار</div>
           </label>
 
+          <label class="audience-card" onclick="selectAudience('SPOTIFY_USERS', this)">
+            <input type="radio" name="target_type_radio" value="SPOTIFY_USERS">
+            <div class="audience-title"><span>🎧</span> مشترکین اسپاتیفای</div>
+            <div class="audience-badge">{{ counts.SPOTIFY_USERS or 0 }} نفر</div>
+          </label>
+
+          <label class="audience-card" onclick="selectAudience('VPN_USERS', this)">
+            <input type="radio" name="target_type_radio" value="VPN_USERS">
+            <div class="audience-title"><span>🔐</span> مشترکین VPN</div>
+            <div class="audience-badge">{{ counts.VPN_USERS or 0 }} نفر</div>
+          </label>
+
+          <label class="audience-card" onclick="selectAudience('EXPIRING_SOON', this)">
+            <input type="radio" name="target_type_radio" value="EXPIRING_SOON">
+            <div class="audience-title"><span>⏳</span> رو به انقضا (۷ روز)</div>
+            <div class="audience-badge">{{ counts.EXPIRING_SOON or 0 }} نفر</div>
+          </label>
+
+          <label class="audience-card" onclick="selectAudience('FAMILY_PICKER', this)">
+            <input type="radio" name="target_type_radio" value="FAMILY_PICKER">
+            <div class="audience-title"><span>👨‍👩‍👧‍👦</span> اعضای یک فمیلی</div>
+            <div class="audience-badge">{{ families|length if families else 0 }} فمیلی</div>
+          </label>
+
           <label class="audience-card" onclick="selectAudience('DIRECT_USER', this)">
             <input type="radio" name="target_type_radio" value="DIRECT_USER">
             <div class="audience-title"><span>🎯</span> کاربر انتخابی</div>
@@ -222,6 +246,17 @@
 
         <input type="hidden" id="selected-target-type" name="target_type" value="ALL">
         <input type="hidden" id="selected-target-user-id" name="target_user_id" value="">
+
+        <!-- Family Selector Container -->
+        <div id="family-picker-container" style="display: none; background: #ecfdf5; border: 1.5px dashed #1DB954; border-radius: 10px; padding: 1rem; margin-top: 0.75rem;">
+          <label class="form-label" style="font-size: 0.85rem; color: #065f46; font-weight: 700;">انتخاب فمیلی اسپاتیفای هدف:</label>
+          <select id="broadcast-family-select" class="form-control" onchange="chooseBroadcastFamily(this.value, this.options[this.selectedIndex].text)">
+            <option value="">-- انتخاب فمیلی --</option>
+            {% for fam in families or [] %}
+              <option value="{{ fam.id }}">{{ fam.name }} ({{ fam.region }} · {{ fam.occupied_slots }}/{{ fam.max_members }} عضو)</option>
+            {% endfor %}
+          </select>
+        </div>
 
         <!-- Specific User Selector Container -->
         <div id="user-picker-container" style="display: none; background: #eef2ff; border: 1.5px dashed #818cf8; border-radius: 10px; padding: 1rem; margin-top: 0.75rem;">
@@ -408,16 +443,34 @@ function selectAudience(targetType, cardEl) {
   document.getElementById('selected-target-type').value = targetType;
 
   const userPicker = document.getElementById('user-picker-container');
+  const familyPicker = document.getElementById('family-picker-container');
   const summaryBadge = document.getElementById('recipient-summary-badge');
 
   if (targetType === 'DIRECT_USER') {
     userPicker.style.display = 'block';
+    if (familyPicker) familyPicker.style.display = 'none';
     summaryBadge.innerHTML = '🎯 مقصد: <b>پیام خصوصی به کاربر انتخابی</b>';
+  } else if (targetType === 'FAMILY_PICKER') {
+    userPicker.style.display = 'none';
+    if (familyPicker) familyPicker.style.display = 'block';
+    const fSel = document.getElementById('broadcast-family-select');
+    if (fSel && fSel.value) {
+      document.getElementById('selected-target-type').value = `FAMILY:${fSel.value}`;
+    }
+    summaryBadge.innerHTML = '🎯 مقصد: <b>اعضای فمیلی انتخابی</b>';
   } else {
     userPicker.style.display = 'none';
+    if (familyPicker) familyPicker.style.display = 'none';
     const cardTitle = cardEl.querySelector('.audience-title').textContent.trim();
     const cardBadge = cardEl.querySelector('.audience-badge').textContent.trim();
     summaryBadge.innerHTML = `🎯 مقصد: <b>${cardTitle} (${cardBadge})</b>`;
+  }
+}
+
+function chooseBroadcastFamily(famId, famLabel) {
+  if (famId) {
+    document.getElementById('selected-target-type').value = `FAMILY:${famId}`;
+    document.getElementById('recipient-summary-badge').innerHTML = `🎯 مقصد: <b>${famLabel}</b>`;
   }
 }
 

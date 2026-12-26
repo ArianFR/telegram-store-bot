@@ -23,11 +23,11 @@ def test_format_order_followup_messages():
     order.total_amount_irr = 350000
     order.currency = "IRT"
     order.total_amount_currency = 0.0
-    order.shipping_address = "تهران، خیابان ولیعصر، پلاک ۱۰"
+    order.service_account_email = "user@spotify.com"
 
     item = MagicMock()
-    item.product_title = "غذای خشک سگ رویال کنین"
-    item.variation_title = "۲ کیلوگرمی"
+    item.product_title = "اشتراک اسپاتیفای پرمیوم فمیلی"
+    item.variation_title = "۱ ماهه"
     item.quantity = 1
     order.items = [item]
 
@@ -36,54 +36,33 @@ def test_format_order_followup_messages():
     assert "سفارش شما تایید شد" in msg_app
     assert "ORD-TEST-100" in msg_app
     assert "350,000" in msg_app
-    assert "غذای خشک سگ رویال کنین" in msg_app
+    assert "اشتراک اسپاتیفای پرمیوم فمیلی" in msg_app
 
     # 2. PROCESSING
     msg_proc, kb_proc = format_order_followup_message(
         order, OrderStatus.PROCESSING.value
     )
-    assert "در حال پردازش و بسته‌بندی است" in msg_proc
+    assert "در حال فعالسازی است" in msg_proc
     assert "ORD-TEST-100" in msg_proc
 
-    # 3. SHIPPED - POST
-    order.delivery_type = "POST"
-    order.tracking_code = "123456789012345678901234"
-    order.shipping_note = "ارسال از طریق باجه مرکزی"
-    msg_post, kb_post = format_order_followup_message(order, OrderStatus.SHIPPED.value)
-    assert "تحویل اداره پست / تیپاکس شد" in msg_post
-    assert "123456789012345678901234" in msg_post
-    assert "https://tracking.post.ir/?id=123456789012345678901234" in msg_post
-    assert kb_post is not None
-    assert any(
-        "سامانه آنلاین رهگیری پست" in b.text
-        for row in kb_post.inline_keyboard
-        for b in row
-    )
+    # 3. NEED_ACTION
+    order.credential_issue_note = "رمز اکانت اسپاتیفای اشتباه است"
+    msg_na, kb_na = format_order_followup_message(order, OrderStatus.NEED_ACTION.value)
+    assert "اصلاح اطلاعات اکانت" in msg_na
+    assert "رمز اکانت اسپاتیفای اشتباه است" in msg_na
 
-    # 4. SHIPPED - COURIER
-    order.delivery_type = "COURIER"
-    order.courier_name = "علی اکبری (اسنپ‌باکس)"
-    order.courier_phone = "09129876543"
-    order.shipping_note = "تحویل تا ساعت ۱۶"
-    msg_cour, kb_cour = format_order_followup_message(order, OrderStatus.SHIPPED.value)
-    assert "تحویل پیک موتوری شد" in msg_cour
-    assert "علی اکبری" in msg_cour
-    assert "09129876543" in msg_cour
-    assert "تحویل تا ساعت ۱۶" in msg_cour
+    # 4. SHIPPED (Digital activation & credentials)
+    order.delivery_type = "DIGITAL"
+    order.shipping_note = "به فمیلی TR-1 دعوت شدید"
+    order.decrypted_delivered_credentials = "vless://spotibuy-key@1.2.3.4:443"
+    order.subscription_expires_at = None
+    msg_ship, kb_ship = format_order_followup_message(order, OrderStatus.SHIPPED.value)
+    assert "فعال و تحویل داده شد" in msg_ship
+    assert "user@spotify.com" in msg_ship
+    assert "به فمیلی TR-1 دعوت شدید" in msg_ship
+    assert "vless://spotibuy-key@1.2.3.4:443" in msg_ship
 
-    # 5. SHIPPED - IN_PERSON
-    order.delivery_type = "IN_PERSON"
-    order.pickup_address = "تهران، میدان تجریش، فروشگاه پت‌شاپ مرکزی"
-    order.pickup_hours = "۱۰ الی ۲۱"
-    order.courier_phone = "02122334455"
-    order.shipping_note = "مراجعه با کارت شناسایی"
-    msg_inp, kb_inp = format_order_followup_message(order, OrderStatus.SHIPPED.value)
-    assert "آماده تحویل حضوری است" in msg_inp
-    assert "میدان تجریش" in msg_inp
-    assert "۱۰ الی ۲۱" in msg_inp
-    assert "02122334455" in msg_inp
-
-    # 6. REJECTED
+    # 5. REJECTED
     msg_rej, kb_rej = format_order_followup_message(
         order, OrderStatus.REJECTED.value, {"reason": "مبلغ واریزی کمتر از فاکتور است"}
     )
@@ -110,9 +89,9 @@ def test_send_order_followup_to_customer_async():
                 user_id=user.id,
                 total_amount_irr=200000,
                 status=OrderStatus.PENDING_APPROVAL.value,
-                delivery_type="COURIER",
-                courier_phone="09121112233",
-                courier_name="پیک تستی",
+                delivery_type="DIGITAL",
+                service_account_email="notify-test@spotify.com",
+                shipping_note="تحویل دیجیتال انجام شد",
             )
             session.add(order)
             await session.commit()
@@ -132,7 +111,7 @@ def test_send_order_followup_to_customer_async():
         args, kwargs = mock_bot.send_message.call_args
         assert kwargs["chat_id"] == rand_tg_id
         assert f"ORD-NOTIFY-{uid}" in kwargs["text"]
-        assert "09121112233" in kwargs["text"]
+        assert "notify-test@spotify.com" in kwargs["text"]
         assert kwargs["parse_mode"] == "HTML"
 
     asyncio.run(_run())
@@ -226,10 +205,9 @@ def test_dispatch_tracking_api_rbac():
         res_ful = client.post(
             f"/admin/api/orders/{order_id}/dispatch-tracking",
             json={
-                "delivery_type": "COURIER",
-                "courier_phone": "09120003344",
-                "courier_name": "پیک سریع",
-                "shipping_note": "تحویل ۳۰ دقیقه دیگر",
+                "delivery_type": "DIGITAL",
+                "delivered_credentials": "vless://test@host:443",
+                "activation_note": "اکانت فعال شد",
                 "new_status": "SHIPPED",
                 "notify_customer": True,
             },
@@ -239,7 +217,6 @@ def test_dispatch_tracking_api_rbac():
         data = res_ful.json()
         assert data["success"] is True
         assert data["status"] == "SHIPPED"
-        assert data["courier_phone"] == "09120003344"
         mock_follow.assert_called_once()
 
     # 3. Store Manager role must SUCCEED (200)
@@ -250,10 +227,8 @@ def test_dispatch_tracking_api_rbac():
         res_mgr = client.post(
             f"/admin/api/orders/{order_id}/dispatch-tracking",
             json={
-                "delivery_type": "IN_PERSON",
-                "pickup_address": "فروشگاه مرکزی خیابان آزادی",
-                "pickup_hours": "۹ الی ۱۸",
-                "courier_phone": "02166554433",
+                "delivery_type": "DIGITAL",
+                "activation_note": "در حال انتقال به فمیلی",
                 "new_status": "PROCESSING",
                 "notify_customer": True,
             },
@@ -263,7 +238,7 @@ def test_dispatch_tracking_api_rbac():
         data = res_mgr.json()
         assert data["success"] is True
         assert data["status"] == "PROCESSING"
-        assert data["delivery_type"] == "IN_PERSON"
+        assert data["delivery_type"] == "DIGITAL"
 
     # 4. Developer role must SUCCEED (200)
     with patch(
@@ -273,8 +248,8 @@ def test_dispatch_tracking_api_rbac():
         res_dev = client.post(
             f"/admin/api/orders/{order_id}/dispatch-tracking",
             json={
-                "delivery_type": "POST",
-                "tracking_code": "987654321098765432109876",
+                "delivery_type": "DIGITAL",
+                "tracking_code": "ACT-987654321",
                 "new_status": "SHIPPED",
                 "notify_customer": True,
             },
@@ -284,4 +259,4 @@ def test_dispatch_tracking_api_rbac():
         data = res_dev.json()
         assert data["success"] is True
         assert data["status"] == "SHIPPED"
-        assert data["tracking_code"] == "987654321098765432109876"
+        assert data["tracking_code"] == "ACT-987654321"

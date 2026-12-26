@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>{{ store_name or 'دودکده // DOODKADE' }} | مینی‌اپ</title>
+  <title>{{ store_name or 'SpotiBuy // اسپاتی‌بای' }} | مینی‌اپ</title>
 
   <!-- Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -22,11 +22,13 @@
         extend: {
           fontFamily: { sans: ['Vazirmatn', 'sans-serif'] },
           colors: {
-            brutalBlack: '#111111',
-            brutalYellow: '#FFDE00',
-            brutalDark: '#1E1E1E',
-            brutalGray: '#EEEEEE',
-            brutalBorder: '#111111'
+            brutalBlack: '#121212',
+            brutalYellow: '#1DB954',
+            spotifyGreen: '#1DB954',
+            spotifyBright: '#1ED760',
+            brutalDark: '#181818',
+            brutalGray: '#F4F5F6',
+            brutalBorder: '#121212'
           }
         }
       }
@@ -39,8 +41,8 @@
     }
 
     body {
-      background-color: #F4F4F4;
-      color: #111111;
+      background-color: #F4F5F6;
+      color: #121212;
       font-family: 'Vazirmatn', sans-serif;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
@@ -61,16 +63,16 @@
     }
 
     .brutal-box {
-      border: 2px solid #111111;
-      box-shadow: 4px 4px 0px #111111;
+      border: 2px solid #121212;
+      box-shadow: 4px 4px 0px #121212;
     }
     .brutal-box-yellow {
-      border: 2px solid #111111;
-      box-shadow: 4px 4px 0px #FFDE00;
+      border: 2px solid #121212;
+      box-shadow: 4px 4px 0px #1DB954;
     }
     .brutal-btn-active:active {
       transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0px #111111 !important;
+      box-shadow: 2px 2px 0px #121212 !important;
     }
 
     .hide-scrollbar::-webkit-scrollbar {
@@ -86,9 +88,9 @@
       top: 16px;
       left: 50%;
       transform: translateX(-50%) translateY(-120%);
-      background: #111111;
-      color: #FFDE00;
-      border: 2px solid #FFDE00;
+      background: #121212;
+      color: #1ED760;
+      border: 2px solid #1DB954;
       padding: 10px 20px;
       font-size: 13px;
       font-weight: 900;
@@ -113,23 +115,23 @@
   </div>
 
   <!-- Header -->
-  <header class="sticky top-0 z-40 bg-[#FFDE00] border-b-2 border-black px-4 py-3 flex items-center justify-between shadow-[0_2px_0_0_#000]">
-    <div class="flex items-center gap-2">
-      <div class="w-8 h-8 bg-black text-[#FFDE00] font-black flex items-center justify-center text-sm border-2 border-black">
-        DK
+  <header class="sticky top-0 z-40 bg-[#121212] text-white border-b-2 border-[#1DB954] px-4 py-3 flex items-center justify-between shadow-[0_3px_0_0_#1DB954]">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 bg-[#1DB954] text-black font-black flex items-center justify-center text-sm border-2 border-white shadow-[2px_2px_0_0_#fff]">
+        SB
       </div>
       <div>
-        <h1 class="text-base font-black text-black leading-tight tracking-tight uppercase">{{ store_name or 'DOODKADE // دودکده' }}</h1>
-        <p class="text-[10px] font-black tracking-widest text-black/80">ORIGINAL VAPE & POD SYSTEM</p>
+        <h1 class="text-base font-black text-white leading-tight tracking-tight uppercase">{{ store_name or 'SPOTIBUY // اسپاتی‌بای' }}</h1>
+        <p class="text-[10px] font-black tracking-widest text-[#1ED760]">SPOTIFY PREMIUM & FAST VPN</p>
       </div>
     </div>
 
     <div class="flex items-center gap-2">
-      <button onclick="switchTab('wishlist')" class="relative w-9 h-9 bg-white text-rose-600 border-2 border-black flex items-center justify-center font-bold hover:bg-neutral-100 transition-colors shadow-[2px_2px_0_0_#000]" title="علاقه‌مندی‌ها">
-        <i class="ri-heart-3-fill text-base text-rose-600"></i>
+      <button onclick="switchTab('wishlist')" class="relative w-9 h-9 bg-[#181818] text-rose-500 border-2 border-white/80 flex items-center justify-center font-bold hover:bg-neutral-800 transition-colors shadow-[2px_2px_0_0_#1DB954]" title="علاقه‌مندی‌ها">
+        <i class="ri-heart-3-fill text-base text-rose-500"></i>
         <span id="header-wishlist-badge" class="hidden absolute -top-2 -right-2 bg-rose-600 text-white text-[9px] font-black w-4 h-4 flex items-center justify-center border border-black">0</span>
       </button>
-      <button onclick="switchTab('cart')" class="relative w-9 h-9 bg-black text-[#FFDE00] border-2 border-black flex items-center justify-center font-bold hover:bg-neutral-800 transition-colors shadow-[2px_2px_0_0_#fff]">
+      <button onclick="switchTab('cart')" class="relative w-9 h-9 bg-[#1DB954] text-black border-2 border-black flex items-center justify-center font-bold hover:bg-[#1ED760] transition-colors shadow-[2px_2px_0_0_#fff]">
         <i class="ri-shopping-bag-line text-base"></i>
         <span id="header-cart-badge" class="hidden absolute -top-2 -right-2 bg-rose-600 text-white text-[9px] font-black w-4 h-4 flex items-center justify-center border border-black">0</span>
       </button>
@@ -143,20 +145,20 @@
     <div id="tab-shop" class="tab-content active px-4 pt-3">
       <!-- Search Input -->
       <div class="relative mb-3">
-        <input 
-          type="text" 
-          id="search-input" 
-          placeholder="جستجوی پاد، ویپ، سالت، جویس..." 
+        <input
+          type="text"
+          id="search-input"
+          placeholder="جستجوی اشتراک اسپاتیفای، فمیلی، VPN..."
           oninput="handleSearch(this.value)"
-          class="w-full pr-10 pl-4 py-2.5 bg-white border-2 border-black text-xs font-bold placeholder:text-neutral-400 focus:outline-none focus:bg-[#FFDE00]/10 shadow-[3px_3px_0_0_#000]"
+          class="w-full pr-10 pl-4 py-2.5 bg-white border-2 border-black text-xs font-bold placeholder:text-neutral-400 focus:outline-none focus:bg-[#1DB954]/10 shadow-[3px_3px_0_0_#000]"
         >
         <i class="ri-search-line absolute right-3.5 top-1/2 -translate-y-1/2 text-black text-base font-bold"></i>
       </div>
 
       <!-- Categories Scroll -->
       <div class="flex items-center gap-2 overflow-x-auto pb-3 mb-3 hide-scrollbar" id="category-pills">
-        <button onclick="filterCategory(0)" class="cat-pill active px-4 py-1.5 text-xs font-black whitespace-nowrap bg-black text-[#FFDE00] border-2 border-black shadow-[2px_2px_0_0_#000]">
-          [ همه کالاها ]
+        <button onclick="filterCategory(0)" class="cat-pill active px-4 py-1.5 text-xs font-black whitespace-nowrap bg-[#121212] text-[#1ED760] border-2 border-black shadow-[2px_2px_0_0_#000]">
+          [ همه سرویس‌ها ]
         </button>
       </div>
       <!-- Hidden hook for backwards-compat -->
@@ -198,8 +200,8 @@
         <p class="text-xs text-ios-secondaryLabel mb-6 leading-relaxed">
           با لمس آیکون قلب روی هر کالا، می‌توانید آن را در اینجا ذخیره کنید و در آینده سریع‌تر خرید کنید.
         </p>
-        <button onclick="switchTab('shop')" class="px-6 py-2.5 bg-[#007AFF] text-white text-xs font-bold rounded-full active:scale-95 transition-transform shadow-xs">
-          مشاهده و انتخاب محصولات
+        <button onclick="switchTab('shop')" class="px-6 py-2.5 bg-[#1DB954] text-black text-xs font-black border-2 border-black shadow-[2px_2px_0_0_#000] active:scale-95 transition-transform">
+          مشاهده و انتخاب سرویس‌ها
         </button>
       </div>
     </div>
@@ -218,22 +220,20 @@
 
       <!-- Order Summary Card -->
       <div id="cart-summary-box" class="bg-white border-2 border-black p-4 shadow-[4px_4px_0_0_#000] space-y-3 mb-4 hidden">
-        <h3 class="font-black text-xs uppercase border-b-2 border-black pb-1 text-black">فاکتور نهایی سفارش</h3>
-        
-        <!-- Shipping Method Selector -->
-        <div>
-          <label class="block text-[11px] font-black text-black mb-1.5">انتخاب روش ارسال:</label>
-          <div id="shipping-methods-container" class="space-y-1.5">
-            <!-- Injected via JS -->
-          </div>
+        <h3 class="font-black text-xs uppercase border-b-2 border-black pb-1 text-black">فاکتور نهایی اشتراک</h3>
+
+        <!-- Digital Delivery Info -->
+        <div class="p-2.5 bg-[#1DB954]/10 border-2 border-black flex items-center justify-between text-xs font-black">
+          <span>⚡ تحویل و فعال‌سازی دیجیتال (ایمیل / اکانت)</span>
+          <span class="bg-[#121212] text-[#1ED760] px-2 py-0.5 text-[10px]">رایگان</span>
         </div>
 
         <!-- Coupon Input -->
         <div>
           <label class="block text-[11px] font-black text-black mb-1.5">کد تخفیف اختصاصی:</label>
           <div class="flex gap-2">
-            <input type="text" id="coupon-code" placeholder="ENTER CODE" class="flex-1 px-3 py-2 bg-neutral-100 border-2 border-black text-xs font-mono font-bold focus:outline-none uppercase">
-            <button onclick="applyCoupon()" class="px-4 py-2 bg-black text-[#FFDE00] text-xs font-black border-2 border-black hover:bg-neutral-800">اعمال</button>
+            <input type="text" id="coupon-code" placeholder="ENTER CODE" class="flex-1 px-3 py-2 bg-neutral-100 border-2 border-black text-xs font-mono font-bold focus:outline-none uppercase" dir="ltr">
+            <button onclick="applyCoupon()" class="px-4 py-2 bg-[#121212] text-[#1ED760] text-xs font-black border-2 border-black hover:bg-neutral-800">اعمال</button>
           </div>
           <p id="coupon-status" class="text-[11px] mt-1 hidden"></p>
         </div>
@@ -243,9 +243,9 @@
             <span>مجموع اقلام:</span>
             <span id="summary-subtotal">۰ تومان</span>
           </div>
-          <div class="flex justify-between text-neutral-600">
-            <span>هزینه حمل و نقل:</span>
-            <span id="summary-shipping">۰ تومان</span>
+          <div class="flex justify-between text-emerald-700">
+            <span>تحویل دیجیتال:</span>
+            <span id="summary-shipping">رایگان (آنی)</span>
           </div>
           <div id="summary-discount-row" class="flex justify-between text-emerald-700 hidden">
             <span>کسر تخفیف:</span>
@@ -253,32 +253,33 @@
           </div>
           <div class="flex justify-between text-sm font-black text-black pt-2 border-t-2 border-black">
             <span>مبلغ نهایی:</span>
-            <span id="summary-total" class="bg-[#FFDE00] px-2 py-0.5">۰ تومان</span>
+            <span id="summary-total" class="bg-[#1DB954] text-black px-2 py-0.5 border border-black">۰ تومان</span>
           </div>
         </div>
 
-        <button onclick="openCheckout()" class="w-full py-3.5 bg-black hover:bg-neutral-800 text-[#FFDE00] text-xs font-black uppercase transition-all shadow-[4px_4px_0_0_#FFDE00] border-2 border-black flex items-center justify-center gap-2">
-          <span>ادامه به تسویه حساب</span>
+        <button onclick="openCheckout()" class="w-full py-3.5 bg-[#121212] hover:bg-neutral-800 text-[#1ED760] text-xs font-black uppercase transition-all shadow-[4px_4px_0_0_#1DB954] border-2 border-black flex items-center justify-center gap-2">
+          <span>ادامه و ثبت اطلاعات اکانت</span>
           <i class="ri-arrow-left-line"></i>
         </button>
       </div>
 
       <!-- Empty Cart State -->
       <div id="empty-cart" class="text-center py-16 px-4 bg-white border-2 border-black shadow-[4px_4px_0_0_#000]">
-        <div class="w-14 h-14 bg-[#FFDE00] border-2 border-black flex items-center justify-center text-black text-2xl mx-auto mb-3 font-black">
-          !
+        <div class="w-14 h-14 bg-[#1DB954] border-2 border-black flex items-center justify-center text-black text-2xl mx-auto mb-3 font-black">
+          🎧
         </div>
         <h3 class="font-black text-sm uppercase mb-1">سبد خرید شما خالی است</h3>
-        <p class="text-xs text-neutral-500 mb-4 font-bold">جدیدترین پاد سیستم‌ها و طعم‌های جویس را بررسی کنید.</p>
-        <button onclick="switchTab('shop')" class="px-6 py-2.5 bg-black text-[#FFDE00] text-xs font-black uppercase border-2 border-black shadow-[2px_2px_0_0_#FFDE00]">
-          مشاهده محصولات فروشگاه
+        <p class="text-xs text-neutral-500 mb-4 font-bold">پلن‌های اسپاتیفای پرمیوم (فمیلی / فردی) و اکانت VPN پرسرعت را انتخاب کنید.</p>
+        <button onclick="switchTab('shop')" class="px-6 py-2.5 bg-[#121212] text-[#1ED760] text-xs font-black uppercase border-2 border-black shadow-[2px_2px_0_0_#1DB954]">
+          مشاهده سرویس‌های فروشگاه
         </button>
       </div>
     </div>
 
-    <!-- 3. ORDERS TAB -->
+    <!-- 3. ORDERS & SUBSCRIPTIONS TAB -->
     <div id="tab-orders" class="tab-content px-4 pt-3">
-      <h2 class="text-base font-black uppercase text-black mb-3 border-b-2 border-black pb-2">[ رهگیری سفارش‌ها ]</h2>
+      <h2 class="text-base font-black uppercase text-black mb-3 border-b-2 border-black pb-2">[ اشتراک‌ها و سفارش‌های من ]</h2>
+      <div id="subscriptions-list" class="space-y-3 mb-4"></div>
       <div id="orders-list" class="space-y-3">
         <!-- Injected via JS -->
       </div>
@@ -291,7 +292,7 @@
           <h2 class="text-base font-black uppercase text-black">[ پشتیبانی و تیکت‌ها ]</h2>
           <p class="text-[11px] font-bold text-neutral-500">ارسال سوال، پیگیری سفارشات و گفتگوی آنلاین</p>
         </div>
-        <button onclick="openNewTicketModal()" class="px-3 py-1.5 bg-black text-[#FFDE00] text-xs font-black border-2 border-black flex items-center gap-1 shadow-[2px_2px_0_0_#FFDE00] active:translate-x-0.5 active:translate-y-0.5">
+        <button onclick="openNewTicketModal()" class="px-3 py-1.5 bg-[#121212] text-[#1ED760] text-xs font-black border-2 border-black flex items-center gap-1 shadow-[2px_2px_0_0_#1DB954] active:translate-x-0.5 active:translate-y-0.5">
           <i class="ri-add-line text-sm"></i>
           <span>تیکت جدید</span>
         </button>
@@ -300,15 +301,15 @@
       <!-- Quick Telegram Option Card -->
       <div class="bg-white border-2 border-black p-4 mb-4 shadow-[4px_4px_0_0_#000] flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 bg-[#FFDE00] border-2 border-black text-black flex items-center justify-center text-xl shrink-0 font-black">
+          <div class="w-10 h-10 bg-[#1DB954] border-2 border-black text-black flex items-center justify-center text-xl shrink-0 font-black">
             <i class="ri-telegram-fill"></i>
           </div>
           <div>
-            <div class="font-black text-xs text-black uppercase">HOTLINE // تلگرام دودکده</div>
+            <div class="font-black text-xs text-black uppercase">HOTLINE // پشتیبانی اسپاتی‌بای</div>
             <div class="text-[11px] font-bold text-neutral-600">گفتگوی مستقیم با ادمین تلگرام</div>
           </div>
         </div>
-        <button onclick="openTelegramSupport()" class="px-3 py-1.5 bg-black text-[#FFDE00] font-black text-xs border-2 border-black shadow-[2px_2px_0_0_#FFDE00] shrink-0">
+        <button onclick="openTelegramSupport()" class="px-3 py-1.5 bg-[#121212] text-[#1ED760] font-black text-xs border-2 border-black shadow-[2px_2px_0_0_#1DB954] shrink-0">
           پیام به تلگرام
         </button>
       </div>
@@ -331,19 +332,19 @@
 
       <!-- Guarantees -->
       <div class="bg-white border-2 border-black p-4 space-y-3 shadow-[4px_4px_0_0_#000] mb-4">
-        <h4 class="font-black text-xs uppercase mb-2 border-b-2 border-black pb-1">[ تضمین‌های دودکده ]</h4>
+        <h4 class="font-black text-xs uppercase mb-2 border-b-2 border-black pb-1">[ تضمین‌های اسپاتی‌بای ]</h4>
         <div class="flex items-start gap-3 py-1">
-          <i class="ri-shield-check-fill text-black text-xl shrink-0"></i>
+          <i class="ri-shield-check-fill text-[#1DB954] text-xl shrink-0"></i>
           <div>
-            <div class="text-xs font-black text-black">تضمین ۱۰۰٪ اصالت و سالت فابریک دستگاه</div>
-            <div class="text-[11px] font-bold text-neutral-600">تمامی محصولات پیش از ارسال بررسی و با بسته‌بندی ضدضربه ارسال می‌شوند.</div>
+            <div class="text-xs font-black text-black">تضمین ۱۰۰٪ فعال‌سازی قانونی و بدون قطعی</div>
+            <div class="text-[11px] font-bold text-neutral-600">تمامی اشتراک‌های اسپاتیفای به صورت قانونی و با گارانتی کامل مدت اعتبار فعال می‌شوند.</div>
           </div>
         </div>
         <div class="flex items-start gap-3 py-1 border-t-2 border-black">
-          <i class="ri-truck-fill text-black text-xl shrink-0"></i>
+          <i class="ri-lock-password-fill text-[#1DB954] text-xl shrink-0"></i>
           <div>
-            <div class="text-xs font-black text-black">ارسال سریع و محرمانه پستی</div>
-            <div class="text-[11px] font-bold text-neutral-600">تحویل به پست و تیپاکس همراه با ارسال کد رهگیری پیامکی.</div>
+            <div class="text-xs font-black text-black">نگهداری امن و تحویل دیجیتال سریع</div>
+            <div class="text-[11px] font-bold text-neutral-600">اطلاعات اکانت شما رمزنگاری می‌شود و کانفیگ‌های VPN پس از تایید به صورت خودکار ارسال می‌گردند.</div>
           </div>
         </div>
       </div>
@@ -354,20 +355,21 @@
       <div class="flex items-center justify-between mb-3 border-b-2 border-black pb-2">
         <div>
           <h2 class="text-base font-black uppercase text-black">[ حساب کاربری ]</h2>
-          <p class="text-[11px] font-bold text-neutral-500">مدیریت اطلاعات هویتی، نشانی ارسال و کیف پول</p>
+          <p class="text-[11px] font-bold text-neutral-500">مدیریت ایمیل اسپاتیفای، اشتراک و کیف پول</p>
         </div>
       </div>
 
       <!-- User Header Card -->
       <div class="bg-white border-2 border-black p-4 mb-4 shadow-[4px_4px_0_0_#000]">
         <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 bg-[#FFDE00] border-2 border-black text-black flex items-center justify-center text-2xl font-black shrink-0">
+          <div class="w-12 h-12 bg-[#1DB954] border-2 border-black text-black flex items-center justify-center text-2xl font-black shrink-0">
             <i class="ri-user-3-fill"></i>
           </div>
           <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <h3 id="profile-display-name" class="font-black text-sm text-black truncate">کاربر گرامی</h3>
-              <span id="profile-display-role" class="text-[10px] bg-black text-[#FFDE00] px-2 py-0.5 border border-black font-black uppercase shrink-0">مشتری</span>
+              <span id="profile-display-role" class="text-[10px] bg-[#121212] text-[#1ED760] px-2 py-0.5 border border-black font-black uppercase shrink-0">مشتری</span>
+              <span id="profile-family-badge" class="hidden text-[10px] bg-[#1DB954] text-black px-2 py-0.5 border border-black font-black shrink-0"></span>
             </div>
             <div id="profile-display-tg" class="text-xs text-neutral-600 font-bold truncate mt-0.5" dir="ltr" style="text-align: right;"></div>
           </div>
@@ -381,19 +383,19 @@
           <div id="profile-wallet-balance" class="text-base font-black text-black">۰ تومان</div>
           <div class="text-[10px] font-bold text-neutral-500 mt-1">کسر خودکار در تسویه</div>
         </div>
-        <div class="bg-white border-2 border-black p-3.5 shadow-[4px_4px_0_0_#FFDE00]">
+        <div class="bg-white border-2 border-black p-3.5 shadow-[4px_4px_0_0_#1DB954]">
           <div class="text-[11px] font-black text-neutral-500 uppercase mb-1">باشگاه مشتریان</div>
           <div id="profile-points-balance" class="text-base font-black text-black">۰ امتیاز</div>
-          <button onclick="redeemLoyaltyPoints()" class="mt-1 text-[10px] bg-black text-[#FFDE00] px-2 py-0.5 border border-black font-black uppercase hover:bg-neutral-800 block">
+          <button onclick="redeemLoyaltyPoints()" class="mt-1 text-[10px] bg-[#121212] text-[#1ED760] px-2 py-0.5 border border-black font-black uppercase hover:bg-neutral-800 block">
             تبدیل به کیف پول ⚡
           </button>
         </div>
       </div>
 
-      <!-- Contact & Shipping Details Form Card -->
+      <!-- Contact & Spotify Details Form Card -->
       <div class="bg-white border-2 border-black p-4 mb-6 shadow-[4px_4px_0_0_#000]">
-        <h3 class="font-black text-xs uppercase text-black mb-1">[ مشخصات تحویل‌گیرنده و نشانی ارسال ]</h3>
-        <p class="text-[11px] font-bold text-neutral-500 mb-3">این مشخصات به عنوان نشانی پیش‌فرض سفارشات ذخیره می‌شود.</p>
+        <h3 class="font-black text-xs uppercase text-black mb-1">[ مشخصات حساب و ایمیل اسپاتیفای ]</h3>
+        <p class="text-[11px] font-bold text-neutral-500 mb-3">این ایمیل به صورت پیش‌فرض برای تمدید و آپگریدهای بعدی استفاده می‌شود.</p>
 
         <form id="profile-form" onsubmit="saveUserProfile(event)" class="space-y-3">
           <div>
@@ -409,19 +411,13 @@
           </div>
 
           <div>
-            <label class="block text-xs font-black text-black mb-1">نشانی پستی دقیق *</label>
-            <textarea id="profile-address" required rows="2" placeholder="استان، شهر، خیابان، پلاک، واحد..."
-                      class="w-full px-3.5 py-2.5 bg-neutral-100 border-2 border-black text-xs font-bold focus:outline-none focus:bg-white"></textarea>
-          </div>
-
-          <div>
-            <label class="block text-xs font-black text-black mb-1">کد پستی (۱۰ رقمی)</label>
-            <input type="text" id="profile-postal-code" placeholder="مثال: 1234567890" dir="ltr" style="text-align: right;"
-                   class="w-full px-3.5 py-2.5 bg-neutral-100 border-2 border-black text-xs font-bold focus:outline-none focus:bg-white">
+            <label class="block text-xs font-black text-black mb-1">ایمیل پیش‌فرض اکانت اسپاتیفای (اختیاری)</label>
+            <input type="email" id="profile-spotify-email" placeholder="example@gmail.com" dir="ltr" style="text-align: left;"
+                   class="w-full px-3.5 py-2.5 bg-neutral-100 border-2 border-black text-xs font-mono font-bold focus:outline-none focus:bg-white">
           </div>
 
           <div class="pt-1">
-            <button type="submit" id="btn-save-profile" class="w-full py-3 bg-black text-[#FFDE00] font-black text-xs border-2 border-black shadow-[4px_4px_0_0_#FFDE00] flex items-center justify-center gap-2 hover:bg-neutral-800">
+            <button type="submit" id="btn-save-profile" class="w-full py-3 bg-[#121212] text-[#1ED760] font-black text-xs border-2 border-black shadow-[4px_4px_0_0_#1DB954] flex items-center justify-center gap-2 hover:bg-neutral-800">
               <i class="ri-save-line text-sm"></i>
               <span>ذخیره و بروزرسانی مشخصات</span>
             </button>
@@ -435,11 +431,11 @@
 
   <!-- CHECKOUT MODAL -->
   <div id="checkout-modal" class="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="w-full max-w-lg bg-white border-2 border-black p-5 max-h-[90vh] overflow-y-auto space-y-4 shadow-[8px_8px_0_0_#FFDE00]">
+    <div class="w-full max-w-lg bg-white border-2 border-black p-5 max-h-[90vh] overflow-y-auto space-y-4 shadow-[8px_8px_0_0_#1DB954]">
       <div class="flex items-center justify-between pb-2 border-b-2 border-black">
         <div>
-          <h3 class="font-black text-sm uppercase">[ تکمیل آدرس و ارسال ]</h3>
-          <p class="text-[11px] font-bold text-neutral-500">مشخصات تحویل‌گیرنده کالا</p>
+          <h3 class="font-black text-sm uppercase">[ ثبت اطلاعات اشتراک و پرداخت ]</h3>
+          <p class="text-[11px] font-bold text-neutral-500">تحویل دیجیتال و آنی در پنل و تلگرام</p>
         </div>
         <button onclick="closeCheckout()" class="w-8 h-8 bg-black text-white font-black flex items-center justify-center border-2 border-black">
           ✕
@@ -448,54 +444,83 @@
 
       <form id="checkout-form" onsubmit="submitOrder(event)" class="space-y-3">
         <div>
-          <label class="block text-xs font-black mb-1">نام کامل تحویل‌گیرنده *</label>
+          <label class="block text-xs font-black mb-1">نام و نام خانوادگی *</label>
           <input type="text" id="cust-name" required placeholder="نام و نام خانوادگی" class="w-full px-3 py-2 bg-neutral-100 border-2 border-black text-xs font-bold focus:outline-none focus:bg-white">
         </div>
 
         <div>
-          <label class="block text-xs font-black mb-1">شماره همراه جهت هماهنگی پیک *</label>
-          <input type="tel" id="cust-phone" required placeholder="۰۹۱۲۰۰۰۰۰۰۰" class="w-full px-3 py-2 bg-neutral-100 border-2 border-black text-xs font-bold focus:outline-none focus:bg-white">
+          <label class="block text-xs font-black mb-1">شماره همراه جهت پشتیبانی سفارش *</label>
+          <input type="tel" id="cust-phone" required placeholder="09120000000" dir="ltr" style="text-align: right;" class="w-full px-3 py-2 bg-neutral-100 border-2 border-black text-xs font-bold focus:outline-none focus:bg-white">
+        </div>
+
+        <!-- Spotify Credentials Collection Box (Shown dynamically when cart needs Spotify credentials) -->
+        <div id="webapp-spotify-creds-box" class="p-3.5 bg-[#121212] text-white border-2 border-black shadow-[4px_4px_0_0_#1DB954] space-y-2.5 hidden">
+          <div class="flex items-center justify-between border-b border-white/20 pb-1.5">
+            <span class="font-black text-xs text-[#1ED760]">🎧 اطلاعات اکانت اسپاتیفای (الزامی)</span>
+            <span class="text-[10px] bg-[#1DB954] text-black px-1.5 py-0.5 font-black">Fernet Encrypted</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <label class="p-2 border border-white/40 bg-[#181818] flex items-center gap-1.5 cursor-pointer text-[11px] font-bold">
+              <input type="radio" name="webapp_cred_mode" value="EXISTING_ACCOUNT" checked onchange="toggleWebappCredMode()" class="accent-[#1DB954]">
+              <span>اکانت دارم (ارتقا)</span>
+            </label>
+            <label class="p-2 border border-white/40 bg-[#181818] flex items-center gap-1.5 cursor-pointer text-[11px] font-bold">
+              <input type="radio" name="webapp_cred_mode" value="CREATE_NEW_ACCOUNT" onchange="toggleWebappCredMode()" class="accent-[#1DB954]">
+              <span>ساخت اکانت جدید</span>
+            </label>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-neutral-300 mb-1">ایمیل یا نام کاربری اسپاتیفای *</label>
+            <input type="text" id="cust-spotify-email" dir="ltr" placeholder="your-email@gmail.com"
+                   class="w-full px-3 py-2 bg-white text-black border-2 border-black text-xs font-mono font-bold focus:outline-none">
+          </div>
+
+          <div>
+            <label id="lbl-spotify-pwd" class="block text-[11px] font-bold text-neutral-300 mb-1">رمز عبور فعلی اسپاتیفای *</label>
+            <input type="password" id="cust-spotify-password" dir="ltr" placeholder="••••••••"
+                   class="w-full px-3 py-2 bg-white text-black border-2 border-black text-xs font-mono font-bold focus:outline-none">
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-neutral-300 mb-1">ترجیح ریجن (اختیاری)</label>
+            <select id="cust-spotify-region" class="w-full px-3 py-2 bg-white text-black border-2 border-black text-xs font-bold focus:outline-none">
+              <option value="">پیشنهاد سیستم (بهترین دسترسی)</option>
+              <option value="TR">ترکیه (TR)</option>
+              <option value="IN">هند (IN)</option>
+              <option value="UAE">امارات (UAE)</option>
+              <option value="US">آمریکا (US)</option>
+            </select>
+          </div>
+
+          <p class="text-[10px] text-neutral-300 leading-relaxed">
+            ⚠️ برای فعال‌سازی پرمیوم فمیلی، اکانت نباید در ۱۲ ماه گذشته عضو فمیلی دیگری شده باشد. رمز عبور شما به صورت رمزنگاری‌شده نگهداری می‌شود.
+          </p>
+        </div>
+
+        <div id="webapp-vpn-auto-box" class="p-3 bg-[#1DB954]/15 border-2 border-black text-xs font-bold text-black hidden">
+          ⚡ این سفارش بدون نیاز به رمز اکانت و به صورت دیجیتال/خودکار تحویل می‌شود.
         </div>
 
         <div>
-          <label class="block text-xs font-black mb-1">آدرس دقیق پستی *</label>
-          <textarea id="cust-address" required rows="2" placeholder="شهر، خیابان، پلاک، واحد" class="w-full px-3 py-2 bg-neutral-100 border-2 border-black text-xs font-bold focus:outline-none focus:bg-white"></textarea>
+          <label class="block text-xs font-black mb-1">توضیحات یا یادداشت سفارش (اختیاری)</label>
+          <input type="text" id="cust-notes" placeholder="مثلاً: لطفاً روی ایمیل فعلی تمدید شود" class="w-full px-3 py-2 bg-neutral-100 border-2 border-black text-xs font-bold focus:outline-none focus:bg-white">
         </div>
 
-        <!-- Courier Location Box in Mini-App -->
-        <div id="webapp-courier-box" class="p-3 bg-blue-50/70 border border-blue-200/80 rounded-xl space-y-2 hidden">
-          <div class="flex items-center gap-1.5 text-blue-900 font-bold text-xs">
-            <span>📍</span>
-            <span>لوکیشن تحویل پیک (ارسال سریع)</span>
+        <div class="space-y-2">
+          <div class="p-2.5 bg-[#1DB954] border-2 border-black flex items-center justify-between text-xs font-black">
+            <span>💳 پرداخت کارت به کارت / کیف پول</span>
+            <span class="text-[10px] bg-black text-[#1ED760] px-1.5 py-0.5">فعال</span>
           </div>
-          <p class="text-[10px] text-gray-500 leading-tight">برای تحویل دقیق سفیر پیک موتوری، موقعیت مکانی خود را ثبت نمایید.</p>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="fetchWebappGps()" id="btn-webapp-gps" class="px-2.5 py-1.5 bg-[#007AFF] text-white text-[11px] font-bold rounded-lg flex items-center gap-1 active:scale-95 transition">
-              <span>🎯</span>
-              <span id="webapp-gps-text">ثبت خودکار موقعیت (GPS)</span>
-            </button>
-            <span id="webapp-gps-status" class="text-[10px] font-bold text-emerald-600 hidden"></span>
-          </div>
-          <input type="url" id="webapp-location-url" placeholder="یا لینک نقشه (نشان، بلد، گوگل مپ)" dir="ltr" class="w-full text-left px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium focus:outline-none focus:ring-1 focus:ring-[#007AFF]">
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-xs font-black mb-1">کد پستی (اختیاری)</label>
-            <input type="text" id="cust-postal" placeholder="۱۰ رقمی" class="w-full px-3 py-2 bg-neutral-100 border-2 border-black text-xs font-bold focus:outline-none focus:bg-white">
-          </div>
-          <div>
-            <label class="block text-xs font-black mb-1">روش پرداخت</label>
-            <div class="p-2.5 bg-[#FFDE00] border-2 border-black flex items-center justify-between text-xs font-black">
-              <span>💳 کارت به کارت شتابی</span>
-              <span class="text-[10px] bg-black text-[#FFDE00] px-1.5 py-0.5">فعال</span>
-            </div>
-            <p class="text-[10px] text-neutral-500 font-bold mt-1">شماره کارت پس از ثبت سفارش نمایش داده می‌شود.</p>
-          </div>
+          <label class="flex items-center justify-between p-2.5 bg-neutral-100 border-2 border-black text-xs font-bold cursor-pointer">
+            <span>استفاده از موجودی کیف پول (<span id="checkout-wallet-hint">۰ تومان</span>)</span>
+            <input type="checkbox" id="cust-use-wallet" class="accent-[#1DB954] w-4 h-4">
+          </label>
         </div>
 
         <div class="pt-2">
-          <button type="submit" id="btn-submit-order" class="w-full py-3.5 bg-black text-[#FFDE00] font-black text-xs uppercase border-2 border-black shadow-[4px_4px_0_0_#FFDE00] hover:bg-neutral-800">
+          <button type="submit" id="btn-submit-order" class="w-full py-3.5 bg-[#121212] text-[#1ED760] font-black text-xs uppercase border-2 border-black shadow-[4px_4px_0_0_#1DB954] hover:bg-neutral-800">
             تایید نهایی و صدور فاکتور
           </button>
         </div>
@@ -505,16 +530,16 @@
 
   <!-- PAYMENT & RECEIPT MODAL -->
   <div id="payment-modal" class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 hidden">
-    <div class="w-full max-w-sm bg-white border-2 border-black p-5 space-y-4 shadow-[8px_8px_0_0_#FFDE00] max-h-[92vh] overflow-y-auto">
+    <div class="w-full max-w-sm bg-white border-2 border-black p-5 space-y-4 shadow-[8px_8px_0_0_#1DB954] max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-2 border-b-2 border-black">
         <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 bg-black inline-block"></span>
+          <span class="w-2.5 h-2.5 bg-[#1DB954] border border-black inline-block"></span>
           <h3 class="text-sm font-black uppercase tracking-wide">اطلاعات واریز و ثبت فیش</h3>
         </div>
         <button onclick="closePaymentModal()" class="w-7 h-7 bg-black text-white font-black text-xs flex items-center justify-center border border-black hover:bg-neutral-800">✕</button>
       </div>
 
-      <div class="bg-[#FFDE00] border-2 border-black p-3 space-y-1.5">
+      <div class="bg-[#1DB954] border-2 border-black p-3 space-y-1.5">
         <div class="flex items-center justify-between text-xs font-bold">
           <span>شماره فاکتور:</span>
           <span id="pay-order-number" class="font-mono font-black text-black">---</span>
@@ -532,7 +557,7 @@
         </div>
         <div class="flex items-center justify-between bg-white border-2 border-black p-2 font-mono font-black text-xs text-black">
           <span id="pay-card-number" dir="ltr" class="tracking-wider">---- ---- ---- ----</span>
-          <button type="button" onclick="copyCardNumber()" class="px-2.5 py-1 bg-black text-[#FFDE00] text-[10px] font-black border border-black hover:bg-neutral-800">
+          <button type="button" onclick="copyCardNumber()" class="px-2.5 py-1 bg-black text-[#1DB954] text-[10px] font-black border border-black hover:bg-neutral-800">
             کپی
           </button>
         </div>
@@ -545,12 +570,12 @@
         <input type="hidden" id="receipt-order-id" value="">
         <div>
           <label class="block text-xs font-black mb-1">بارگذاری تصویر فیش یا اسکرین‌شات *</label>
-          <input type="file" id="receipt-file" accept="image/*" required class="w-full text-xs font-bold file:mr-2 file:py-1.5 file:px-3 file:border-2 file:border-black file:bg-[#FFDE00] file:text-black file:font-black text-neutral-700 border-2 border-black p-1 bg-white">
+          <input type="file" id="receipt-file" accept="image/*" required class="w-full text-xs font-bold file:mr-2 file:py-1.5 file:px-3 file:border-2 file:border-black file:bg-[#1DB954] file:text-black file:font-black text-neutral-700 border-2 border-black p-1 bg-white">
         </div>
 
         <div id="receipt-upload-status" class="hidden text-xs font-black text-center py-1"></div>
 
-        <button type="submit" id="btn-submit-receipt" class="w-full py-3 bg-black text-[#FFDE00] font-black text-xs uppercase border-2 border-black shadow-[4px_4px_0_0_#FFDE00] hover:bg-neutral-800 flex items-center justify-center gap-1.5">
+        <button type="submit" id="btn-submit-receipt" class="w-full py-3 bg-black text-[#1DB954] font-black text-xs uppercase border-2 border-black shadow-[4px_4px_0_0_#1DB954] hover:bg-neutral-800 flex items-center justify-center gap-1.5">
           <span>ارسال فیش و تایید نهایی</span>
         </button>
       </form>
@@ -559,9 +584,9 @@
 
   <!-- PRODUCT DETAIL MODAL -->
   <div id="product-modal" class="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="w-full max-w-lg bg-white border-2 border-black p-5 max-h-[90vh] overflow-y-auto space-y-4 shadow-[8px_8px_0_0_#FFDE00]">
+    <div class="w-full max-w-lg bg-white border-2 border-black p-5 max-h-[90vh] overflow-y-auto space-y-4 shadow-[8px_8px_0_0_#1DB954]">
       <div class="flex items-center justify-between pb-2 border-b-2 border-black">
-        <span id="modal-brand" class="text-xs font-black uppercase bg-[#FFDE00] px-2 py-0.5 border border-black">BRAND</span>
+        <span id="modal-brand" class="text-xs font-black uppercase bg-[#1DB954] px-2 py-0.5 border border-black">BRAND</span>
         <div class="flex items-center gap-2">
           <button id="modal-wish-btn" class="w-8 h-8 bg-white text-rose-600 border-2 border-black font-black flex items-center justify-center active:scale-90 transition-transform" title="علاقه‌مندی">
             <i id="modal-wish-icon" class="ri-heart-3-line text-base"></i>
@@ -579,7 +604,7 @@
       <div>
         <h3 id="modal-title" class="font-black text-base uppercase mb-1"></h3>
         <div class="flex items-baseline gap-2 mb-2.5">
-          <div id="modal-price" class="text-base font-black bg-[#FFDE00] inline-block px-2 py-0.5 border border-black"></div>
+          <div id="modal-price" class="text-base font-black bg-[#1DB954] inline-block px-2 py-0.5 border border-black"></div>
           <div id="modal-old-price" class="text-xs line-through text-neutral-400 font-bold hidden"></div>
           <span id="modal-discount-badge" class="bg-red-500 text-white text-[10px] font-black px-1.5 py-0.5 border border-black hidden"></span>
         </div>
@@ -595,7 +620,7 @@
       </div>
 
       <div class="pt-2">
-        <button id="modal-add-btn" onclick="" class="w-full py-3.5 bg-black text-[#FFDE00] font-black text-xs uppercase border-2 border-black shadow-[4px_4px_0_0_#FFDE00] hover:bg-neutral-800 flex items-center justify-center gap-2">
+        <button id="modal-add-btn" onclick="" class="w-full py-3.5 bg-black text-[#1DB954] font-black text-xs uppercase border-2 border-black shadow-[4px_4px_0_0_#1DB954] hover:bg-neutral-800 flex items-center justify-center gap-2">
           <i class="ri-shopping-bag-line"></i>
           <span>افزودن به سبد خرید</span>
         </button>
@@ -605,11 +630,11 @@
 
   <!-- TICKET: NEW TICKET MODAL -->
   <div id="new-ticket-modal" class="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="w-full max-w-lg bg-white border-2 border-black p-5 max-h-[90vh] overflow-y-auto space-y-4 shadow-[8px_8px_0_0_#FFDE00]">
+    <div class="w-full max-w-lg bg-white border-2 border-black p-5 max-h-[90vh] overflow-y-auto space-y-4 shadow-[8px_8px_0_0_#1DB954]">
       <div class="flex items-center justify-between pb-2 border-b-2 border-black">
         <div>
           <h3 class="font-black text-sm uppercase text-black">[ ثبت تیکت پشتیبانی جدید ]</h3>
-          <p class="text-[11px] font-bold text-neutral-500">ارسال سوال یا مشکل به کارشناسان دودکده</p>
+          <p class="text-[11px] font-bold text-neutral-500">ارسال سوال یا مشکل به کارشناسان اسپاتی‌بای</p>
         </div>
         <button onclick="closeNewTicketModal()" class="w-8 h-8 bg-black text-white font-black flex items-center justify-center border-2 border-black">
           ✕
@@ -635,7 +660,7 @@
           <textarea id="ticket-initial-message" required rows="4" placeholder="توضیحات کامل درخواست خود را بنویسید..."
                     class="w-full px-3.5 py-2.5 bg-neutral-100 border-2 border-black text-xs font-bold focus:outline-none focus:bg-white"></textarea>
         </div>
-        <button type="submit" id="btn-submit-ticket" class="w-full py-3 bg-black text-[#FFDE00] font-black text-xs border-2 border-black shadow-[4px_4px_0_0_#FFDE00] flex items-center justify-center gap-2 hover:bg-neutral-800">
+        <button type="submit" id="btn-submit-ticket" class="w-full py-3 bg-black text-[#1DB954] font-black text-xs border-2 border-black shadow-[4px_4px_0_0_#1DB954] flex items-center justify-center gap-2 hover:bg-neutral-800">
           <span>ارسال تیکت</span>
         </button>
       </form>
@@ -644,7 +669,7 @@
 
   <!-- TICKET: CHAT / CONVERSATION MODAL -->
   <div id="ticket-chat-modal" class="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="w-full max-w-lg bg-white border-2 border-black p-5 max-h-[90vh] flex flex-col shadow-[8px_8px_0_0_#FFDE00]">
+    <div class="w-full max-w-lg bg-white border-2 border-black p-5 max-h-[90vh] flex flex-col shadow-[8px_8px_0_0_#1DB954]">
       <div class="flex items-center justify-between pb-2 border-b-2 border-black shrink-0">
         <div>
           <h3 id="ticket-chat-subject" class="font-black text-sm text-black">[ موضوع تیکت ]</h3>
@@ -662,7 +687,7 @@
       <form id="ticket-reply-form" onsubmit="sendTicketReply(event)" class="pt-2 border-t-2 border-black flex gap-2 shrink-0">
         <input type="text" id="ticket-reply-input" required placeholder="پاسخ خود را بنویسید..."
                class="flex-1 px-3 py-2 bg-neutral-100 border-2 border-black text-xs font-bold focus:outline-none focus:bg-white">
-        <button type="submit" id="btn-send-ticket-reply" class="px-4 py-2 bg-black text-[#FFDE00] font-black text-xs border-2 border-black shadow-[2px_2px_0_0_#FFDE00] hover:bg-neutral-800">
+        <button type="submit" id="btn-send-ticket-reply" class="px-4 py-2 bg-black text-[#1DB954] font-black text-xs border-2 border-black shadow-[2px_2px_0_0_#1DB954] hover:bg-neutral-800">
           ارسال
         </button>
       </form>
@@ -670,7 +695,7 @@
   </div>
 
   <!-- BOTTOM NAVIGATION BAR -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#FFDE00] border-t-2 border-black">
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#1DB954] border-t-2 border-black">
     <div class="max-w-lg mx-auto grid grid-cols-6 items-center py-2 px-1 text-center">
       <button onclick="switchTab('shop')" id="nav-shop" class="flex flex-col items-center text-black font-black">
         <i class="ri-store-2-fill text-xl"></i>
@@ -710,6 +735,7 @@
   <script>
     let allProducts = [];
     let allCategories = [];
+    let allSubscriptions = [];
     let allShippingMethods = [];
     let cart = {};
     let selectedCategoryId = 0;
@@ -791,6 +817,7 @@
 
         allProducts = data.products || [];
         allCategories = data.categories || [];
+        allSubscriptions = data.subscriptions || [];
         allShippingMethods = data.shipping_methods || [];
         if (data.bot_username) window.botUsername = data.bot_username;
         if (data.user) {
@@ -810,7 +837,7 @@
         }
 
         try {
-          const savedCart = localStorage.getItem('doodkade_tma_cart');
+          const savedCart = localStorage.getItem('spotibuy_tma_cart') || localStorage.getItem('doodkade_tma_cart');
           if (savedCart) cart = JSON.parse(savedCart);
         } catch (e) {}
 
@@ -818,6 +845,7 @@
         renderProducts();
         renderCart();
         renderShippingMethods();
+        renderSubscriptions();
         renderOrders();
       } catch (err) {
         console.warn('Bootstrap fetch failed, using fallback display:', err);
@@ -826,9 +854,9 @@
           grid.innerHTML = `
             <div class="col-span-2 text-center py-12 px-4 bg-white border-2 border-black shadow-[4px_4px_0_0_#000]">
               <div class="text-3xl mb-2">⚠️</div>
-              <div class="text-sm font-black uppercase mb-1">خطا در اتصال به سرور دودکده</div>
+              <div class="text-sm font-black uppercase mb-1">خطا در اتصال به سرور اسپاتی‌بای</div>
               <div class="text-xs text-neutral-500 mb-4 font-bold">${err.message || 'لطفاً اتصال اینترنت را چک فرمایید.'}</div>
-              <button onclick="init()" class="px-4 py-2 bg-black text-[#FFDE00] text-xs font-black uppercase border-2 border-black">تلاش مجدد</button>
+              <button onclick="init()" class="px-4 py-2 bg-[#121212] text-[#1ED760] text-xs font-black uppercase border-2 border-black">تلاش مجدد</button>
             </div>
           `;
         }
@@ -840,15 +868,15 @@
       if (!container) return;
 
       container.innerHTML = `
-        <button onclick="filterCategory(0)" class="cat-pill ${selectedCategoryId === 0 ? 'bg-black text-[#FFDE00]' : 'bg-white text-black'} px-4 py-1.5 text-xs font-black whitespace-nowrap border-2 border-black shadow-[2px_2px_0_0_#000] uppercase">
-          [ همه کالاها ]
+        <button onclick="filterCategory(0)" class="cat-pill ${selectedCategoryId === 0 ? 'bg-[#121212] text-[#1ED760]' : 'bg-white text-black'} px-4 py-1.5 text-xs font-black whitespace-nowrap border-2 border-black shadow-[2px_2px_0_0_#000] uppercase">
+          [ همه سرویس‌ها ]
         </button>
       `;
 
       allCategories.forEach(cat => {
         const btn = document.createElement('button');
         const isActive = selectedCategoryId === cat.id;
-        btn.className = `cat-pill ${isActive ? 'bg-black text-[#FFDE00]' : 'bg-white text-black'} px-4 py-1.5 text-xs font-black whitespace-nowrap border-2 border-black shadow-[2px_2px_0_0_#000] uppercase`;
+        btn.className = `cat-pill ${isActive ? 'bg-[#121212] text-[#1ED760]' : 'bg-white text-black'} px-4 py-1.5 text-xs font-black whitespace-nowrap border-2 border-black shadow-[2px_2px_0_0_#000] uppercase`;
         btn.textContent = `[ ${cat.name} ]`;
         btn.onclick = () => filterCategory(cat.id);
         container.appendChild(btn);
@@ -904,16 +932,16 @@
         pagesHtml += `
           <button onclick="setPage(${i})" class="w-8 h-8 text-xs font-black transition-all ${
             isCurrent
-              ? 'bg-black text-[#FFDE00] border-2 border-black shadow-[2px_2px_0_0_#000]'
+              ? 'bg-[#121212] text-[#1ED760] border-2 border-black shadow-[2px_2px_0_0_#000]'
               : 'bg-white text-black border-2 border-black hover:bg-neutral-100 active:scale-95'
           }">${i}</button>
         `;
       }
 
       container.innerHTML = `
-        <button 
-          onclick="setPage(${currentPage - 1})" 
-          ${prevDisabled ? 'disabled' : ''} 
+        <button
+          onclick="setPage(${currentPage - 1})"
+          ${prevDisabled ? 'disabled' : ''}
           class="px-3 py-1.5 text-xs font-black flex items-center gap-1 transition-all ${
             prevDisabled
               ? 'bg-neutral-100 text-neutral-400 border border-neutral-300 cursor-not-allowed'
@@ -928,9 +956,9 @@
           ${pagesHtml}
         </div>
 
-        <button 
-          onclick="setPage(${currentPage + 1})" 
-          ${nextDisabled ? 'disabled' : ''} 
+        <button
+          onclick="setPage(${currentPage + 1})"
+          ${nextDisabled ? 'disabled' : ''}
           class="px-3 py-1.5 text-xs font-black flex items-center gap-1 transition-all ${
             nextDisabled
               ? 'bg-neutral-100 text-neutral-400 border border-neutral-300 cursor-not-allowed'
@@ -1023,10 +1051,10 @@
         const qty = cart[p.id] || 0;
         const price = getProductPrice(p);
         const imgUrl = (p.image_url && p.image_url.trim()) ? p.image_url : defaultPlaceholder;
-        const brandBadge = p.brand ? `<span class="absolute top-2 left-2 bg-black text-[#FFDE00] text-[9px] font-black px-1.5 py-0.5 border border-black uppercase">${p.brand}</span>` : '';
+        const brandBadge = p.brand ? `<span class="absolute top-2 left-2 bg-[#121212] text-[#1ED760] text-[9px] font-black px-1.5 py-0.5 border border-black uppercase">${p.brand}</span>` : '';
         const isUpcoming = Boolean(p.is_sale_upcoming);
         const upcomingBadge = isUpcoming ? `<span class="absolute top-2 left-2 bg-black text-white text-[9px] font-black px-1.5 py-0.5 border border-black">⏳ شروع به زودی</span>` : '';
-        
+
         let oldPriceHtml = '';
         if (p.compare_at_price_irr && p.compare_at_price_irr > (p.current_price_irr || 0)) {
           oldPriceHtml = `<span class="line-through text-[10px] text-neutral-400 font-bold mr-1.5">${formatToman(p.compare_at_price_irr)}</span>`;
@@ -1047,7 +1075,7 @@
                 <h3 class="font-black text-xs text-black line-clamp-2 leading-snug mb-1">${p.title}</h3>
                 <div class="text-xs font-black text-black mb-2 flex items-baseline flex-wrap">
                   ${oldPriceHtml}
-                  <span class="bg-[#FFDE00] px-1 py-0.5 border border-black">${formatToman(price)}</span>
+                  <span class="bg-[#1DB954] px-1 py-0.5 border border-black">${formatToman(price)}</span>
                 </div>
               </div>
 
@@ -1064,7 +1092,7 @@
                     <button onclick="updateCartQty(${p.id}, 1)" class="w-6 h-6 bg-black text-white flex items-center justify-center font-black text-xs">+</button>
                   </div>
                 ` : `
-                  <button onclick="updateCartQty(${p.id}, 1)" class="w-full py-1.5 bg-black text-[#FFDE00] text-xs font-black border-2 border-black hover:bg-neutral-800 transition-colors uppercase shadow-[2px_2px_0_0_#FFDE00] flex items-center justify-center gap-1">
+                  <button onclick="updateCartQty(${p.id}, 1)" class="w-full py-1.5 bg-black text-[#1DB954] text-xs font-black border-2 border-black hover:bg-neutral-800 transition-colors uppercase shadow-[2px_2px_0_0_#1DB954] flex items-center justify-center gap-1">
                     <span>+ خرید</span>
                   </button>
                 `)}
@@ -1083,7 +1111,7 @@
         list = list.filter(p => p.category_id === selectedCategoryId);
       }
       if (searchQuery) {
-        list = list.filter(p => 
+        list = list.filter(p =>
           (p.title || '').toLowerCase().includes(searchQuery) ||
           (p.description || '').toLowerCase().includes(searchQuery) ||
           (p.brand || '').toLowerCase().includes(searchQuery)
@@ -1112,7 +1140,7 @@
         const qty = cart[p.id] || 0;
         const price = getProductPrice(p);
         const imgUrl = (p.image_url && p.image_url.trim()) ? p.image_url : defaultPlaceholder;
-        const brandBadge = p.brand ? `<span class="absolute top-2 left-2 bg-black text-[#FFDE00] text-[9px] font-black px-1.5 py-0.5 border border-black uppercase">${p.brand}</span>` : '';
+        const brandBadge = p.brand ? `<span class="absolute top-2 left-2 bg-[#121212] text-[#1ED760] text-[9px] font-black px-1.5 py-0.5 border border-black uppercase">${p.brand}</span>` : '';
         const isFav = wishlistIds.has(Number(p.id));
         const heartIcon = isFav ? 'ri-heart-3-fill text-rose-600' : 'ri-heart-3-line text-black/60 hover:text-rose-600';
 
@@ -1129,6 +1157,9 @@
           oldPriceHtml = `<span class="line-through text-[10px] text-neutral-400 font-bold mr-1.5">${formatToman(p.compare_at_price_irr)}</span>`;
         }
 
+        const credTag = p.requires_customer_credentials
+          ? '<span class="text-[9px] font-black text-black bg-[#1DB954]/20 border border-black px-1 py-0.5">🔑 اکانت شما</span>'
+          : '<span class="text-[9px] font-black text-sky-900 bg-sky-100 border border-black px-1 py-0.5">⚡ تحویل آنی</span>';
         return `
           <div class="bg-white border-2 border-black overflow-hidden flex flex-col shadow-[3px_3px_0_0_#000] hover:shadow-[5px_5px_0_0_#000] transition-all relative">
             <button onclick="toggleMiniAppWishlist(${p.id}, event)" class="absolute top-2 right-2 z-10 w-7 h-7 bg-white text-rose-600 border border-black shadow-[1px_1px_0_0_#000] flex items-center justify-center active:scale-90 transition-transform" title="نشان کردن">
@@ -1142,13 +1173,14 @@
             </div>
             <div class="p-3 flex-1 flex flex-col justify-between">
               <div class="cursor-pointer" onclick="openProductModal(${p.id})">
+                <div class="flex flex-wrap gap-1 mb-1">${credTag}<span class="text-[9px] font-bold bg-neutral-100 border border-black px-1 py-0.5">${p.duration_label_fa || '۱ ماهه'}</span></div>
                 <h3 class="font-black text-xs line-clamp-2 leading-snug mb-1 text-black">${p.title}</h3>
                 <div class="text-xs font-black text-black mb-2 flex items-baseline flex-wrap">
                   ${oldPriceHtml}
-                  <span class="bg-[#FFDE00] inline-block px-1.5 py-0.5 border border-black">${formatToman(price)}</span>
+                  <span class="bg-[#1DB954] text-black inline-block px-1.5 py-0.5 border border-black">${formatToman(price)}</span>
                 </div>
               </div>
-              
+
               <div>
                 ${isUpcoming ? `
                   <button onclick="openProductModal(${p.id})" class="w-full py-2 bg-indigo-50 border-2 border-black text-indigo-900 text-xs font-black flex items-center justify-center gap-1.5 shadow-[2px_2px_0_0_#000]">
@@ -1162,7 +1194,7 @@
                     <button onclick="updateCartQty(${p.id}, 1)" class="w-6 h-6 bg-black text-white flex items-center justify-center font-black text-xs">+</button>
                   </div>
                 ` : `
-                  <button onclick="updateCartQty(${p.id}, 1)" class="w-full py-1.5 bg-black text-[#FFDE00] text-xs font-black border-2 border-black hover:bg-neutral-800 transition-colors uppercase shadow-[2px_2px_0_0_#FFDE00] flex items-center justify-center gap-1">
+                  <button onclick="updateCartQty(${p.id}, 1)" class="w-full py-1.5 bg-black text-[#1DB954] text-xs font-black border-2 border-black hover:bg-neutral-800 transition-colors uppercase shadow-[2px_2px_0_0_#1DB954] flex items-center justify-center gap-1">
                     <span>+ خرید</span>
                   </button>
                 `)}
@@ -1198,7 +1230,7 @@
 
     function saveCart() {
       try {
-        localStorage.setItem('doodkade_tma_cart', JSON.stringify(cart));
+        localStorage.setItem('spotibuy_tma_cart', JSON.stringify(cart));
       } catch (e) {}
     }
 
@@ -1217,7 +1249,7 @@
       const totalCount = Object.values(cart).reduce((a, b) => a + b, 0);
       const hBadge = document.getElementById('header-cart-badge');
       const nBadge = document.getElementById('nav-cart-badge');
-      
+
       [hBadge, nBadge].forEach(b => {
         if (!b) return;
         b.textContent = totalCount;
@@ -1258,7 +1290,7 @@
             <img src="${imgUrl}" alt="${p.title}" onerror="this.src='${defaultPlaceholder}'" class="w-14 h-14 object-contain border border-black bg-neutral-100">
             <div class="flex-1 min-w-0">
               <h4 class="font-black text-xs truncate">${p.title}</h4>
-              <div class="text-xs font-black mt-0.5 bg-[#FFDE00] inline-block px-1 border border-black">${formatToman(price)}</div>
+              <div class="text-xs font-black mt-0.5 bg-[#1DB954] inline-block px-1 border border-black">${formatToman(price)}</div>
             </div>
             <div class="flex items-center gap-1.5 border border-black p-1 bg-neutral-100">
               <button onclick="updateCartQty(${p.id}, -1)" class="w-6 h-6 bg-black text-white font-black text-xs">-</button>
@@ -1296,100 +1328,71 @@
     }
 
     function renderShippingMethods() {
-      const container = document.getElementById('shipping-methods-container');
-      if (!container) return;
-
-      if (allShippingMethods.length === 0) {
-        container.innerHTML = `<div class="text-[11px] font-bold text-neutral-500">پیک موتوری فوری تهران // تیپاکس سراسری</div>`;
-        return;
-      }
-
-      container.innerHTML = allShippingMethods.map(m => {
-        const isSel = m.id === selectedShippingId;
-        const cost = m.cost_irr || 0;
-        return `
-          <label onclick="selectShipping(${m.id})" class="flex items-center justify-between p-2.5 bg-neutral-100 border-2 ${isSel ? 'border-black bg-[#FFDE00]/30' : 'border-neutral-300'} cursor-pointer transition-all">
-            <div class="flex items-center gap-2">
-              <input type="radio" name="shipping" ${isSel ? 'checked' : ''} class="accent-black">
-              <div>
-                <span class="text-xs font-black text-black">${m.title || m.name || 'روش ارسال'}</span>
-                ${m.description ? `<p class="text-[10px] text-neutral-600">${m.description}</p>` : ''}
-              </div>
-            </div>
-            <span class="text-xs font-black">${cost > 0 ? formatToman(cost) : 'رایگان'}</span>
-          </label>
-        `;
-      }).join('');
+      // Digital fulfillment: shipping cost is always 0
     }
 
-    let webappCourierLat = null;
-    let webappCourierLng = null;
+    function cartRequiresSpotifyCredentials() {
+      return Object.keys(cart).some(pid => {
+        if ((cart[pid] || 0) <= 0) return false;
+        const p = allProducts.find(x => Number(x.id) === Number(pid));
+        return p ? Boolean(p.requires_customer_credentials) : false;
+      });
+    }
 
-    function checkWebappCourierBox() {
-      const sMethod = (allShippingMethods || []).find(m => m.id === selectedShippingId);
-      const title = (sMethod?.title || sMethod?.name || '');
-      const isCourier = /پیک|اسنپ|تپسی|الوپیک|موتور|courier/i.test(title);
-      const box = document.getElementById('webapp-courier-box');
-      if (box) {
-        if (isCourier) {
-          box.classList.remove('hidden');
-        } else {
-          box.classList.add('hidden');
-        }
+    function toggleWebappCredMode() {
+      const mode = document.querySelector('input[name="webapp_cred_mode"]:checked')?.value || 'EXISTING_ACCOUNT';
+      const pwdLabel = document.getElementById('lbl-spotify-pwd');
+      const pwdInput = document.getElementById('cust-spotify-password');
+      if (!pwdLabel || !pwdInput) return;
+      if (mode === 'CREATE_NEW_ACCOUNT') {
+        pwdLabel.textContent = 'رمز عبور دلخواه برای اکانت جدید (اختیاری)';
+        pwdInput.placeholder = 'یا خالی بگذارید تا سیستم بسازد';
+        pwdInput.required = false;
+      } else {
+        pwdLabel.textContent = 'رمز عبور فعلی اکانت اسپاتیفای *';
+        pwdInput.placeholder = '••••••••';
+        pwdInput.required = true;
       }
     }
 
-    function fetchWebappGps() {
-      const txt = document.getElementById('webapp-gps-text');
-      const status = document.getElementById('webapp-gps-status');
-      if (!navigator.geolocation) {
-        showToast('مرورگر از موقعیت مکانی پشتیبانی نمی‌کند', '⚠️');
-        return;
-      }
-      if (txt) txt.textContent = 'در حال دریافت...';
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          webappCourierLat = pos.coords.latitude;
-          webappCourierLng = pos.coords.longitude;
-          if (txt) txt.textContent = 'ثبت شد ✅';
-          if (status) {
-            status.textContent = `${webappCourierLat.toFixed(4)}, ${webappCourierLng.toFixed(4)}`;
-            status.classList.remove('hidden');
-          }
-          showToast('لوکیشن شما ثبت شد', '📍');
-        },
-        (err) => {
-          if (txt) txt.textContent = 'ثبت خودکار موقعیت (GPS)';
-          showToast('عدم دسترسی به موقعیت مکانی', '⚠️');
-        },
-        { timeout: 10000, enableHighAccuracy: true }
-      );
-    }
-
-    function selectShipping(id) {
-      selectedShippingId = id;
-      renderShippingMethods();
-      renderCart();
-      checkWebappCourierBox();
-    }
-
-    function applyCoupon() {
+    async function applyCoupon() {
       const codeInput = document.getElementById('coupon-code');
       const statusEl = document.getElementById('coupon-status');
       if (!codeInput || !statusEl) return;
       const code = codeInput.value.trim().toUpperCase();
       if (!code) return;
 
-      if (code === 'VAPE10' || code === 'DOODKADE') {
-        appliedDiscount = 1000000;
-        activeCoupon = code;
-        statusEl.textContent = '✅ کد اعمال شد: ۱۰۰,۰۰۰ تومان کسر گردید';
-        statusEl.className = 'text-[11px] mt-1 text-emerald-700 font-black';
-        statusEl.classList.remove('hidden');
-        renderCart();
-        showToast('کد تخفیف اعمال شد', '⚡');
-      } else {
-        statusEl.textContent = '❌ کد وارد شده نامعتبر است';
+      let subtotal = 0;
+      Object.entries(cart).forEach(([pId, qty]) => {
+        const p = allProducts.find(x => Number(x.id) === Number(pId));
+        if (p && qty > 0) subtotal += getProductPrice(p) * qty;
+      });
+
+      try {
+        const res = await fetch('/api/store/validate-coupon', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: code, subtotal_irr: subtotal })
+        });
+        const data = await res.json();
+        if (res.ok && data.valid) {
+          appliedDiscount = Number(data.discount_amount_irr || 0);
+          activeCoupon = code;
+          statusEl.textContent = `✅ کد اعمال شد: ${formatToman(appliedDiscount)} کسر گردید`;
+          statusEl.className = 'text-[11px] mt-1 text-emerald-700 font-black';
+          statusEl.classList.remove('hidden');
+          renderCart();
+          showToast('کد تخفیف اعمال شد', '⚡');
+        } else {
+          appliedDiscount = 0;
+          activeCoupon = null;
+          statusEl.textContent = `❌ ${data.message || 'کد وارد شده نامعتبر است'}`;
+          statusEl.className = 'text-[11px] mt-1 text-rose-600 font-black';
+          statusEl.classList.remove('hidden');
+          renderCart();
+        }
+      } catch (err) {
+        statusEl.textContent = '❌ خطا در بررسی کد تخفیف';
         statusEl.className = 'text-[11px] mt-1 text-rose-600 font-black';
         statusEl.classList.remove('hidden');
       }
@@ -1430,7 +1433,7 @@
       haptic('light');
 
       const defaultPlaceholder = '/static/images/default-product.svg';
-      document.getElementById('modal-brand').textContent = p.brand || 'DOODKADE';
+      document.getElementById('modal-brand').textContent = p.brand || 'SPOTIBUY';
       document.getElementById('modal-title').textContent = p.title;
       const price = getProductPrice(p);
       document.getElementById('modal-price').textContent = formatToman(price);
@@ -1466,7 +1469,7 @@
         };
       }
 
-      document.getElementById('modal-desc').textContent = p.description || 'دستگاه اورجینال دارای کد اصالت هولوگرامی قابل استعلام از سایت کمپانی.';
+      document.getElementById('modal-desc').textContent = p.description || 'سرویس قانونی با گارانتی کامل اسپاتی‌بای و پشتیبانی در تمام طول دوره.';
       const mImg = document.getElementById('modal-img');
       mImg.src = (p.image_url && p.image_url.trim()) ? p.image_url : defaultPlaceholder;
       mImg.onerror = () => { mImg.src = defaultPlaceholder; };
@@ -1494,7 +1497,7 @@
           if (diff <= 0) {
             if (launchBanner) launchBanner.classList.add('hidden');
             addBtn.disabled = false;
-            addBtn.className = 'w-full py-3.5 bg-[#007AFF] text-white font-bold text-sm rounded-xl active:scale-[0.98] transition-transform shadow-md flex items-center justify-center gap-2';
+                addBtn.className = 'w-full py-3.5 bg-[#121212] text-[#1ED760] font-black text-sm border-2 border-black shadow-[4px_4px_0_0_#1DB954] active:scale-[0.98] transition-transform flex items-center justify-center gap-2';
             addBtn.innerHTML = '<i class="ri-shopping-bag-3-fill"></i><span>افزودن به سبد خرید</span>';
             addBtn.onclick = () => {
               updateCartQty(p.id, 1);
@@ -1521,7 +1524,7 @@
       } else {
         if (launchBanner) launchBanner.classList.add('hidden');
         addBtn.disabled = false;
-        addBtn.className = 'w-full py-3.5 bg-[#007AFF] text-white font-bold text-sm rounded-xl active:scale-[0.98] transition-transform shadow-md flex items-center justify-center gap-2';
+            addBtn.className = 'w-full py-3.5 bg-[#121212] text-[#1ED760] font-black text-sm border-2 border-black shadow-[4px_4px_0_0_#1DB954] active:scale-[0.98] transition-transform flex items-center justify-center gap-2';
         addBtn.innerHTML = '<i class="ri-shopping-bag-3-fill"></i><span>افزودن به سبد خرید</span>';
         addBtn.onclick = () => {
           updateCartQty(p.id, 1);
@@ -1541,7 +1544,18 @@
     }
 
     function openCheckout() {
-      checkWebappCourierBox();
+      const needCreds = cartRequiresSpotifyCredentials();
+      const credsBox = document.getElementById('webapp-spotify-creds-box');
+      const vpnBox = document.getElementById('webapp-vpn-auto-box');
+      const emailInput = document.getElementById('cust-spotify-email');
+      const walletHint = document.getElementById('checkout-wallet-hint');
+      if (walletHint) walletHint.textContent = formatToman(userWalletIrr);
+      if (credsBox) credsBox.classList.toggle('hidden', !needCreds);
+      if (vpnBox) vpnBox.classList.toggle('hidden', needCreds);
+      if (emailInput && !emailInput.value && currentUser?.spotify_email) {
+        emailInput.value = currentUser.spotify_email;
+      }
+      toggleWebappCredMode();
       document.getElementById('checkout-modal').classList.remove('hidden');
     }
 
@@ -1629,11 +1643,12 @@
       try {
         const formData = new FormData();
         formData.append('order_id', orderId);
-        formData.append('file', fileInput.files[0]);
+        formData.append('receipt', fileInput.files[0]);
 
         const headers = {};
         if (tg?.initData) {
           headers['Authorization'] = 'tma ' + tg.initData;
+          headers['X-Telegram-Init-Data'] = tg.initData;
         }
 
         const res = await fetch('/api/webapp/upload-receipt', {
@@ -1649,7 +1664,7 @@
 
         if (statusEl) {
           statusEl.textContent = 'رسید با موفقیت ثبت شد و در انتظار تایید مدیریت است.';
-          statusEl.className = 'text-center text-xs font-black text-black bg-[#FFDE00] p-2 border border-black block';
+          statusEl.className = 'text-center text-xs font-black text-black bg-[#1DB954] p-2 border border-black block';
           statusEl.classList.remove('hidden');
         }
 
@@ -1674,13 +1689,33 @@
     async function submitOrder(e) {
       e.preventDefault();
       const btn = document.getElementById('btn-submit-order');
-      btn.disabled = true;
-      btn.textContent = 'در حال ثبت...';
 
-      const name = document.getElementById('cust-name').value;
-      const phone = document.getElementById('cust-phone').value;
-      const address = document.getElementById('cust-address').value;
-      const postal = document.getElementById('cust-postal').value;
+      const name = document.getElementById('cust-name').value.trim();
+      const phone = document.getElementById('cust-phone').value.trim();
+      const notes = document.getElementById('cust-notes')?.value.trim() || null;
+      const useWallet = Boolean(document.getElementById('cust-use-wallet')?.checked);
+      const needCreds = cartRequiresSpotifyCredentials();
+
+      let serviceEmail = null;
+      let servicePwd = null;
+      let serviceMode = 'NO_ACCOUNT_NEEDED';
+      let serviceRegion = null;
+
+      if (needCreds) {
+        serviceMode = document.querySelector('input[name="webapp_cred_mode"]:checked')?.value || 'EXISTING_ACCOUNT';
+        serviceEmail = (document.getElementById('cust-spotify-email')?.value || '').trim();
+        servicePwd = (document.getElementById('cust-spotify-password')?.value || '').trim();
+        serviceRegion = document.getElementById('cust-spotify-region')?.value || null;
+
+        if (!serviceEmail || serviceEmail.length < 4 || serviceEmail.includes(' ')) {
+          showToast('لطفاً ایمیل یا نام کاربری معتبر اسپاتیفای را وارد کنید', '⚠️');
+          return;
+        }
+        if (serviceMode !== 'CREATE_NEW_ACCOUNT' && servicePwd.length < 4) {
+          showToast('لطفاً رمز عبور اکانت اسپاتیفای را وارد کنید', '⚠️');
+          return;
+        }
+      }
 
       const items = Object.entries(cart)
         .filter(([_, q]) => q > 0)
@@ -1692,23 +1727,25 @@
 
       if (items.length === 0) {
         showToast('سبد خرید شما خالی است', '⚠️');
-        btn.disabled = false;
-        btn.textContent = 'تایید نهایی و صدور فاکتور';
         return;
       }
+
+      btn.disabled = true;
+      btn.textContent = 'در حال ثبت...';
 
       try {
         const orderPayload = {
           telegram_id: tg?.initDataUnsafe?.user?.id || null,
           username: tg?.initDataUnsafe?.user?.username || null,
-          customer_name: name.trim(),
-          phone: phone.trim(),
-          address: address.trim(),
-          postal_code: postal ? postal.trim() : null,
-          shipping_method_id: selectedShippingId || null,
-          latitude: webappCourierLat,
-          longitude: webappCourierLng,
-          location_url: document.getElementById('webapp-location-url')?.value.trim() || null,
+          customer_name: name,
+          phone: phone,
+          shipping_method_id: null,
+          use_wallet: useWallet,
+          service_account_email: serviceEmail,
+          service_account_password: servicePwd || null,
+          service_account_mode: serviceMode,
+          service_region_preference: serviceRegion,
+          customer_notes: notes,
           currency: 'IRT',
           gateway_type: 'IRANIAN_CARD',
           coupon_code: activeCoupon || null,
@@ -1718,6 +1755,7 @@
         const headers = { 'Content-Type': 'application/json' };
         if (tg?.initData) {
           headers['Authorization'] = 'tma ' + tg.initData;
+          headers['X-Telegram-Init-Data'] = tg.initData;
         }
 
         const res = await fetch('/api/webapp/order', {
@@ -1733,14 +1771,104 @@
 
         closeCheckout();
         clearCart();
-        showToast('سفارش شما با موفقیت ثبت شد!', '🎉');
+        showToast(data.message || 'سفارش شما با موفقیت ثبت شد!', '🎉');
         haptic('success');
-        openPaymentModal(data);
+        if (data.paid_by_wallet) {
+          switchTab('orders');
+          init();
+        } else {
+          openPaymentModal(data);
+        }
       } catch (err) {
         showToast(err.message || 'خطا در ثبت سفارش', '❌');
       } finally {
         btn.disabled = false;
         btn.textContent = 'تایید نهایی و صدور فاکتور';
+      }
+    }
+
+    function copyTextValue(val, label = 'متن') {
+      if (!val) return;
+      navigator.clipboard.writeText(val).then(() => {
+        showToast(`${label} کپی شد!`, '📋');
+        haptic('light');
+      }).catch(() => showToast(label + ' کپی نشد', '⚠️'));
+    }
+
+    function renderSubscriptions() {
+      const box = document.getElementById('subscriptions-list');
+      if (!box) return;
+      if (!Array.isArray(allSubscriptions) || allSubscriptions.length === 0) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = `
+        <div class="bg-[#121212] text-white border-2 border-black p-3.5 shadow-[4px_4px_0_0_#1DB954] space-y-2.5">
+          <div class="flex items-center justify-between border-b border-white/20 pb-1.5">
+            <span class="text-xs font-black text-[#1ED760]">⚡ اشتراک‌های فعال شما</span>
+            <span class="text-[10px] font-bold text-neutral-300">${allSubscriptions.length} سرویس</span>
+          </div>
+          ${allSubscriptions.map(s => `
+            <div class="p-2.5 bg-[#181818] border border-white/25 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-white">${s.plan_title}</span>
+                <span class="text-[10px] px-2 py-0.5 font-black ${s.is_active_now ? 'bg-[#1DB954] text-black' : 'bg-rose-600 text-white'}">${s.is_active_now ? (s.remaining_days + ' روز مانده') : 'منقضی'}</span>
+              </div>
+              ${s.target_account_email ? `<div class="text-[11px] font-mono text-neutral-300" dir="ltr">🎧 ${s.target_account_email}</div>` : ''}
+              ${s.family_name ? `<div class="text-[10px] text-[#1ED760] font-bold">👨‍👩‍👧‍👦 فمیلی: ${s.family_name}</div>` : ''}
+              <div class="flex justify-between text-[10px] text-neutral-400">
+                <span>انقضا: ${s.expires_at_fa || '-'}</span>
+              </div>
+              <div class="w-full h-1.5 bg-neutral-700">
+                <div class="h-1.5 bg-[#1DB954]" style="width:${Math.min(100, Math.max(0, s.progress_percent || 0))}%"></div>
+              </div>
+              ${s.delivered_payload ? `
+                <div class="mt-1.5 p-2 bg-black border border-[#1DB954]/50">
+                  <div class="flex justify-between items-center mb-1">
+                    <span class="text-[10px] text-[#1ED760] font-black">🔐 اطلاعات تحویلی / کانفیگ</span>
+                    <button type="button" onclick='copyTextValue(${JSON.stringify(s.delivered_payload)}, "اطلاعات")' class="px-2 py-0.5 bg-[#1DB954] text-black text-[10px] font-black">کپی</button>
+                  </div>
+                  <pre class="text-[10px] font-mono text-neutral-200 whitespace-pre-wrap break-all" dir="ltr">${s.delivered_payload}</pre>
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    async function submitOrderCredentialFix(orderId) {
+      const email = (document.getElementById(`fix-email-${orderId}`)?.value || '').trim();
+      const pwd = (document.getElementById(`fix-pwd-${orderId}`)?.value || '').trim();
+      const mode = document.getElementById(`fix-mode-${orderId}`)?.value || 'EXISTING_ACCOUNT';
+      if (!email || email.length < 4) {
+        showToast('ایمیل معتبر وارد کنید', '⚠️');
+        return;
+      }
+      if (mode !== 'CREATE_NEW_ACCOUNT' && pwd.length < 4) {
+        showToast('رمز عبور جدید را وارد کنید', '⚠️');
+        return;
+      }
+      const headers = { 'Content-Type': 'application/json' };
+      if (tg?.initData) {
+        headers['Authorization'] = 'tma ' + tg.initData;
+        headers['X-Telegram-Init-Data'] = tg.initData;
+      }
+      const res = await fetch(`/api/webapp/orders/${orderId}/update-credentials`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          service_account_email: email,
+          service_account_password: pwd,
+          service_account_mode: mode
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        showToast(data.message || 'اطلاعات بروزرسانی شد', '✅');
+        renderOrders();
+      } else {
+        showToast(data.detail || 'خطا در ثبت اطلاعات', '❌');
       }
     }
 
@@ -1753,6 +1881,7 @@
       const headers = {};
       if (tg?.initData) {
         headers['Authorization'] = 'tma ' + tg.initData;
+        headers['X-Telegram-Init-Data'] = tg.initData;
       }
 
       try {
@@ -1761,9 +1890,11 @@
           const data = await res.json();
           if (data.orders && data.orders.length > 0) {
             container.innerHTML = data.orders.map(o => {
-              let statusBadge = 'bg-[#FFDE00] text-black border border-black';
+              let statusBadge = 'bg-[#1DB954] text-black border border-black';
               if (o.status === 'PENDING_PAYMENT') {
                 statusBadge = 'bg-amber-300 text-black border border-black';
+              } else if (o.status === 'NEED_ACTION') {
+                statusBadge = 'bg-orange-500 text-white border border-black';
               } else if (o.status === 'CANCELLED' || o.status === 'REJECTED') {
                 statusBadge = 'bg-red-500 text-white border border-black';
               }
@@ -1775,11 +1906,42 @@
                     <div class="font-black text-black">واریز به: ${o.bank_card.bank_name} (${o.bank_card.cardholder_name})</div>
                     <div class="flex items-center justify-between font-mono font-black text-xs text-black bg-white p-2 border border-black">
                       <span>${o.bank_card.card_number}</span>
-                      <button onclick="copySpecificCard('${o.bank_card.raw_number || o.bank_card.card_number}')" class="px-2.5 py-1 bg-black text-[#FFDE00] text-[10px] font-black border border-black hover:bg-neutral-800">کپی</button>
+                      <button onclick="copySpecificCard('${o.bank_card.raw_number || o.bank_card.card_number}')" class="px-2.5 py-1 bg-[#121212] text-[#1ED760] text-[10px] font-black border border-black hover:bg-neutral-800">کپی</button>
                     </div>
-                    <button onclick='openPaymentModal(${JSON.stringify({order_id: o.id, order_number: o.order_number, final_total: o.total_amount_irr, bank_card: o.bank_card})})' class="w-full py-2 bg-black text-[#FFDE00] text-[11px] font-black uppercase border border-black shadow-[2px_2px_0_0_#FFDE00] mt-1 hover:bg-neutral-800">
+                    <button onclick='openPaymentModal(${JSON.stringify({order_id: o.id, order_number: o.order_number, final_total: o.total_amount_irr, bank_card: o.bank_card})})' class="w-full py-2 bg-[#121212] text-[#1ED760] text-[11px] font-black uppercase border border-black shadow-[2px_2px_0_0_#1DB954] mt-1 hover:bg-neutral-800">
                       بارگذاری فیش واریزی
                     </button>
+                  </div>
+                `;
+              }
+
+              let needActionBox = '';
+              if (o.status === 'NEED_ACTION') {
+                needActionBox = `
+                  <div class="mt-2.5 p-3 bg-orange-50 border-2 border-black space-y-2 text-xs">
+                    <div class="font-black text-orange-800">⚠️ نیاز به اصلاح اطلاعات اکانت: ${o.credential_issue_note || 'لطفاً ایمیل و رمز عبور اسپاتیفای را بررسی و مجدد ثبت کنید.'}</div>
+                    <select id="fix-mode-${o.id}" class="w-full px-2.5 py-1.5 bg-white border border-black text-xs font-bold">
+                      <option value="EXISTING_ACCOUNT" ${o.service_account_mode === 'CREATE_NEW_ACCOUNT' ? '' : 'selected'}>اکانت دارم</option>
+                      <option value="CREATE_NEW_ACCOUNT" ${o.service_account_mode === 'CREATE_NEW_ACCOUNT' ? 'selected' : ''}>ساخت اکانت جدید</option>
+                    </select>
+                    <input type="text" id="fix-email-${o.id}" value="${o.service_account_email || ''}" placeholder="ایمیل اسپاتیفای" dir="ltr" class="w-full px-2.5 py-1.5 bg-white border border-black text-xs font-mono">
+                    <input type="password" id="fix-pwd-${o.id}" placeholder="رمز عبور جدید اسپاتیفای" dir="ltr" class="w-full px-2.5 py-1.5 bg-white border border-black text-xs font-mono">
+                    <button type="button" onclick="submitOrderCredentialFix(${o.id})" class="w-full py-2 bg-[#121212] text-[#1ED760] font-black text-xs border border-black">
+                      ثبت اطلاعات جدید و ارسال برای فعال‌سازی
+                    </button>
+                  </div>
+                `;
+              }
+
+              let deliveredBox = '';
+              if (o.delivered_credentials) {
+                deliveredBox = `
+                  <div class="mt-2.5 p-3 bg-[#121212] text-white border-2 border-black space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[11px] font-black text-[#1ED760]">🔐 اطلاعات سرویس تحویلی</span>
+                      <button type="button" onclick='copyTextValue(${JSON.stringify(o.delivered_credentials)}, "اطلاعات تحویلی")' class="px-2 py-0.5 bg-[#1DB954] text-black text-[10px] font-black">کپی</button>
+                    </div>
+                    <pre class="text-[11px] font-mono text-neutral-100 whitespace-pre-wrap break-all" dir="ltr">${o.delivered_credentials}</pre>
                   </div>
                 `;
               }
@@ -1790,11 +1952,15 @@
                     <span class="text-xs font-black">[ سفارش #${o.order_number} ]</span>
                     <span class="${statusBadge} text-[10px] font-black px-2 py-0.5">${o.status_title || o.status}</span>
                   </div>
-                  <div class="text-xs text-neutral-600 font-bold mb-2">${o.shipping_method_title} • ${o.created_at}</div>
+                  <div class="text-xs text-neutral-600 font-bold mb-1.5">تحویل دیجیتال • ${o.created_at}</div>
+                  ${o.service_account_email ? `<div class="text-[11px] font-mono text-black bg-neutral-100 px-2 py-1 border border-black mb-1.5" dir="ltr">🎧 ${o.service_account_email}</div>` : ''}
+                  ${o.family_name || o.subscription_expires_at ? `<div class="text-[11px] font-bold text-emerald-700 mb-1.5">${o.family_name ? '👨‍👩‍👧‍👦 ' + o.family_name + ' • ' : ''}${o.subscription_expires_at ? 'انقضا: ' + o.subscription_expires_at : ''}</div>` : ''}
                   <div class="text-xs font-black border-t-2 border-black pt-2 flex justify-between">
                     <span>مبلغ سفارش:</span>
                     <span>${formatToman(o.total_amount_irr)}</span>
                   </div>
+                  ${needActionBox}
+                  ${deliveredBox}
                   ${cardSection}
                 </div>
               `;
@@ -1843,12 +2009,12 @@
         if (!tickets || tickets.length === 0) {
           container.innerHTML = `
             <div class="ios-card text-center py-8 px-4">
-              <div class="w-12 h-12 bg-[#007AFF]/10 text-[#007AFF] rounded-full flex items-center justify-center text-xl mx-auto mb-2">
+              <div class="w-12 h-12 bg-[#1DB954]/15 text-[#121212] border-2 border-black flex items-center justify-center text-xl mx-auto mb-2">
                 <i class="ri-ticket-2-line"></i>
               </div>
               <h4 class="font-bold text-xs text-black mb-1">هیچ تیکت پشتیبانی ثبت نکرده‌اید</h4>
               <p class="text-[11px] text-ios-secondaryLabel mb-3">سوالی دارید؟ کارشناسان ما آماده پاسخگویی هستند.</p>
-              <button onclick="openNewTicketModal()" class="px-4 py-2 bg-[#007AFF] text-white text-xs font-bold rounded-xl active:scale-95 transition-transform shadow-xs">
+              <button onclick="openNewTicketModal()" class="px-4 py-2 bg-[#121212] text-[#1ED760] border-2 border-black text-xs font-black active:scale-95 transition-transform shadow-[2px_2px_0_0_#1DB954]">
                 ثبت اولین تیکت
               </button>
             </div>
@@ -1966,7 +2132,7 @@
           if (msg.sender_type === 'USER') {
             html += `
               <div class="flex flex-col items-start max-w-[85%]">
-                <div class="bg-[#007AFF] text-white p-3 rounded-2xl rounded-bl-xs text-xs leading-relaxed">
+                <div class="bg-[#121212] text-[#1ED760] border-2 border-black p-3 text-xs leading-relaxed">
                   <div class="text-[10px] opacity-75 mb-0.5">شما</div>
                   <div class="whitespace-pre-wrap">${msg.message}</div>
                 </div>
@@ -2040,20 +2206,27 @@
 
       const name = u.full_name || '';
       const phone = u.phone_number || '';
-      const addr = u.address || '';
-      const postal = u.postal_code || '';
+      const sEmail = u.spotify_email || '';
 
       // Pre-fill profile tab
       if (document.getElementById('profile-full-name')) document.getElementById('profile-full-name').value = name;
       if (document.getElementById('profile-phone')) document.getElementById('profile-phone').value = phone;
-      if (document.getElementById('profile-address')) document.getElementById('profile-address').value = addr;
-      if (document.getElementById('profile-postal-code')) document.getElementById('profile-postal-code').value = postal;
+      if (document.getElementById('profile-spotify-email')) document.getElementById('profile-spotify-email').value = sEmail;
 
       // Pre-fill checkout drawer
       if (document.getElementById('cust-name') && name) document.getElementById('cust-name').value = name;
       if (document.getElementById('cust-phone') && phone) document.getElementById('cust-phone').value = phone;
-      if (document.getElementById('cust-address') && addr) document.getElementById('cust-address').value = addr;
-      if (document.getElementById('cust-postal') && postal) document.getElementById('cust-postal').value = postal;
+      if (document.getElementById('cust-spotify-email') && sEmail) document.getElementById('cust-spotify-email').value = sEmail;
+
+      const famBadge = document.getElementById('profile-family-badge');
+      if (famBadge) {
+        if (u.family_name) {
+          famBadge.textContent = `👨‍👩‍👧‍👦 ${u.family_name}`;
+          famBadge.classList.remove('hidden');
+        } else {
+          famBadge.classList.add('hidden');
+        }
+      }
 
       // Header & badges
       if (document.getElementById('profile-display-name')) {
@@ -2089,8 +2262,7 @@
       const btn = document.getElementById('btn-save-profile');
       const name = (document.getElementById('profile-full-name')?.value || '').trim();
       const phone = (document.getElementById('profile-phone')?.value || '').trim();
-      const address = (document.getElementById('profile-address')?.value || '').trim();
-      const postal = (document.getElementById('profile-postal-code')?.value || '').trim();
+      const spotifyEmail = (document.getElementById('profile-spotify-email')?.value || '').trim();
 
       const tgUser = tg?.initDataUnsafe?.user || window.Telegram?.WebApp?.initDataUnsafe?.user;
       const urlParams = new URLSearchParams(window.location.search);
@@ -2106,14 +2278,13 @@
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            ...(initData ? { 'Authorization': `tma ${initData}` } : {})
+            ...(initData ? { 'Authorization': `tma ${initData}`, 'X-Telegram-Init-Data': initData } : {})
           },
           body: JSON.stringify({
             telegram_id: tgId || undefined,
             full_name: name,
             phone_number: phone,
-            address: address,
-            postal_code: postal,
+            spotify_email: spotifyEmail,
             preferred_currency: currentCurrency
           })
         });
@@ -2124,8 +2295,8 @@
         // Synchronize with checkout drawer fields
         if (document.getElementById('cust-name')) document.getElementById('cust-name').value = name;
         if (document.getElementById('cust-phone')) document.getElementById('cust-phone').value = phone;
-        if (document.getElementById('cust-address')) document.getElementById('cust-address').value = address;
-        if (document.getElementById('cust-postal')) document.getElementById('cust-postal').value = postal;
+        if (document.getElementById('cust-spotify-email')) document.getElementById('cust-spotify-email').value = spotifyEmail;
+        if (currentUser) currentUser.spotify_email = spotifyEmail;
 
         if (document.getElementById('profile-display-name') && name) {
           document.getElementById('profile-display-name').textContent = name;

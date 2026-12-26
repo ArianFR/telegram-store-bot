@@ -13,29 +13,36 @@ CACHE_KEY_STOREFRONT = "storefront_dynamic_settings"
 
 DEFAULT_STOREFRONT_CONFIG: Dict[str, str] = {
     # Brand & Identity (100% Variable)
-    "store_name": getattr(settings, "STORE_NAME", "فروشگاه آنلاین") or "فروشگاه آنلاین",
+    "store_name": getattr(settings, "STORE_NAME", "SpotiBuy | اسپاتی‌بای")
+    or "SpotiBuy | اسپاتی‌بای",
     "store_slogan": getattr(
-        settings, "STORE_SLOGAN", "تضمین ۱۰۰٪ اصالت کالا و ارسال سریع به سراسر کشور"
+        settings,
+        "STORE_SLOGAN",
+        "مرجع تخصصی پرمیوم کردن اکانت اسپاتیفای و خرید اشتراک VPN پرسرعت",
     ),
     "store_description": getattr(
         settings,
         "STORE_DESCRIPTION",
-        "مرجع تخصصی خرید آنلاین کالا با ضمانت اصالت و ارسال سریع",
+        "فعالسازی قانونی اسپاتیفای پرمیوم روی اکانت شخصی شما (Individual, Duo, Family) و خرید اشتراک VPN اختصاصی با تحویل سریع و گارانتی کامل",
     ),
     "store_keywords": getattr(
         settings,
         "STORE_KEYWORDS",
-        "فروشگاه آنلاین, خرید اینترنتی, فروشگاه تلگرام, سفارش آنلاین",
+        "خرید اسپاتیفای پرمیوم, پرمیوم کردن اکانت اسپاتیفای, اسپاتیفای فمیلی, خرید VPN, اشتراک V2Ray, SpotiBuy",
     ),
-    "store_phone": getattr(settings, "STORE_PHONE", "021-12345678"),
-    "store_address": getattr(settings, "STORE_ADDRESS", "تهران، خیابان ولیعصر"),
+    "store_phone": getattr(settings, "STORE_PHONE", "پشتیبانی آنلاین ۲۴ ساعته تلگرام"),
+    "store_address": getattr(
+        settings, "STORE_ADDRESS", "سرویس آنلاین تحویل و فعالسازی دیجیتال"
+    ),
     "store_hours": getattr(
-        settings, "STORE_HOURS", "شنبه تا پنجشنبه ۹ الی ۲۱ • جمعه‌ها ۱۰ الی ۱۶"
+        settings,
+        "STORE_HOURS",
+        "همه‌روزه ۲۴ ساعته (تحویل آنی VPN • فعالسازی سریع اسپاتیفای)",
     ),
     "store_logo_url": getattr(settings, "STORE_LOGO_URL", ""),
     "store_favicon_url": getattr(settings, "STORE_FAVICON_URL", ""),
-    "brand_logo_icon": getattr(settings, "STORE_BRAND_ICON", "🛍️"),
-    "store_theme_color": getattr(settings, "STORE_THEME_COLOR", "#f59e0b"),
+    "brand_logo_icon": getattr(settings, "STORE_BRAND_ICON", "🎧"),
+    "store_theme_color": getattr(settings, "STORE_THEME_COLOR", "#1DB954"),
     "telegram_channel": getattr(settings, "TELEGRAM_CHANNEL", ""),
     "telegram_support": getattr(settings, "TELEGRAM_SUPPORT", ""),
     "instagram_id": getattr(settings, "INSTAGRAM_ID", ""),
@@ -47,42 +54,42 @@ DEFAULT_STOREFRONT_CONFIG: Dict[str, str] = {
     # Telegram Bot
     "bot_welcome_message": getattr(settings, "BOT_WELCOME_MESSAGE", ""),
     # Hero Banner
-    "hero_badge": "✨ جشنواره تخفیف‌های شگفت‌انگیز فروشگاه",
-    "hero_title": "بهترین انتخاب‌ها با بالاترین کیفیت و ضمانت",
-    "hero_subtitle": "تنوع گسترده کالاها، ارسال سریع و تضمین ۱۰۰٪ اصالت سفارش‌ها",
-    "hero_cta_primary_text": "🛍 مشاهده محصولات و خرید",
+    "hero_badge": "🎧 فعالسازی قانونی اسپاتیفای پرمیوم + VPN اختصاصی",
+    "hero_title": "پرمیوم‌سازی اکانت شخصی اسپاتیفای و اشتراک VPN پرسرعت",
+    "hero_subtitle": "بدون حذف پلی‌لیست‌ها • گارانتی کامل تا آخرین روز اشتراک • تحویل آنی کانفیگ VPN",
+    "hero_cta_primary_text": "🎧 مشاهده پلن‌ها و خرید اشتراک",
     "hero_cta_primary_link": "/products",
-    "hero_cta_secondary_text": "🔥 پرفروش‌ترین کالاها",
+    "hero_cta_secondary_text": "🛡️ پرفروش‌ترین اشتراک‌های VPN",
     "hero_cta_secondary_link": "/products?sort=popular",
     "hero_image_url": "",
     # Top Announcement Bar
     "announcement_enabled": "true",
-    "announcement_text": "✨ تضمین ۱۰۰٪ اصالت کالا و تاریخ مصرف معتبر • ارسال فوری با بسته‌بندی ایمن به سراسر کشور",
+    "announcement_text": "⚡ تحویل آنی اشتراک VPN از مخزن هوشمند • فعالسازی اسپاتیفای پرمیوم روی اکانت شخصی شما با ضمانت کامل",
     "announcement_link": "",
     # Flash Sale / Limited-Time Special Offer (فروش ویژه و حراج زمان‌دار)
     "flash_sale_enabled": "true",
-    "flash_sale_title": "حراج شگفت‌انگیز و تخفیف‌های ویژه 🔥",
-    "flash_sale_subtitle": "تخفیف‌های استثنایی و محدود با ظرفیت ویژه تا پایان زمان حراج",
-    "flash_sale_end_time": "2026-10-15T23:59:59",
-    "flash_sale_discount_label": "تا ۵۰٪ تخفیف",
-    "flash_sale_badge": "فروش ویژه",
+    "flash_sale_title": "تخفیف‌های شگفت‌انگیز اشتراک‌ها 🔥",
+    "flash_sale_subtitle": "پکیج‌های ویژه اسپاتیفای و کانفیگ VPN با ظرفیت محدود تا پایان زمان جشنواره",
+    "flash_sale_end_time": "2026-12-31T23:59:59",
+    "flash_sale_discount_label": "تا ۳۰٪ تخفیف",
+    "flash_sale_badge": "پیشنهاد ویژه",
     # Sale Launch Countdown (شمارنده شروع فروش)
-    "countdown_enabled": "true",
-    "countdown_title": "شمارنده شروع فروش بزرگ فصل ⏳",
-    "countdown_target_time": "2026-10-12T20:00:00",
+    "countdown_enabled": "false",
+    "countdown_title": "شمارنده شروع جشنواره جدید ⏳",
+    "countdown_target_time": "2026-12-31T20:00:00",
     "countdown_badge": "به زودی",
     # Value Props / Features
-    "feature_1_title": "ضمانت ۱۰۰٪ اصالت کالا",
-    "feature_1_desc": "ارائه کالاها با تضمین اصالت و بسته‌بندی اورجینال",
-    "feature_2_title": "ارسال سریع و مطمئن",
-    "feature_2_desc": "تحویل روزانه در تهران و پست پیشتاز به تمام شهرهای ایران",
-    "feature_3_title": "پشتیبانی تخصصی و ۲۴ ساعته",
-    "feature_3_desc": "مشاوره خرید و پیگیری سفارش‌ها توسط کارشناسان در تلگرام و تلفن",
-    "feature_4_title": "تضمین بهترین قیمت",
-    "feature_4_desc": "قیمت‌گذاری منصفانه و تخفیف‌های ویژه همراهان و مشتریان وفادار",
+    "feature_1_title": "پرمیوم روی اکانت شخصی شما",
+    "feature_1_desc": "تمامی پلی‌لیست‌ها، لایک‌ها و تاریخچه اکانت اسپاتیفای شما کاملاً حفظ می‌شود",
+    "feature_2_title": "تحویل آنی اشتراک‌های VPN",
+    "feature_2_desc": "ارسال خودکار کانفیگ اختصاصی در تلگرام و پنل کاربری بلافاصله پس از تایید پرداخت",
+    "feature_3_title": "گارانتی کامل و یادآور تمدید",
+    "feature_3_desc": "پشتیبانی ۲۴ ساعته در طول دوره اشتراک و یادآوری هوشمند پیش از تاریخ انقضا",
+    "feature_4_title": "مدیریت فمیلی‌ها و تمدید یکپارچه",
+    "feature_4_desc": "تمدید بی‌وقفه روی همان ایمیل قبلی و پرداخت کارت‌به‌کارت، کیف پول یا تتر",
     # Footer
-    "footer_about_text": "فروشگاه اینترنتی ما مرجع تخصصی عرضه باکیفیت‌ترین محصولات با ضمانت اصالت کالا، بهترین قیمت و ارسال سریع به سراسر کشور است.",
-    "footer_copyright": "تمامی حقوق مادی و معنوی برای این فروشگاه محفوظ است.",
+    "footer_about_text": "اسپاتی‌بای مرجع تخصصی ارتقای قانونی اکانت اسپاتیفای پرمیوم و عرضه اشتراک‌های پرسرعت VPN با تحویل خودکار، رمزنگاری اطلاعات و پشتیبانی ۲۴ ساعته است.",
+    "footer_copyright": "تمامی حقوق مادی و معنوی برای اسپاتی‌بای (SpotiBuy) محفوظ است.",
     # Trust Badges & Enamad
     "trust_badges_enabled": "false",
     "trust_badges_title": "نماد اعتماد و مجوزها",

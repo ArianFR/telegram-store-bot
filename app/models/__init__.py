@@ -17,6 +17,14 @@ from app.models.ticket import (
 )
 from app.models.review import Review
 from app.models.wishlist import WishlistItem
+from app.models.family import SpotifyFamily
+from app.models.subscription import (
+    Subscription,
+    SubscriptionStatus,
+    ServiceType,
+    AccountCredentialMode,
+    DigitalVaultItem,
+)
 
 __all__ = [
     "User",
@@ -44,4 +52,10 @@ __all__ = [
     "TicketSenderType",
     "Review",
     "WishlistItem",
+    "SpotifyFamily",
+    "Subscription",
+    "SubscriptionStatus",
+    "ServiceType",
+    "AccountCredentialMode",
+    "DigitalVaultItem",
 ]

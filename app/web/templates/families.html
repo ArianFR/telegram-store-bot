@@ -1,0 +1,488 @@
+{% extends "base.html" %}
+
+{% block title %}مدیریت فمیلی‌های اسپاتیفای | اسپاتی‌بای{% endblock %}
+{% block header_icon %}👨‍👩‍👧‍👦{% endblock %}
+{% block header_title %}مدیریت فمیلی‌های اسپاتیفای و ظرفیت اسلات‌ها{% endblock %}
+
+{% block header_actions %}
+  <a href="/admin/families/export" class="btn btn-secondary">
+    <span>📊</span>
+    <span>خروجی اکسل فمیلی‌ها</span>
+  </a>
+  <button class="btn btn-primary" onclick="openModal('add-family-modal')" style="background: #1DB954; color: #121212; font-weight: 800; border: none;">
+    <span>➕</span>
+    <span>افزودن فمیلی جدید</span>
+  </button>
+{% endblock %}
+
+{% block content %}
+{% if msg %}
+  <div class="alert alert-success" style="margin-bottom: 1.25rem;">✅ {{ msg }}</div>
+{% endif %}
+{% if error %}
+  <div class="alert alert-danger" style="margin-bottom: 1.25rem;">⚠️ {{ error }}</div>
+{% endif %}
+
+<!-- KPI Summary Cards -->
+<div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+  <div class="stat-card" style="background: #fff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 1.15rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+      <span style="font-size: 0.82rem; color: #475569; font-weight: 700;">تعداد فمیلی‌ها</span>
+      <span style="font-size: 1.3rem;">👨‍👩‍👧‍👦</span>
+    </div>
+    <div style="font-size: 1.6rem; font-weight: 900; color: #0f172a;">{{ total_families }}</div>
+  </div>
+
+  <div class="stat-card" style="background: #fff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 1.15rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+      <span style="font-size: 0.82rem; color: #475569; font-weight: 700;">اسلات‌های اشغال / کل</span>
+      <span style="font-size: 1.3rem;">🎧</span>
+    </div>
+    <div style="font-size: 1.6rem; font-weight: 900; color: #0f172a;">{{ occupied_slots }} <span style="font-size: 0.9rem; color: #64748b;">از {{ total_slots }}</span></div>
+  </div>
+
+  <div class="stat-card" style="background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 14px; padding: 1.15rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+      <span style="font-size: 0.82rem; color: #065f46; font-weight: 700;">اسلات‌های آزاد آماده فروش</span>
+      <span style="font-size: 1.3rem;">🟢</span>
+    </div>
+    <div style="font-size: 1.6rem; font-weight: 900; color: #059669;">{{ free_slots }}</div>
+  </div>
+
+  <div class="stat-card" style="background: {% if expired_occupying_slots > 0 %}#fff1f2{% else %}#fff{% endif %}; border: 1.5px solid {% if expired_occupying_slots > 0 %}#fda4af{% else %}#cbd5e1{% endif %}; border-radius: 14px; padding: 1.15rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+      <span style="font-size: 0.82rem; color: #9f1239; font-weight: 700;">اعضای منقضی‌شده در فمیلی</span>
+      <span style="font-size: 1.3rem;">🧹</span>
+    </div>
+    <div style="font-size: 1.6rem; font-weight: 900; color: #be123c;">{{ expired_occupying_slots }}</div>
+  </div>
+
+  <div class="stat-card" style="background: {% if expiring_masters_count > 0 %}#fffbeb{% else %}#fff{% endif %}; border: 1.5px solid {% if expiring_masters_count > 0 %}#fcd34d{% else %}#cbd5e1{% endif %}; border-radius: 14px; padding: 1.15rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+      <span style="font-size: 0.82rem; color: #92400e; font-weight: 700;">فمیلی‌های مادر نزدیک به تمدید</span>
+      <span style="font-size: 1.3rem;">⏳</span>
+    </div>
+    <div style="font-size: 1.6rem; font-weight: 900; color: #b45309;">{{ expiring_masters_count }}</div>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="glass-card" style="margin-bottom: 1.5rem; padding: 1rem 1.25rem;">
+  <form method="GET" action="/admin/families" style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end;">
+    <div style="min-width: 190px;">
+      <label class="form-label" style="font-size: 0.8rem;">🌍 فیلتر ریجن</label>
+      <select name="region" class="form-control">
+        <option value="">همه ریجن‌ها</option>
+        {% for r_code, r_label in regions.items() %}
+          <option value="{{ r_code }}" {% if region_filter == r_code %}selected{% endif %}>{{ r_label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="min-width: 180px;">
+      <label class="form-label" style="font-size: 0.8rem;">🚦 وضعیت فمیلی</label>
+      <select name="status_filter" class="form-control">
+        <option value="">همه وضعیت‌ها</option>
+        <option value="ACTIVE" {% if status_filter == 'ACTIVE' %}selected{% endif %}>🟢 فعال</option>
+        <option value="SUSPENDED" {% if status_filter == 'SUSPENDED' %}selected{% endif %}>⛔ تعلیق / بررسی</option>
+        <option value="ARCHIVED" {% if status_filter == 'ARCHIVED' %}selected{% endif %}>📦 بایگانی</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">اعمال فیلتر</button>
+    {% if region_filter or status_filter %}
+      <a href="/admin/families" class="btn btn-secondary">پاکسازی</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Family Cards Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1.25rem;">
+  {% for item in family_cards %}
+  {% set fam = item.family %}
+  <div class="glass-card" style="padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between; border: 1.5px solid {% if fam.is_full %}#cbd5e1{% else %}#86efac{% endif %} !important;">
+    <div>
+      <!-- Header -->
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.85rem;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+            <h3 style="font-size: 1.05rem; font-weight: 800; margin: 0;">{{ fam.name }}</h3>
+            <span class="badge" style="background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; font-size: 0.74rem;">{{ fam.region_label_fa }}</span>
+          </div>
+          <div style="font-size: 0.8rem; color: #475569; margin-top: 0.35rem; font-family: monospace;" dir="ltr">
+            {{ fam.master_email }}
+          </div>
+        </div>
+        <span class="badge {% if fam.status != 'ACTIVE' %}badge-danger{% elif fam.is_full %}badge-warning{% else %}badge-success{% endif %}" style="font-size: 0.74rem;">
+          {{ fam.status_title_fa }}
+        </span>
+      </div>
+
+      <!-- Occupancy Progress -->
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.75rem; margin-bottom: 0.9rem;">
+        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.4rem;">
+          <span>ظرفیت اسلات‌های مشتری: {{ fam.members_count }} از {{ fam.max_members }}</span>
+          <span style="color: {% if fam.free_slots > 0 %}#059669{% else %}#dc2626{% endif %};">{{ fam.free_slots }} اسلات آزاد</span>
+        </div>
+        <div style="width: 100%; height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden;">
+          <div style="width: {{ fam.occupancy_percent }}%; height: 100%; background: {% if fam.is_full %}#ef4444{% else %}#1DB954{% endif %};"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.55rem; font-size: 0.75rem; color: #64748b;">
+          <span>🗓 تمدید مادر: <strong style="color: {% if fam.is_master_overdue or fam.is_master_expiring_soon %}#dc2626{% else %}#0f172a{% endif %};">{{ item.renews_fa }}</strong></span>
+          {% if fam.monthly_cost_irr %}
+            <span>💵 هزینه: <strong>{{ "{:,.0f}".format(fam.monthly_cost_irr) }} ت</strong></span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Secret Box (Revealed on Click) -->
+      <div id="fam-secret-box-{{ fam.id }}" style="display: none; background: #121212; color: #fff; border-radius: 10px; padding: 0.75rem; margin-bottom: 0.9rem; font-size: 0.8rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+          <span style="color: #1DB954; font-weight: 800;">🔑 اطلاعات ورود و آدرس تایید فمیلی</span>
+          <button type="button" onclick="document.getElementById('fam-secret-box-{{ fam.id }}').style.display='none'" style="background: none; border: none; color: #94a3b8; cursor: pointer;">✕</button>
+        </div>
+        <div style="margin-bottom: 0.25rem;">پسورد مادر: <code id="fam-pwd-{{ fam.id }}" dir="ltr" style="color: #1ED760; background: #1f2937; padding: 2px 6px; border-radius: 4px;">—</code></div>
+        <div style="margin-bottom: 0.25rem;">آدرس تایید فمیلی: <code id="fam-addr-{{ fam.id }}" dir="ltr" style="color: #e2e8f0;">—</code></div>
+        <div>لینک دعوت: <code id="fam-inv-{{ fam.id }}" dir="ltr" style="color: #38bdf8; word-break: break-all;">—</code></div>
+      </div>
+
+      <!-- Assigned Members List -->
+      <div style="margin-bottom: 0.9rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+          <span style="font-size: 0.82rem; font-weight: 800; color: #0f172a;">👥 مشتریان عضو این فمیلی ({{ item.members|length }})</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openAssignModal({{ fam.id }}, '{{ fam.name|e }}')" style="padding: 0.2rem 0.55rem; font-size: 0.74rem;">
+            ➕ افزودن مشتری
+          </button>
+        </div>
+
+        {% if item.members %}
+        <div style="display: flex; flex-direction: column; gap: 0.4rem; max-height: 220px; overflow-y: auto;">
+          {% for mr in item.members %}
+          {% set u = mr.user %}
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.45rem 0.6rem; border-radius: 8px; background: {% if mr.is_sub_expired %}#fff1f2{% else %}#f8fafc{% endif %}; border: 1px solid {% if mr.is_sub_expired %}#fecdd3{% else %}#e2e8f0{% endif %}; font-size: 0.78rem;">
+            <div style="min-width: 0;">
+              <div style="font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;">
+                <span>{{ u.full_name or u.username or ('کاربر #' ~ u.id) }}</span>
+                {% if mr.is_sub_expired %}
+                  <span class="badge badge-danger" style="font-size: 0.65rem;">منقضی‌شده (آزادسازی)</span>
+                {% elif mr.latest_sub %}
+                  <span class="badge badge-success" style="font-size: 0.65rem;">{{ mr.remaining_days }} روز مانده ({{ mr.exp_fa }})</span>
+                {% endif %}
+              </div>
+              <div style="font-size: 0.72rem; color: #64748b; font-family: monospace;" dir="ltr">
+                {{ u.spotify_email or (('@' ~ u.username) if u.username else ('ID: ' ~ u.telegram_id)) }}
+              </div>
+            </div>
+            <div style="display: flex; gap: 0.3rem; shrink: 0;">
+              <a href="/admin/users?q={{ u.telegram_id or u.id }}" class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.45rem; font-size: 0.7rem;" title="پرونده کاربر">👁</a>
+              <button type="button" onclick="removeMemberFromFamily({{ fam.id }}, {{ u.id }})" class="btn btn-danger btn-sm" style="padding: 0.2rem 0.45rem; font-size: 0.7rem;" title="خروج از این فمیلی">✕</button>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+          <div style="font-size: 0.78rem; color: #64748b; padding: 0.65rem; text-align: center; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px;">
+            هنوز هیچ مشتری در این فمیلی قرار نگرفته است.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Footer Actions -->
+    <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; padding-top: 0.75rem; border-top: 1px solid #e2e8f0;">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="revealFamilySecrets({{ fam.id }})">🔐 مشاهده رمز و آدرس</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="openFamilyMsgModal({{ fam.id }}, '{{ fam.name|e }}')">📩 پیام به اعضا</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="openEditFamilyModal({{ fam.id }})">✏️ ویرایش</button>
+      <form method="POST" action="/admin/families/{{ fam.id }}/delete" onsubmit="return confirm('آیا از حذف این فمیلی مطمئن هستید؟ اعضای آن بدون فمیلی می‌شوند.')" style="margin-right: auto;">
+        <button type="submit" class="btn btn-danger btn-sm">🗑</button>
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <div class="glass-card" style="grid-column: 1 / -1; text-align: center; padding: 3rem;">
+    هنوز هیچ فمیلی اسپاتیفای ثبت نشده است. روی دکمه «➕ افزودن فمیلی جدید» کلیک کنید.
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Add Family Modal -->
+<div id="add-family-modal" class="modal-backdrop">
+  <div class="modal-content" style="max-width: 560px;">
+    <div class="modal-header">
+      <h3>➕ افزودن فمیلی جدید اسپاتیفای</h3>
+      <button class="modal-close" onclick="closeModal('add-family-modal')">&times;</button>
+    </div>
+    <form method="POST" action="/admin/families/add">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
+        <div class="form-group">
+          <label class="form-label">نام فمیلی *</label>
+          <input type="text" name="name" class="form-control" placeholder="مثال: فمیلی ۰۳ - ترکیه" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ریجن اکانت</label>
+          <select name="region" class="form-control">
+            {% for r_code, r_label in regions.items() %}
+              <option value="{{ r_code }}">{{ r_label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
+        <div class="form-group">
+          <label class="form-label">ایمیل اکانت مادر *</label>
+          <input type="email" name="master_email" class="form-control" dir="ltr" required placeholder="master@domain.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">رمز عبور اکانت مادر (ذخیره رمزنگاری‌شده)</label>
+          <input type="text" name="master_password" class="form-control" dir="ltr" placeholder="••••••••">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">آدرس تایید عضویت فمیلی (Family Address)</label>
+        <input type="text" name="family_address" class="form-control" dir="ltr" placeholder="Istiklal Cad. No:45, Istanbul">
+      </div>
+      <div class="form-group">
+        <label class="form-label">لینک دعوت مستقیم فمیلی (اختیاری)</label>
+        <input type="text" name="invite_link" class="form-control" dir="ltr" placeholder="https://www.spotify.com/family/join/...">
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem;">
+        <div class="form-group">
+          <label class="form-label">ظرفیت مشتری</label>
+          <input type="number" name="max_members" class="form-control" value="5" min="1" max="10">
+        </div>
+        <div class="form-group">
+          <label class="form-label">تاریخ تمدید مادر</label>
+          <input type="date" name="renews_at" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">هزینه ماهانه (تومان)</label>
+          <input type="number" name="monthly_cost_irr" class="form-control" value="0" min="0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">یادداشت داخلی</label>
+        <textarea name="notes" class="form-control" rows="2"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%; background: #1DB954; color: #121212; font-weight: 800; border: none;">💾 ثبت فمیلی اسپاتیفای</button>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Family Modal -->
+<div id="edit-family-modal" class="modal-backdrop">
+  <div class="modal-content" style="max-width: 560px;">
+    <div class="modal-header">
+      <h3>✏️ ویرایش فمیلی اسپاتیفای</h3>
+      <button class="modal-close" onclick="closeModal('edit-family-modal')">&times;</button>
+    </div>
+    <form id="edit-family-form" method="POST" action="">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
+        <div class="form-group">
+          <label class="form-label">نام فمیلی *</label>
+          <input type="text" name="name" id="ef-name" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ریجن</label>
+          <select name="region" id="ef-region" class="form-control">
+            {% for r_code, r_label in regions.items() %}
+              <option value="{{ r_code }}">{{ r_label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
+        <div class="form-group">
+          <label class="form-label">ایمیل اکانت مادر *</label>
+          <input type="email" name="master_email" id="ef-email" class="form-control" dir="ltr" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">رمز عبور جدید (در صورت نیاز به تغییر)</label>
+          <input type="text" name="master_password" id="ef-pwd" class="form-control" dir="ltr" placeholder="برای حفظ رمز قبلی خالی بگذارید">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">آدرس تایید عضویت فمیلی</label>
+        <input type="text" name="family_address" id="ef-addr" class="form-control" dir="ltr">
+      </div>
+      <div class="form-group">
+        <label class="form-label">لینک دعوت</label>
+        <input type="text" name="invite_link" id="ef-inv" class="form-control" dir="ltr">
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 0.6rem;">
+        <div class="form-group">
+          <label class="form-label">ظرفیت</label>
+          <input type="number" name="max_members" id="ef-max" class="form-control" min="1" max="10">
+        </div>
+        <div class="form-group">
+          <label class="form-label">تمدید مادر</label>
+          <input type="date" name="renews_at" id="ef-renew" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">هزینه ماهانه</label>
+          <input type="number" name="monthly_cost_irr" id="ef-cost" class="form-control" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">وضعیت</label>
+          <select name="family_status" id="ef-status" class="form-control">
+            <option value="ACTIVE">فعال</option>
+            <option value="SUSPENDED">تعلیق</option>
+            <option value="ARCHIVED">بایگانی</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">یادداشت</label>
+        <textarea name="notes" id="ef-notes" class="form-control" rows="2"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%; background: #1DB954; color: #121212; font-weight: 800; border: none;">💾 ذخیره تغییرات</button>
+    </form>
+  </div>
+</div>
+
+<!-- Assign User Modal -->
+<div id="assign-family-user-modal" class="modal-backdrop">
+  <div class="modal-content" style="max-width: 480px;">
+    <div class="modal-header">
+      <h3>➕ افزودن مشتری به <span id="af-fam-title">فمیلی</span></h3>
+      <button class="modal-close" onclick="closeModal('assign-family-user-modal')">&times;</button>
+    </div>
+    <form onsubmit="submitAssignUserToFamily(event)">
+      <input type="hidden" id="af-fam-id">
+      <div class="form-group">
+        <label class="form-label">انتخاب مشتری</label>
+        <select id="af-user-id" class="form-control" required>
+          <option value="">-- انتخاب کنید --</option>
+          {% for u in all_users %}
+            <option value="{{ u.id }}">{{ u.full_name or 'بدون نام' }} {% if u.username %}(@{{ u.username }}){% endif %} {% if u.spotify_email %}— {{ u.spotify_email }}{% endif %}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ایمیل اکانت اسپاتیفای مشتری (اختیاری)</label>
+        <input type="text" id="af-spotify-email" class="form-control" dir="ltr" placeholder="customer@gmail.com">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%; background: #1DB954; color: #121212; font-weight: 800; border: none;">✅ ثبت عضویت در فمیلی</button>
+    </form>
+  </div>
+</div>
+
+<!-- Message Family Members Modal -->
+<div id="msg-family-modal" class="modal-backdrop">
+  <div class="modal-content" style="max-width: 480px;">
+    <div class="modal-header">
+      <h3>📩 پیام به اعضای <span id="mf-fam-title">فمیلی</span></h3>
+      <button class="modal-close" onclick="closeModal('msg-family-modal')">&times;</button>
+    </div>
+    <form onsubmit="submitFamilyMessage(event)">
+      <input type="hidden" id="mf-fam-id">
+      <div class="form-group">
+        <label class="form-label">متن پیام تلگرامی</label>
+        <textarea id="mf-text" class="form-control" rows="4" required placeholder="مثال: سلام، دعوت‌نامه جدید فمیلی به ایمیل شما ارسال شد..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%; background: #1DB954; color: #121212; font-weight: 800; border: none;">🚀 ارسال به همه اعضای فمیلی</button>
+    </form>
+  </div>
+</div>
+
+<script>
+async function revealFamilySecrets(famId) {
+  try {
+    const res = await fetch(`/admin/api/families/${famId}/credentials`);
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.detail || 'خطا');
+    document.getElementById(`fam-pwd-${famId}`).textContent = data.master_password || 'ثبت نشده';
+    document.getElementById(`fam-addr-${famId}`).textContent = data.family_address || 'ثبت نشده';
+    document.getElementById(`fam-inv-${famId}`).textContent = data.invite_link || 'ثبت نشده';
+    document.getElementById(`fam-secret-box-${famId}`).style.display = 'block';
+  } catch (e) {
+    showToast(e.message, 'danger');
+  }
+}
+
+async function openEditFamilyModal(famId) {
+  try {
+    const res = await fetch(`/admin/api/families/${famId}/credentials`);
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.detail || 'خطا');
+    document.getElementById('edit-family-form').action = `/admin/families/${famId}/edit`;
+    document.getElementById('ef-name').value = data.name || '';
+    document.getElementById('ef-region').value = data.region || 'TR';
+    document.getElementById('ef-email').value = data.master_email || '';
+    document.getElementById('ef-pwd').value = '';
+    document.getElementById('ef-addr').value = data.family_address || '';
+    document.getElementById('ef-inv').value = data.invite_link || '';
+    document.getElementById('ef-max').value = data.max_members || 5;
+    document.getElementById('ef-renew').value = data.renews_at || '';
+    document.getElementById('ef-cost').value = data.monthly_cost_irr || 0;
+    document.getElementById('ef-status').value = data.status || 'ACTIVE';
+    document.getElementById('ef-notes').value = data.notes || '';
+    openModal('edit-family-modal');
+  } catch (e) {
+    showToast(e.message, 'danger');
+  }
+}
+
+function openAssignModal(famId, famName) {
+  document.getElementById('af-fam-id').value = famId;
+  document.getElementById('af-fam-title').textContent = famName;
+  document.getElementById('af-user-id').value = '';
+  document.getElementById('af-spotify-email').value = '';
+  openModal('assign-family-user-modal');
+}
+
+async function submitAssignUserToFamily(e) {
+  e.preventDefault();
+  const famId = document.getElementById('af-fam-id').value;
+  const userId = parseInt(document.getElementById('af-user-id').value);
+  const spEmail = document.getElementById('af-spotify-email').value.trim();
+  const res = await fetch(`/admin/api/families/${famId}/assign-user`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user_id: userId, spotify_email: spEmail || null })
+  });
+  const data = await res.json();
+  if (res.ok && data.success) {
+    showToast(data.message, 'success');
+    closeModal('assign-family-user-modal');
+    setTimeout(() => location.reload(), 500);
+  } else {
+    showToast(data.detail || 'خطا در تخصیص', 'danger');
+  }
+}
+
+async function removeMemberFromFamily(famId, userId) {
+  if (!confirm('آیا این مشتری از اسلات فمیلی خارج شود؟')) return;
+  const res = await fetch(`/admin/api/families/${famId}/remove-user/${userId}`, { method: 'POST' });
+  const data = await res.json();
+  if (res.ok && data.success) {
+    showToast(data.message, 'success');
+    setTimeout(() => location.reload(), 400);
+  } else {
+    showToast(data.detail || 'خطا', 'danger');
+  }
+}
+
+function openFamilyMsgModal(famId, famName) {
+  document.getElementById('mf-fam-id').value = famId;
+  document.getElementById('mf-fam-title').textContent = famName;
+  document.getElementById('mf-text').value = '';
+  openModal('msg-family-modal');
+}
+
+async function submitFamilyMessage(e) {
+  e.preventDefault();
+  const famId = document.getElementById('mf-fam-id').value;
+  const msg = document.getElementById('mf-text').value.trim();
+  const res = await fetch(`/admin/api/families/${famId}/message-members`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: msg })
+  });
+  const data = await res.json();
+  if (res.ok && data.success) {
+    showToast(data.message, 'success');
+    closeModal('msg-family-modal');
+  } else {
+    showToast(data.detail || 'خطا در ارسال', 'danger');
+  }
+}
+</script>
+{% endblock %}

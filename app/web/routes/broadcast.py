@@ -17,6 +17,7 @@ import jdatetime
 from app.database import get_db
 from app.models.user import User, CustomerType
 from app.models.broadcast import BroadcastLog
+from app.models.family import SpotifyFamily
 from app.web.auth import require_permission
 from app.models.admin_user import AdminUser
 from app.bot.bot_instance import bot
@@ -47,6 +48,13 @@ async def broadcast_page(
     """Admin Message Broadcast & Notification Center page"""
     counts = await get_audience_counts(db)
 
+    families_res = await db.execute(
+        select(SpotifyFamily)
+        .options(selectinload(SpotifyFamily.members))
+        .order_by(SpotifyFamily.id.desc())
+    )
+    families = families_res.scalars().all()
+
     # Fetch recent broadcast logs
     logs_res = await db.execute(
         select(BroadcastLog)
@@ -74,13 +82,19 @@ async def broadcast_page(
             "WHOLESALE": "💼 همکاران / عمده‌فروشان",
             "HAS_ORDERS": "🛍️ خریداران قبلی",
             "HAS_WALLET": "💰 دارندگان کیف پول",
+            "SPOTIFY_USERS": "🎧 کاربران اسپاتیفای",
+            "VPN_USERS": "🔐 کاربران VPN",
+            "EXPIRING_SOON": "⏳ اشتراک‌های رو به انقضا",
             "DIRECT_USER": f"🎯 کاربر انتخابی ({l.target_user.full_name if l.target_user else l.target_user_id})",
         }
+        resolved_title = target_titles.get(l.target_type)
+        if not resolved_title and str(l.target_type).startswith("FAMILY:"):
+            resolved_title = f"👨‍👩‍👧‍👦 اعضای فمیلی #{l.target_type.split(':', 1)[1]}"
 
         formatted_logs.append(
             {
                 "id": l.id,
-                "target_title": target_titles.get(l.target_type, l.target_type),
+                "target_title": resolved_title or l.target_type,
                 "target_type": l.target_type,
                 "message_snippet": l.message_text[:60]
                 + ("..." if len(l.message_text) > 60 else ""),
@@ -104,6 +118,7 @@ async def broadcast_page(
             "active_page": "broadcast",
             "current_admin": admin,
             "counts": counts,
+            "families": families,
             "logs": formatted_logs,
             "admin_name": admin.full_name or admin.username,
         },
@@ -195,9 +210,15 @@ async def api_send_broadcast(
         "WHOLESALE",
         "HAS_ORDERS",
         "HAS_WALLET",
+        "SPOTIFY_USERS",
+        "VPN_USERS",
+        "EXPIRING_SOON",
         "DIRECT_USER",
     ]
-    if target_type not in valid_targets:
+    is_family_target = (
+        target_type.startswith("FAMILY:") and target_type.split(":", 1)[1].isdigit()
+    )
+    if target_type not in valid_targets and not is_family_target:
         raise HTTPException(status_code=400, detail="نوع مخاطب نامعتبر است.")
 
     if target_type == "DIRECT_USER" and not target_user_id:

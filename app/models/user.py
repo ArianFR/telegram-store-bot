@@ -54,6 +54,16 @@ class User(Base):
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
 
+    # Spotify Family Categorization & Primary Account Email
+    spotify_family_id = Column(
+        Integer,
+        ForeignKey("spotify_families.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    spotify_email = Column(String(255), nullable=True, index=True)
+    admin_tag = Column(String(128), nullable=True)
+
     created_at = Column(
         DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None)
     )
@@ -70,6 +80,10 @@ class User(Base):
     referrer = relationship("User", remote_side=[id], backref="referrals")
     reviews = relationship(
         "Review", back_populates="user", cascade="all, delete-orphan"
+    )
+    spotify_family = relationship("SpotifyFamily", back_populates="members")
+    subscriptions = relationship(
+        "Subscription", back_populates="user", cascade="all, delete-orphan"
     )
 
     @property

@@ -218,18 +218,18 @@ async def ensure_supergroup_topics(
         ),
         (
             "topic_inventory_id",
-            "⚠️ هشدار موجودی و انبار",
+            "⚠️ هشدار ظرفیت فمیلی و مخزن VPN",
             conf.get("topic_inventory_id"),
         ),
         (
             "topic_active_orders_id",
-            "🚚 سفارش‌های فعال و ارسال",
+            "⚡ صف فعالسازی اشتراک‌ها",
             conf.get("topic_active_orders_id"),
         ),
         ("topic_backups_id", "💾 بکاپ‌های پایگاه داده", conf.get("topic_backups_id")),
         (
             "topic_users_id",
-            "👤 اعضای جدید و مدیریت کاربران",
+            "👤 مشترکین جدید و مدیریت کاربران",
             conf.get("topic_users_id"),
         ),
     ]
@@ -239,10 +239,17 @@ async def ensure_supergroup_topics(
         if not needs_creation:
             # Test if topic actually exists on Telegram
             try:
-                await bot.edit_forum_topic(chat_id=supergroup_id, message_thread_id=current_val, name=topic_name)
+                await bot.edit_forum_topic(
+                    chat_id=supergroup_id,
+                    message_thread_id=current_val,
+                    name=topic_name,
+                )
             except Exception as test_err:
                 err_str = str(test_err).upper()
-                if any(k in err_str for k in ["TOPIC_ID_INVALID", "NOT FOUND", "CHAT_NOT_FOUND"]):
+                if any(
+                    k in err_str
+                    for k in ["TOPIC_ID_INVALID", "NOT FOUND", "CHAT_NOT_FOUND"]
+                ):
                     logger.warning(
                         f"Topic '{topic_name}' (thread ID: {current_val}) is dead on Telegram: {test_err}. Recreating..."
                     )
@@ -335,32 +342,31 @@ async def send_new_order_alert(bot: Bot, session: AsyncSession, order_id: int):
     else:
         items_text = "\n".join(
             [
-                f"  ▫️ {it.product_title} × {it.quantity} = {it.total_price_irr:,.0f} تومان"
+                f"  ▫️ {html.escape(it.product_title)} × {it.quantity} = {it.total_price_irr:,.0f} تومان"
                 for it in order.items
             ]
         )
-        ship_title = order.shipping_method_title or "ارسال پستی عادی"
-        ship_cost_str = (
-            f" ({order.shipping_cost_irr:,.0f} تومان)"
-            if order.shipping_cost_irr
-            else " (رایگان)"
-        )
-        loc_str = ""
-        if order.shipping_location_url:
-            loc_str = f"🗺 <b>لوکیشن تحویل پیک:</b> <a href=\"{order.shipping_location_url}\">مشاهده روی نقشه ↗</a>\n"
-        elif order.shipping_latitude is not None and order.shipping_longitude is not None:
-            loc_str = f"🗺 <b>لوکیشن تحویل پیک:</b> <a href=\"https://www.google.com/maps?q={order.shipping_latitude},{order.shipping_longitude}\">مشاهده روی نقشه ({order.shipping_latitude:.4f}, {order.shipping_longitude:.4f}) ↗</a>\n"
+        acc_lines = []
+        if getattr(order, "service_account_email", None):
+            acc_lines.append(
+                f"📧 <b>اکانت هدف:</b> <code>{html.escape(order.service_account_email)}</code>"
+            )
+            acc_lines.append(
+                f"🎛 <b>حالت اکانت:</b> {html.escape(order.service_account_mode_fa)}"
+            )
+        if getattr(order, "service_region_preference", None):
+            acc_lines.append(
+                f"🌍 <b>ریجن / توضیحات سرویس:</b> {html.escape(order.service_region_preference)}"
+            )
+        acc_block = ("\n".join(acc_lines) + "\n") if acc_lines else ""
 
         msg = (
-            f"📦 <b>ثبت سفارش جدید</b>\n"
+            f"🎧 <b>ثبت سفارش جدید دیجیتال</b>\n"
             f"━━━━━━━━━━━━━━━━━━━\n"
             f"🔖 <b>شماره سفارش:</b> <code>{order.order_number}</code>\n"
-            f"👤 <b>مشتری:</b> {order.shipping_full_name or 'نامشخص'}\n"
-            f"📞 <b>شماره تماس:</b> <code>{order.shipping_phone or 'نامشخص'}</code>\n"
-            f"📍 <b>آدرس:</b> {order.shipping_address or 'نامشخص'}\n"
-            f"{loc_str}"
-            f"📮 <b>کد پستی:</b> <code>{order.shipping_postal_code or 'نامشخص'}</code>\n"
-            f"🚚 <b>روش ارسال انتخابی:</b> <b>{ship_title}</b>{ship_cost_str}\n"
+            f"👤 <b>مشتری:</b> {html.escape(order.shipping_full_name or 'نامشخص')}\n"
+            f"📞 <b>شماره تماس:</b> <code>{html.escape(order.shipping_phone or 'نامشخص')}</code>\n"
+            f"{acc_block}"
             f"━━━━━━━━━━━━━━━━━━━\n"
             f"🛍 <b>اقلام سفارش:</b>\n{items_text}\n"
             f"━━━━━━━━━━━━━━━━━━━\n"
@@ -413,8 +419,8 @@ async def send_receipt_for_approval(bot: Bot, session: AsyncSession, order_id: i
         else f"ID: {order.user.telegram_id if order.user else 'نامشخص'}"
     )
     ship_info = (
-        f"\n🚚 <b>روش ارسال:</b> {order.shipping_method_title} ({order.shipping_cost_irr:,.0f} ت)"
-        if order.shipping_method_title
+        f"\n📧 <b>اکانت هدف:</b> <code>{html.escape(order.service_account_email)}</code>"
+        if getattr(order, "service_account_email", None)
         else ""
     )
 
@@ -682,14 +688,58 @@ async def send_daily_sales_report(bot: Bot, session: AsyncSession):
     total_revenue = sum(o.total_amount_irr for o in approved_orders)
     j_today = jdatetime.date.today().strftime("%Y/%m/%d")
 
+    # Subscription & Family slot metrics
+    sub_stats_line = ""
+    try:
+        from app.models.subscription import (
+            Subscription,
+            SubscriptionStatus,
+            ServiceType,
+        )
+        from app.models.family import SpotifyFamily
+
+        now_dt = datetime.now(timezone.utc).replace(tzinfo=None)
+        in_3d = now_dt + timedelta(days=3)
+        sub_res = await session.execute(
+            select(Subscription).where(
+                Subscription.status == SubscriptionStatus.ACTIVE.value,
+                Subscription.expires_at > now_dt,
+            )
+        )
+        active_subs = sub_res.scalars().all()
+        sp_cnt = sum(
+            1
+            for s in active_subs
+            if s.service_type
+            in (ServiceType.SPOTIFY_UPGRADE.value, ServiceType.SPOTIFY_PREMADE.value)
+        )
+        vpn_cnt = sum(
+            1 for s in active_subs if s.service_type == ServiceType.VPN_ACCOUNT.value
+        )
+        exp_3d = sum(1 for s in active_subs if s.expires_at <= in_3d)
+
+        fam_res = await session.execute(
+            select(SpotifyFamily).options(selectinload(SpotifyFamily.members))
+        )
+        fams = fam_res.scalars().all()
+        free_slots = sum(f.free_slots for f in fams if f.status == "ACTIVE")
+        sub_stats_line = (
+            f"\n🎧 <b>اشتراک‌های فعال:</b> {len(active_subs)} (اسپاتیفای: {sp_cnt} | VPN: {vpn_cnt})\n"
+            f"⏳ <b>در آستانه انقضای ۳ روزه:</b> {exp_3d} مورد\n"
+            f"👨‍👩‍👧‍👦 <b>ظرفیت آزاد فمیلی‌ها:</b> {free_slots} اسلات\n"
+        )
+    except Exception:
+        pass
+
     msg = (
-        f"📊 <b>گزارش فروش روزانه فروشگاه</b>\n"
+        f"📊 <b>گزارش فروش و اشتراک‌های روزانه</b>\n"
         f"🗓 <b>تاریخ:</b> {j_today}\n"
         f"━━━━━━━━━━━━━━━━━━━\n"
         f"📦 <b>کل سفارش‌های ثبت‌شده امروز:</b> {total_orders} سفارش\n"
         f"✅ <b>سفارش‌های تایید شده:</b> {len(approved_orders)}\n"
         f"⏳ <b>سفارش‌های در انتظار بررسی:</b> {len(pending_orders)}\n"
-        f"❌ <b>سفارش‌های رد شده / لغو:</b> {len(rejected_orders)}\n"
+        f"❌ <b>سفارش‌های رد شده / لغو:</b> {len(rejected_orders)}"
+        f"{sub_stats_line}"
         f"━━━━━━━━━━━━━━━━━━━\n"
         f"💰 <b>مجموع فروش قطعی امروز:</b>\n"
         f"<b>{total_revenue:,.0f} تومان</b>\n"
@@ -775,14 +825,9 @@ async def send_active_order_card(bot: Bot, session: AsyncSession, order_id: int)
     j_now = jdatetime.datetime.now().strftime("%Y/%m/%d - %H:%M")
     items_text = "\n".join(
         [
-            f"  ▫️ <b>{it.product_title}</b> (تعداد: {it.quantity} عدد)"
+            f"  ▫️ <b>{html.escape(it.product_title)}</b> (تعداد: {it.quantity})"
             for it in order.items
         ]
-    )
-    ship_info = (
-        f"\n🚚 <b>روش ارسال:</b> {order.shipping_method_title} (کرایه: {order.shipping_cost_irr:,.0f} تومان)"
-        if order.shipping_method_title
-        else ""
     )
 
     if order.bank_card:
@@ -792,39 +837,58 @@ async def send_active_order_card(bot: Bot, session: AsyncSession, order_id: int)
     else:
         gw_text = "نامشخص"
 
-    loc_str = ""
-    if order.shipping_location_url:
-        loc_str = f"🗺 <b>لوکیشن تحویل پیک:</b> <a href=\"{order.shipping_location_url}\">مشاهده روی نقشه ↗</a>\n"
-    elif order.shipping_latitude is not None and order.shipping_longitude is not None:
-        loc_str = f"🗺 <b>لوکیشن تحویل پیک:</b> <a href=\"https://www.google.com/maps?q={order.shipping_latitude},{order.shipping_longitude}\">مشاهده روی نقشه ({order.shipping_latitude:.4f}, {order.shipping_longitude:.4f}) ↗</a>\n"
+    cred_lines = []
+    if getattr(order, "service_account_email", None):
+        cred_lines.append(
+            f"📧 <b>اکانت هدف:</b> <code>{html.escape(order.service_account_email)}</code>"
+        )
+        cred_lines.append(
+            f"🎛 <b>حالت اکانت:</b> {html.escape(order.service_account_mode_fa)}"
+        )
+    try:
+        dec_pwd = order.decrypted_service_password
+    except Exception:
+        dec_pwd = ""
+    if dec_pwd:
+        cred_lines.append(
+            f"🔑 <b>رمز اکانت:</b> <tg-spoiler><code>{html.escape(dec_pwd)}</code></tg-spoiler>"
+        )
+    if getattr(order, "service_region_preference", None):
+        cred_lines.append(
+            f"🌍 <b>ریجن / توضیحات:</b> {html.escape(order.service_region_preference)}"
+        )
+    cred_block = ("\n".join(cred_lines) + "\n") if cred_lines else ""
 
     msg = (
-        f"🚚 <b>سفارش تایید شده و آماده ارسال</b>\n"
+        f"⚡ <b>سفارش تایید شده در صف فعالسازی دیجیتال</b>\n"
         f"━━━━━━━━━━━━━━━━━━━\n"
         f"🔖 <b>شماره سفارش:</b> <code>{order.order_number}</code>\n"
-        f"👤 <b>تحویل‌گیرنده:</b> {order.shipping_full_name or 'نامشخص'}\n"
-        f"📞 <b>شماره تماس:</b> <code>{order.shipping_phone or 'نامشخص'}</code>\n"
-        f"📍 <b>آدرس مقصد:</b>\n{order.shipping_address or 'نامشخص'}\n"
-        f"{loc_str}"
-        f"📮 <b>کد پستی:</b> <code>{order.shipping_postal_code or 'نامشخص'}</code>"
-        f"{ship_info}\n"
+        f"👤 <b>مشتری:</b> {html.escape(order.shipping_full_name or 'نامشخص')}\n"
+        f"📞 <b>شماره تماس:</b> <code>{html.escape(order.shipping_phone or 'نامشخص')}</code>\n"
+        f"{cred_block}"
         f"━━━━━━━━━━━━━━━━━━━\n"
-        f"📦 <b>اقلام جهت بسته‌بندی:</b>\n{items_text}\n"
+        f"🎧 <b>سرویس‌های درخواستی:</b>\n{items_text}\n"
         f"━━━━━━━━━━━━━━━━━━━\n"
-        f"💰 <b>مبلغ کل:</b> {order.total_amount_irr:,.0f} تومان (فیش تایید شده)\n"
+        f"💰 <b>مبلغ کل:</b> {order.total_amount_irr:,.0f} تومان (پرداخت تایید شد)\n"
         f"💳 <b>واریز شده به:</b> {gw_text}\n"
-        f"🗓 <b>زمان آماده‌سازی:</b> {j_now}\n"
-        f"⏳ <b>وضعیت:</b> در انتظار تحویل به پست / پیک"
+        f"🗓 <b>زمان ورود به صف:</b> {j_now}\n"
+        f"⏳ <b>وضعیت:</b> در انتظار فعالسازی روی اکانت / تحویل"
     )
 
     kb = InlineKeyboardMarkup(
         inline_keyboard=[
             [
                 InlineKeyboardButton(
-                    text="📦 اعلام ارسال شد (تیک تحویل به پست)",
+                    text="🚀 ثبت فعالسازی و تحویل شد",
                     callback_data=f"mark_shipped:{order.id}",
                 )
-            ]
+            ],
+            [
+                InlineKeyboardButton(
+                    text="⚠️ اعلام خطای رمز / اکانت مشتری",
+                    callback_data=f"cred_issue:{order.id}",
+                )
+            ],
         ]
     )
 
@@ -864,18 +928,22 @@ async def update_active_order_shipped(
     )
 
     new_text = (
-        f"🚚 <b>سفارش ارسال شد</b>\n"
+        f"🚀 <b>اشتراک فعال و تحویل شد</b>\n"
         f"━━━━━━━━━━━━━━━━━━━\n"
         f"🔖 <b>شماره سفارش:</b> <code>{order.order_number}</code>\n"
-        f"👤 <b>تحویل‌گیرنده:</b> {order.shipping_full_name}\n"
-        f"📞 <b>شماره تماس:</b> <code>{order.shipping_phone}</code>\n"
-        f"📍 <b>آدرس:</b> {order.shipping_address}\n"
+        f"👤 <b>مشتری:</b> {html.escape(order.shipping_full_name or '-')}\n"
+        f"📞 <b>شماره تماس:</b> <code>{html.escape(order.shipping_phone or '-')}</code>\n"
+        + (
+            f"📧 <b>اکانت هدف:</b> <code>{html.escape(order.service_account_email)}</code>\n"
+            if getattr(order, "service_account_email", None)
+            else ""
+        )
+        + f"━━━━━━━━━━━━━━━━━━━\n"
+        f"🎧 <b>سرویس‌های فعال‌شده:</b>\n{items_text}\n"
         f"━━━━━━━━━━━━━━━━━━━\n"
-        f"📦 <b>اقلام ارسال شده:</b>\n{items_text}\n"
-        f"━━━━━━━━━━━━━━━━━━━\n"
-        f"✅ <b>مرسوله تحویل پست/پیک گردید!</b>\n"
-        f"👤 <b>فرستنده:</b> {shipped_by_name}\n"
-        f"⏱ <b>زمان ارسال:</b> {j_now}"
+        f"✅ <b>فعالسازی با موفقیت تکمیل شد!</b>\n"
+        f"👤 <b>انجام‌دهنده:</b> {html.escape(shipped_by_name)}\n"
+        f"⏱ <b>زمان تحویل:</b> {j_now}"
     )
 
     try:
@@ -992,9 +1060,7 @@ def format_product_telegram_block(
 
     if "category" in selected_cols:
         cat_name = (
-            html.escape(p.category.name)
-            if p.category and p.category.name
-            else "عمومی"
+            html.escape(p.category.name) if p.category and p.category.name else "عمومی"
         )
         details.append(f"دسته‌بندی: {cat_name}")
 
@@ -1007,9 +1073,7 @@ def format_product_telegram_block(
 
     if "current_price_irr" in selected_cols:
         price_val = (
-            f"{p.current_price_irr:,.0f} تومان"
-            if p.current_price_irr
-            else "۰ تومان"
+            f"{p.current_price_irr:,.0f} تومان" if p.current_price_irr else "۰ تومان"
         )
         details.append(f"قیمت: <b>{price_val}</b>")
 
@@ -1036,9 +1100,7 @@ def format_product_telegram_block(
 
     if "stock_quantity" in selected_cols:
         stock_val = p.total_stock if p.is_variable else (p.stock_quantity or 0)
-        stock_badge = (
-            f"<b>{stock_val} عدد</b>" if stock_val > 0 else "<b>ناموجود ⚠️</b>"
-        )
+        stock_badge = f"<b>{stock_val} عدد</b>" if stock_val > 0 else "<b>ناموجود ⚠️</b>"
         details.append(f"موجودی: {stock_badge}")
 
     if "low_stock_threshold" in selected_cols and p.low_stock_threshold:
@@ -1049,9 +1111,7 @@ def format_product_telegram_block(
         details.append(f"وضعیت: {act_str}")
 
     if "channel_status" in selected_cols:
-        ch_str = (
-            "کانال: ارسال شده" if p.is_channel_posted else "کانال: ارسال نشده"
-        )
+        ch_str = "کانال: ارسال شده" if p.is_channel_posted else "کانال: ارسال نشده"
         details.append(ch_str)
 
     if "wc_product_id" in selected_cols and p.wc_product_id:
@@ -1065,9 +1125,9 @@ def format_product_telegram_block(
 
     if "created_at" in selected_cols and p.created_at:
         try:
-            j_date = jdatetime.datetime.fromgregorian(
-                datetime=p.created_at
-            ).strftime("%Y/%m/%d")
+            j_date = jdatetime.datetime.fromgregorian(datetime=p.created_at).strftime(
+                "%Y/%m/%d"
+            )
             details.append(f"تاریخ ثبت: {j_date}")
         except Exception:
             details.append(f"تاریخ ثبت: {p.created_at.strftime('%Y/%m/%d')}")
@@ -1087,15 +1147,9 @@ def format_product_telegram_block(
         for v in p.variations:
             v_title = html.escape(v.title) if v.title else f"مدل {v.id}"
             v_parts = [f"• <b>{v_title}</b>"]
-            if (
-                "current_price_irr" in selected_cols
-                and v.current_price_irr is not None
-            ):
+            if "current_price_irr" in selected_cols and v.current_price_irr is not None:
                 v_parts.append(f"{v.current_price_irr:,.0f} ت")
-            if (
-                "stock_quantity" in selected_cols
-                and v.stock_quantity is not None
-            ):
+            if "stock_quantity" in selected_cols and v.stock_quantity is not None:
                 v_parts.append(f"موجودی: {v.stock_quantity}")
             if "is_active" in selected_cols:
                 v_parts.append("فعال" if v.is_active else "غیرفعال")
@@ -1177,7 +1231,7 @@ async def send_product_catalog_to_supergroup(
 
     for idx, chunk_items in enumerate(chunks, 1):
         header_lines = [
-            f"📋 <b>کاتالوگ و لیست کالاها</b>"
+            "📋 <b>کاتالوگ و لیست کالاها</b>"
             + (f" (بخش {idx} از {total_chunks})" if total_chunks > 1 else ""),
             f"🗓 <b>تاریخ:</b> {j_now}",
         ]
@@ -1260,15 +1314,11 @@ def format_order_telegram_block(
         details.append(f"🏷 نوع سفارش: {t_str}")
 
     if "customer_name" in selected_cols:
-        name = order.shipping_full_name or (
-            order.user.full_name if order.user else "—"
-        )
+        name = order.shipping_full_name or (order.user.full_name if order.user else "—")
         details.append(f"👤 نام مشتری: {html.escape(name)}")
 
     if "customer_phone" in selected_cols:
-        phone = order.shipping_phone or (
-            order.user.phone_number if order.user else "—"
-        )
+        phone = order.shipping_phone or (order.user.phone_number if order.user else "—")
         details.append(f"📞 تماس: <code>{html.escape(phone)}</code>")
 
     if "telegram_id" in selected_cols and order.user and order.user.telegram_id:
@@ -1298,44 +1348,28 @@ def format_order_telegram_block(
         )
 
     if "delivery_type" in selected_cols:
-        delivery_names = {
-            "POST": "📮 پست پیشتاز",
-            "COURIER": "🛵 پیک موتوری",
-            "IN_PERSON": "🏬 تحویل حضوری",
-            "CUSTOM": "📦 اختصاصی",
-        }
-        del_fa = delivery_names.get(
-            order.delivery_type, order.delivery_type or "پست پیشتاز"
+        details.append("⚡ نوع تحویل: تحویل دیجیتال / آنلاین")
+
+    if "service_account_email" in selected_cols and getattr(
+        order, "service_account_email", None
+    ):
+        details.append(
+            f"📧 اکانت اسپاتیفای: <code>{html.escape(order.service_account_email)}</code>"
         )
-        details.append(f"🚚 روش ارسال: {del_fa}")
 
-    if "shipping_cost" in selected_cols and order.shipping_cost_irr:
-        details.append(f"💵 هزینه ارسال: {order.shipping_cost_irr:,.0f} تومان")
+    if "spotify_family" in selected_cols and getattr(order, "spotify_family", None):
+        details.append(f"👨‍👩‍👧‍👦 فمیلی: {html.escape(order.spotify_family.name)}")
 
-    if "tracking_info" in selected_cols:
-        t_info = []
-        if order.tracking_code:
-            t_info.append(f"کد رهگیری: <code>{html.escape(order.tracking_code)}</code>")
-        if order.courier_name:
-            t_info.append(f"پیک: {html.escape(order.courier_name)}")
-        if order.courier_phone:
-            t_info.append(f"تماس پیک: <code>{html.escape(order.courier_phone)}</code>")
-        if order.pickup_address:
-            t_info.append(f"تحویل: {html.escape(order.pickup_address)}")
-        if t_info:
-            details.append(" | ".join(t_info))
-
-    if "shipping_address" in selected_cols:
-        addr = order.shipping_address or (order.user.address if order.user else "")
-        if addr:
-            details.append(f"📍 آدرس: {html.escape(addr)}")
-
-    if "postal_code" in selected_cols:
-        pcode = order.shipping_postal_code or (
-            order.user.postal_code if order.user else ""
-        )
-        if pcode:
-            details.append(f"📮 کدپستی: <code>{html.escape(pcode)}</code>")
+    if "subscription_expires_at" in selected_cols and getattr(
+        order, "subscription_expires_at", None
+    ):
+        try:
+            j_exp = jdatetime.datetime.fromgregorian(
+                datetime=order.subscription_expires_at
+            ).strftime("%Y/%m/%d")
+        except Exception:
+            j_exp = order.subscription_expires_at.strftime("%Y/%m/%d")
+        details.append(f"⏳ انقضای اشتراک: <code>{j_exp}</code>")
 
     if "payment_method" in selected_cols and order.payment_gateway_type:
         details.append(f"💳 روش پرداخت: {html.escape(order.payment_gateway_type)}")
@@ -1470,7 +1504,7 @@ async def send_orders_to_supergroup(
 
     for idx, chunk_items in enumerate(chunks, 1):
         header_lines = [
-            f"📋 <b>گزارش متنی سفارشات</b>"
+            "📋 <b>گزارش متنی سفارشات</b>"
             + (f" (بخش {idx} از {total_chunks})" if total_chunks > 1 else ""),
             f"🗓 <b>تاریخ گزارش:</b> {j_now}",
         ]
@@ -1522,5 +1556,3 @@ async def send_orders_to_supergroup(
         f"گزارش سفارشات با موفقیت در {sent_count} پیام به گروه مدیریت ارسال شد.",
         sent_count,
     )
-
-

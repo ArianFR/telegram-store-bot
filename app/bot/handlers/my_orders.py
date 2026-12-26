@@ -1,3 +1,4 @@
+import html
 import logging
 from aiogram import Router, F
 from aiogram.types import (
@@ -5,6 +6,7 @@ from aiogram.types import (
     CallbackQuery,
     InlineKeyboardMarkup,
     InlineKeyboardButton,
+    WebAppInfo,
 )
 from aiogram.fsm.context import FSMContext
 from sqlalchemy.future import select
@@ -12,6 +14,7 @@ from sqlalchemy import desc
 from sqlalchemy.orm import selectinload
 import jdatetime
 
+from app.config import settings
 from app.database import get_session_context
 from app.models.user import User
 from app.models.order import Order, OrderStatus
@@ -29,7 +32,7 @@ router = Router(name="my_orders_router")
 )
 @router.callback_query(F.data == "my_orders")
 async def show_my_orders(event: Message | CallbackQuery):
-    """List recent orders placed by this customer with interactive actions"""
+    """List recent orders placed by this customer with digital subscription details"""
     message = event if isinstance(event, Message) else event.message
     user_tg_id = event.from_user.id
     if isinstance(event, CallbackQuery):
@@ -42,15 +45,14 @@ async def show_my_orders(event: Message | CallbackQuery):
         if not user:
             await message.answer(
                 "📦 <b>شما هنوز هیچ سفارشی در فروشگاه ثبت نکرده‌اید!</b>\n\n"
-                "پس از ثبت اولین خرید، می‌توانید وضعیت پرداخت و ارسال مرسوله خود را در اینجا پیگیری کنید.\n\n"
-                "🛍 برای شروع خرید، از دکمه «<b>🛍 کاتالوگ محصولات</b>» استفاده فرمایید.",
+                "پس از ثبت اولین خرید، می‌توانید وضعیت اشتراک اسپاتیفای یا کانفیگ VPN خود را در اینجا پیگیری کنید.",
                 parse_mode="HTML",
             )
             return
 
         orders_res = await session.execute(
             select(Order)
-            .options(selectinload(Order.items))
+            .options(selectinload(Order.items), selectinload(Order.spotify_family))
             .where(Order.user_id == user.id)
             .order_by(desc(Order.created_at))
             .limit(6)
@@ -60,17 +62,19 @@ async def show_my_orders(event: Message | CallbackQuery):
         if not orders:
             await message.answer(
                 "📦 <b>شما هنوز هیچ سفارشی در فروشگاه ثبت نکرده‌اید!</b>\n\n"
-                "پس از ثبت اولین خرید، می‌توانید وضعیت پرداخت و ارسال مرسوله خود را در اینجا پیگیری کنید.\n\n"
-                "🛍 برای شروع خرید، از دکمه «<b>🛍 کاتالوگ محصولات</b>» استفاده فرمایید.",
+                "پس از ثبت اولین خرید، می‌توانید وضعیت اشتراک اسپاتیفای یا کانفیگ VPN خود را در اینجا پیگیری کنید.",
                 parse_mode="HTML",
             )
             return
 
         await message.answer(
             f"📦 <b>لیست {len(orders)} سفارش اخیر شما:</b>\n"
-            f"<i>برای سفارش‌های در انتظار پرداخت، می‌توانید مستقیماً فیش واریزی خود را ارسال فرمایید.</i>",
+            f"<i>برای مشاهده کانفیگ‌ها یا اصلاح اطلاعات اکانت اسپاتیفای می‌توانید از مینی‌اپ نیز استفاده فرمایید.</i>",
             parse_mode="HTML",
         )
+
+        is_https = settings.WEBAPP_URL.strip().startswith("https://")
+        orders_url = f"{settings.clean_webapp_url}?tab=orders"
 
         for o in orders:
             j_date = jdatetime.datetime.fromgregorian(datetime=o.created_at).strftime(
@@ -82,86 +86,84 @@ async def show_my_orders(event: Message | CallbackQuery):
                 else o.status
             )
             items_summary = ", ".join(
-                [f"{it.product_title} (×{it.quantity})" for it in o.items]
+                [f"{html.escape(it.product_title)} (×{it.quantity})" for it in o.items]
             )
 
             card_lines = [
                 f"🔖 <b>شماره سفارش:</b> <code>{o.order_number}</code>",
                 f"🗓 <b>تاریخ ثبت:</b> {j_date}",
-                f"🛍 <b>اقلام:</b> {items_summary}",
+                f"🎧 <b>سرویس‌ها:</b> {items_summary}",
                 f"💰 <b>مبلغ نهایی:</b> <b>{o.total_amount_irr:,.0f} تومان</b>",
                 f"🚦 <b>وضعیت:</b> {status_badge}",
             ]
 
-            if o.shipping_method_title:
-                ship_cost_str = (
-                    f" ({o.shipping_cost_irr:,.0f} تومان)"
-                    if o.shipping_cost_irr
-                    else ""
-                )
+            if getattr(o, "service_account_email", None):
                 card_lines.append(
-                    f"🚚 <b>روش ارسال انتخابی:</b> {o.shipping_method_title}{ship_cost_str}"
+                    f"📧 <b>اکانت هدف:</b> <code>{html.escape(o.service_account_email)}</code>"
                 )
 
-            deliv_type = o.resolved_delivery_type.upper()
+            if getattr(o, "subscription_expires_at", None):
+                try:
+                    j_exp = jdatetime.datetime.fromgregorian(
+                        datetime=o.subscription_expires_at
+                    ).strftime("%Y/%m/%d")
+                    card_lines.append(f"⏳ <b>اعتبار اشتراک تا:</b> {j_exp}")
+                except Exception:
+                    pass
+
+            kb_rows = []
+            if o.status == OrderStatus.NEED_ACTION.value:
+                issue = (
+                    getattr(o, "credential_issue_note", None)
+                    or "ایمیل یا رمز اکانت نیاز به بررسی دارد."
+                )
+                card_lines.append(f"⚠️ <b>علت نیاز به اصلاح:</b> {html.escape(issue)}")
+                edit_btn = (
+                    InlineKeyboardButton(
+                        text="✏️ اصلاح ایمیل/رمز اسپاتیفای در مینی‌اپ",
+                        web_app=WebAppInfo(url=orders_url),
+                    )
+                    if is_https
+                    else InlineKeyboardButton(
+                        text="✏️ اصلاح ایمیل/رمز اسپاتیفای",
+                        url=orders_url,
+                    )
+                )
+                kb_rows.append([edit_btn])
 
             if o.status == OrderStatus.SHIPPED.value:
-                if deliv_type == "COURIER":
-                    card_lines.append("🛵 <b>روش ارسال: پیک موتوری</b>")
-                    if o.courier_name:
-                        card_lines.append(f"👤 <b>پیک / سفیر:</b> {o.courier_name}")
-                    if o.courier_phone:
-                        card_lines.append(
-                            f"📞 <b>تلفن تماس راننده:</b> <code>{o.courier_phone}</code>"
-                        )
-                    if o.shipping_location_url:
-                        card_lines.append(f'📍 <a href="{o.shipping_location_url}">لوکیشن ثبت‌شده شما ↗</a>')
-                    elif o.shipping_latitude is not None and o.shipping_longitude is not None:
-                        card_lines.append(f'📍 <a href="https://www.google.com/maps?q={o.shipping_latitude},{o.shipping_longitude}">لوکیشن ثبت‌شده شما ↗</a>')
-                    if o.shipping_note:
-                        card_lines.append(f"⏱ <b>توضیحات:</b> {o.shipping_note}")
-                elif deliv_type == "IN_PERSON":
-                    card_lines.append("🏪 <b>روش تحویل: مراجعه حضوری</b>")
-                    if o.pickup_address:
-                        card_lines.append(f"📍 <b>آدرس:</b> {o.pickup_address}")
-                    if o.pickup_hours:
-                        card_lines.append(f"🕒 <b>ساعات مراجعه:</b> {o.pickup_hours}")
-                    if o.courier_phone:
-                        card_lines.append(
-                            f"📞 <b>تلفن هماهنگی:</b> <code>{o.courier_phone}</code>"
-                        )
-                    if o.shipping_note:
-                        card_lines.append(f"📝 <b>توضیحات:</b> {o.shipping_note}")
-                else:
-                    if o.tracking_code:
-                        card_lines.append(
-                            f"📮 <b>کد رهگیری پستی:</b> <code>{o.tracking_code}</code>"
-                        )
-                        card_lines.append(
-                            f'🔗 <a href="https://tracking.post.ir/?id={o.tracking_code}">رهگیری آنلاین مرسوله در سامانه پست</a>'
-                        )
-                    if o.shipping_note:
-                        card_lines.append(f"📝 <b>توضیحات ارسال:</b> {o.shipping_note}")
+                if o.shipping_note:
+                    card_lines.append(
+                        f"📝 <b>توضیحات فعالسازی:</b> {html.escape(o.shipping_note)}"
+                    )
+                try:
+                    dec_payload = o.decrypted_delivered_credentials
+                except Exception:
+                    dec_payload = ""
+                if dec_payload:
+                    card_lines.append(
+                        f"\n🔐 <b>اطلاعات / کانفیگ تحویلی:</b>\n<pre><code>{html.escape(dec_payload)}</code></pre>"
+                    )
 
             if o.reject_reason and o.status == OrderStatus.REJECTED.value:
-                card_lines.append(f"⚠️ <i>علت رد فیش: {o.reject_reason}</i>")
+                card_lines.append(
+                    f"⚠️ <i>علت رد فیش: {html.escape(o.reject_reason)}</i>"
+                )
 
-            kb = None
             if o.status == OrderStatus.PENDING_PAYMENT.value:
                 card_lines.append(
                     "⚠️ <i>این سفارش در انتظار پرداخت است. جهت تکمیل سفارش دکمه زیر را لمس کنید:</i>"
                 )
-                kb = InlineKeyboardMarkup(
-                    inline_keyboard=[
-                        [
-                            InlineKeyboardButton(
-                                text="💳 پرداخت و ارسال فیش واریزی 📤",
-                                callback_data=f"pay_order:{o.id}",
-                            )
-                        ]
+                kb_rows.append(
+                    [
+                        InlineKeyboardButton(
+                            text="💳 پرداخت و ارسال فیش واریزی 📤",
+                            callback_data=f"pay_order:{o.id}",
+                        )
                     ]
                 )
 
+            kb = InlineKeyboardMarkup(inline_keyboard=kb_rows) if kb_rows else None
             await message.answer(
                 "\n".join(card_lines),
                 reply_markup=kb,

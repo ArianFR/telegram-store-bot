@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <rect width="600" height="600" fill="#121212"/>
+  <rect x="24" y="24" width="552" height="552" fill="#161B22" stroke="#1DB954" stroke-width="10"/>
+  <rect x="48" y="48" width="185" height="44" fill="#1DB954"/>
+  <text x="140" y="77" font-family="Arial, sans-serif" font-size="21" font-weight="900" fill="#121212" text-anchor="middle">V2RAY • PRO</text>
+  <path d="M300 150 L405 195 L405 285 C405 350 360 398 300 420 C240 398 195 350 195 285 L195 195 Z" fill="#121212" stroke="#1ED760" stroke-width="14"/>
+  <path d="M265 285 L290 312 L345 252" stroke="#1DB954" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <text x="300" y="475" font-family="Arial, sans-serif" font-size="36" font-weight="900" fill="#FFFFFF" text-anchor="middle">HIGH-SPEED VPN</text>
+  <text x="300" y="520" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#1ED760" text-anchor="middle">MULTI-LOCATION • LOW PING</text>
+</svg>

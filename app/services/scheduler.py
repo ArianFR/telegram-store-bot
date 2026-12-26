@@ -12,6 +12,7 @@ from app.services.currency import (
 )
 from app.services.reporting import send_daily_sales_report, send_monthly_sales_report
 from app.services.backup import send_daily_backup_to_telegram
+from app.services.fulfillment_service import run_subscription_expiry_maintenance
 
 logger = logging.getLogger("store_bot.scheduler")
 
@@ -85,6 +86,17 @@ async def job_monthly_sales_report(bot: Bot):
         logger.error(f"Error during scheduled monthly sales report: {e}")
 
 
+async def job_subscription_expiry_maintenance(bot: Bot):
+    """Runs subscription expiry updates, renewal reminders, and Family slot warnings every 6 hours."""
+    logger.info("Running scheduled subscription expiry maintenance...")
+    try:
+        async with get_session_context() as session:
+            stats = await run_subscription_expiry_maintenance(bot, session)
+            logger.info(f"Subscription maintenance complete: {stats}")
+    except Exception as e:
+        logger.error(f"Error during subscription expiry maintenance: {e}")
+
+
 def setup_scheduler(bot: Bot) -> AsyncIOScheduler:
     """Configures and starts APScheduler jobs"""
     # 1. Morning currency update (e.g. 09:30 AM)
@@ -125,6 +137,16 @@ def setup_scheduler(bot: Bot) -> AsyncIOScheduler:
         trigger=CronTrigger(day=1, hour=0, minute=5),
         args=[bot],
         id="monthly_sales_report",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # 5. Subscription expiry & renewal reminders every 6 hours
+    scheduler.add_job(
+        job_subscription_expiry_maintenance,
+        trigger=CronTrigger(hour="*/6", minute=15),
+        args=[bot],
+        id="subscription_expiry_maintenance",
         replace_existing=True,
         misfire_grace_time=3600,
     )

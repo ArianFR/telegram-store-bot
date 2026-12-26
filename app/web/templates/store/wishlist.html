@@ -106,7 +106,7 @@
                   </h3>
                   <div class="flex items-center justify-between pt-2 border-t border-[#E5E5EA]">
                     <span class="text-xs font-black text-emerald-600">${Number(p.price || 0).toLocaleString('fa-IR')} تومان</span>
-                    <button class="w-8 h-8 rounded-xl bg-[#1D1D1F] text-white flex items-center justify-center font-bold text-sm hover:bg-black transition cursor-pointer" onclick="CartManager.add({id: ${p.id}, title: '${p.title.replace(/'/g, "\\'")}', price: ${p.price || 0}, image: '${p.image_url || '/static/images/default-product.png'}', max_stock: ${p.stock || 99}})" title="افزودن به سبد خرید">
+                    <button class="w-8 h-8 border-2 border-black bg-[#1DB954] text-black flex items-center justify-center font-black text-sm hover:bg-black hover:text-[#1ED760] transition cursor-pointer" onclick="CartManager.add({id: ${p.id}, title: '${p.title.replace(/'/g, "\\'")}', price: ${p.price || 0}, image: '${p.image_url || '/static/images/default-product.png'}', max_stock: ${p.stock || 99}, requires_credentials: false})" title="افزودن به سبد خرید">
                       <span>+</span>
                     </button>
                   </div>

@@ -16,7 +16,7 @@ class AdminRole:
         DEVELOPER: "🛠️ مدیر ارشد و توسعه‌دهنده (Developer)",
         STORE_MANAGER: "🏪 مدیر فروشگاه (Store Manager)",
         ACCOUNTANT: "💰 حسابدار و امور مالی (Accountant)",
-        FULFILLMENT: "📦 مسئول انبار و ارسال (Fulfillment)",
+        FULFILLMENT: "⚡ مسئول فعالسازی اکانت و اشتراک (Fulfillment)",
         CUSTOM: "⚙️ دسترسی سفارشی (Custom)",
     }
 
@@ -27,6 +27,7 @@ class AdminRole:
             "products_view",
             "orders",
             "orders_edit_shipping",
+            "families",
             "receipts",
             "users",
             "cards",
@@ -47,6 +48,7 @@ class AdminRole:
             "products_view",
             "orders",
             "orders_edit_shipping",
+            "families",
             "receipts",
             "users",
             "cards",
@@ -59,7 +61,7 @@ class AdminRole:
             "storefront",
         },
         ACCOUNTANT: {"dashboard", "orders", "receipts", "cards", "coupons"},
-        FULFILLMENT: {"orders", "orders_edit_shipping", "products_view"},
+        FULFILLMENT: {"orders", "orders_edit_shipping", "families", "products_view"},
         CUSTOM: set(),
     }
 

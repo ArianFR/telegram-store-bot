@@ -49,21 +49,21 @@ class Settings(BaseSettings):
 
     # Storefront, Branding & SEO Settings (100% Variable)
     STORE_NAME: str = Field(
-        default="فروشگاه آنلاین",
+        default="SpotiBuy | اسپاتی‌بای",
         validation_alias=AliasChoices("STORE_NAME", "APP_NAME"),
     )
-    STORE_SLOGAN: str = "خرید آنلاین با بهترین کیفیت و تضمین اصالت"
-    STORE_DESCRIPTION: str = (
-        "مرجع تخصصی خرید آنلاین با تضمین ۱۰۰٪ اصالت کالا و ارسال سریع به سراسر کشور"
+    STORE_SLOGAN: str = (
+        "مرجع تخصصی پرمیوم کردن اکانت اسپاتیفای و خرید اشتراک VPN پرسرعت"
     )
-    STORE_KEYWORDS: str = "فروشگاه آنلاین, خرید اینترنتی, فروشگاه تلگرام, سفارش آنلاین"
-    STORE_PHONE: str = "021-12345678"
-    STORE_ADDRESS: str = "تهران، خیابان ولیعصر"
-    STORE_HOURS: str = "شنبه تا چهارشنبه ۹ الی ۱۸ | پنج‌شنبه ۹ الی ۱۴"
+    STORE_DESCRIPTION: str = "فعالسازی قانونی اسپاتیفای پرمیوم روی اکانت شخصی شما (Individual, Duo, Family) و خرید کانفیگ VPN اختصاصی با تحویل سریع و پشتیبانی ۲۴ ساعته"
+    STORE_KEYWORDS: str = "خرید اسپاتیفای پرمیوم, پرمیوم کردن اکانت اسپاتیفای, اسپاتیفای فمیلی, خرید VPN, اشتراک V2Ray, SpotiBuy"
+    STORE_PHONE: str = "پشتیبانی آنلاین ۲۴ ساعته تلگرام"
+    STORE_ADDRESS: str = "سرویس آنلاین تحویل و فعالسازی دیجیتال"
+    STORE_HOURS: str = "همه‌روزه ۲۴ ساعته (تحویل آنی VPN • فعالسازی سریع اسپاتیفای)"
     STORE_LOGO_URL: str = ""
     STORE_FAVICON_URL: str = ""
-    STORE_BRAND_ICON: str = "🛍️"
-    STORE_THEME_COLOR: str = "#f59e0b"
+    STORE_BRAND_ICON: str = "🎧"
+    STORE_THEME_COLOR: str = "#1DB954"
     STORE_CURRENCY: str = "IRT"
     STORE_CURRENCY_SYMBOL: str = "تومان"
     TELEGRAM_CHANNEL: str = ""

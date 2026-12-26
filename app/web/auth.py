@@ -191,16 +191,21 @@ def validate_webapp_init_data(init_data: str, bot_token: str) -> Optional[dict]:
 
 async def get_current_webapp_user(
     authorization: Optional[str] = Header(None),
+    x_telegram_init_data: Optional[str] = Header(None, alias="X-Telegram-Init-Data"),
 ) -> Optional[dict]:
     """
-    Extracts and validates Telegram initData from the Authorization header (Format: 'tma <initData>').
-    Returns a dictionary containing the validated initData, specifically 'user' object.
-    Raises 401 if invalid or missing (unless guest logic is used elsewhere).
+    Extracts and validates Telegram initData from the Authorization header ('tma <initData>')
+    or X-Telegram-Init-Data header. Returns the validated user dict or None if absent.
     """
-    if not authorization or not authorization.startswith("tma "):
+    init_data = ""
+    if authorization and authorization.startswith("tma "):
+        init_data = authorization[4:].strip()
+    elif x_telegram_init_data and x_telegram_init_data.strip():
+        init_data = x_telegram_init_data.strip()
+
+    if not init_data:
         return None
 
-    init_data = authorization[4:].strip()
     validated_data = validate_webapp_init_data(init_data, settings.BOT_TOKEN)
 
     if not validated_data or "user" not in validated_data:

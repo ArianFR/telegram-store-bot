@@ -13,7 +13,8 @@ from aiogram import Bot
 from app.config import settings
 from app.models.order import Order, OrderStatus
 from app.models.product import Product, ProductVariation
-from app.services.reporting import send_new_order_alert
+from app.services.reporting import send_new_order_alert, send_active_order_card
+from app.services.fulfillment_service import try_auto_fulfill_digital_order
 
 logger = logging.getLogger("store_bot.crypto_gateway")
 
@@ -265,16 +266,25 @@ class CryptoGatewayService:
             f"Order {order_number} automatically approved via {provider} crypto payment!"
         )
 
-        # Notify customer via Telegram
-        if bot and order.user and order.user.telegram_id:
+        # Try Auto-Vault instant delivery (e.g. VPN / Premade)
+        auto_fulfilled = False
+        try:
+            auto_fulfilled = await try_auto_fulfill_digital_order(bot, db, order.id)
+        except Exception as e:
+            logger.warning(
+                f"Auto-vault delivery failed for crypto order {order.id}: {e}"
+            )
+
+        # Notify customer via Telegram if not already notified by auto-vault
+        if bot and not auto_fulfilled and order.user and order.user.telegram_id:
             try:
                 success_msg = (
                     f"✅ <b>پرداخت رمزارز شما تایید شد!</b>\n"
                     f"━━━━━━━━━━━━━━━━━━━\n"
                     f"📦 شماره سفارش: <code>{order.order_number}</code>\n"
                     f"💎 شناسه تراکنش: <code>{tx_id or 'تایید آنی'}</code>\n"
-                    f"✨ پرداخت شما با موفقیت در شبکه بلاک‌چین تایید شد و سفارش وارد مرحله آماده‌سازی و ارسال گردید.\n\n"
-                    f"از خرید و اعتماد شما سپاسگزاریم! 🛍"
+                    f"✨ پرداخت شما با موفقیت در شبکه بلاک‌چین تایید شد و سفارش وارد صف فعالسازی اشتراک گردید.\n\n"
+                    f"از خرید و اعتماد شما سپاسگزاریم! 🎧"
                 )
                 await bot.send_message(
                     chat_id=order.user.telegram_id, text=success_msg, parse_mode="HTML"
@@ -288,6 +298,8 @@ class CryptoGatewayService:
         if bot:
             try:
                 await send_new_order_alert(bot, db, order.id)
+                if not auto_fulfilled:
+                    await send_active_order_card(bot, db, order.id)
             except Exception as e:
                 logger.warning(
                     f"Could not send supergroup alert for crypto order {order.id}: {e}"

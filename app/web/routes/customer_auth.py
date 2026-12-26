@@ -533,7 +533,9 @@ async def magic_login_endpoint(
     """Instant login endpoint for Telegram Bot magic links"""
     tg_id = verify_customer_magic_login_token(token)
     if not tg_id:
-        return RedirectResponse("/auth/login?error=invalid_magic_token", status_code=303)
+        return RedirectResponse(
+            "/auth/login?error=invalid_magic_token", status_code=303
+        )
 
     res = await db.execute(select(User).where(User.telegram_id == tg_id))
     user = res.scalar_one_or_none()
@@ -863,18 +865,30 @@ async def customer_account_dashboard(
     ctx["is_visitor"] = customer.is_visitor
     ctx["is_wholesale"] = customer.is_wholesale
 
-    # Fetch customer orders with items
+    # Fetch customer orders with items & family
     o_res = await db.execute(
         select(Order)
         .options(
             selectinload(Order.items).selectinload(OrderItem.product),
             selectinload(Order.items).selectinload(OrderItem.variation),
+            selectinload(Order.spotify_family),
         )
         .where(Order.user_id == customer.id)
         .order_by(Order.id.desc())
     )
     orders = o_res.scalars().all()
     ctx["orders"] = orders
+
+    # Fetch customer subscriptions
+    from app.models.subscription import Subscription
+
+    sub_res = await db.execute(
+        select(Subscription)
+        .options(selectinload(Subscription.spotify_family))
+        .where(Subscription.user_id == customer.id)
+        .order_by(Subscription.expires_at.desc())
+    )
+    ctx["subscriptions"] = sub_res.scalars().all()
 
     # Fetch customer's sub-users (referrals)
     ref_res = await db.execute(
@@ -991,7 +1005,7 @@ async def api_customer_update_profile(
     customer: Optional[User] = Depends(get_current_customer),
     db: AsyncSession = Depends(get_db),
 ):
-    """Updates customer profile and shipping address from web dashboard"""
+    """Updates customer profile and default Spotify email from web dashboard"""
     if not customer:
         raise HTTPException(
             status_code=401, detail="لطفاً ابتدا وارد حساب کاربری خود شوید."
@@ -999,17 +1013,14 @@ async def api_customer_update_profile(
 
     full_name = payload.get("full_name")
     phone_number = payload.get("phone_number")
-    address = payload.get("address")
-    postal_code = payload.get("postal_code")
+    spotify_email = payload.get("spotify_email")
 
     if full_name is not None:
         customer.full_name = str(full_name).strip()
     if phone_number is not None:
         customer.phone_number = str(phone_number).strip()
-    if address is not None:
-        customer.address = str(address).strip()
-    if postal_code is not None:
-        customer.postal_code = str(postal_code).strip()
+    if spotify_email is not None:
+        customer.spotify_email = str(spotify_email).strip() or None
 
     await db.commit()
     await db.refresh(customer)
@@ -1021,8 +1032,7 @@ async def api_customer_update_profile(
             "id": customer.id,
             "full_name": customer.full_name,
             "phone_number": customer.phone_number,
-            "address": customer.address,
-            "postal_code": customer.postal_code,
+            "spotify_email": customer.spotify_email,
         },
     }
 
