@@ -1,6 +1,6 @@
 {% extends "store/base.html" %}
 
-{% block title %}{{ store_name }} | استایل متفاوت{% endblock %}
+{% block title %}{{ store_name }} | {{ sf.store_slogan or 'خرید اسپاتیفای پرمیوم و VPN پرسرعت' }}{% endblock %}
 {% block meta_desc %}{{ store_description }}{% endblock %}
 
 {% block content %}
