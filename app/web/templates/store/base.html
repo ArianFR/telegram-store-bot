@@ -166,7 +166,7 @@
                   <i class="ri-menu-line"></i>
               </button>
 
-              <a href="/" class="text-xl sm:text-2xl font-bold tracking-tight text-orgDarkGreen flex items-center gap-2.5 font-serif shrink-0">
+              <a href="{{ home_url or '/' }}" class="text-xl sm:text-2xl font-bold tracking-tight text-orgDarkGreen flex items-center gap-2.5 font-serif shrink-0">
                   {% if sf.store_logo_url %}
                   <img src="{{ sf.store_logo_url }}" alt="{{ store_name }}" class="h-10 w-10 rounded-full object-cover border border-orgGreen/30 shadow-2xs">
                   {% else %}
@@ -216,7 +216,7 @@
       <div class="search-subheader-section hidden md:block border-t border-orgGreen/15 bg-orgBeige/90 backdrop-blur-xs">
         <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 flex items-center justify-between text-xs sm:text-sm font-bold text-orgDarkGreen py-2.5">
           <nav class="flex items-center gap-6">
-            <a href="/" class="hover:text-orgGreen transition-colors flex items-center gap-1.5">
+            <a href="{{ home_url or '/' }}" class="hover:text-orgGreen transition-colors flex items-center gap-1.5">
               <i class="ri-home-4-line text-sm"></i>
               <span>صفحه اصلی</span>
             </a>
@@ -306,7 +306,7 @@
         </form>
 
         <div class="flex flex-col gap-3">
-          <a href="/" class="flex items-center gap-3 text-orgDarkGreen font-bold text-sm hover:text-orgGreen py-1.5"><i class="ri-home-4-line text-lg"></i> صفحه اصلی</a>
+          <a href="{{ home_url or '/' }}" class="flex items-center gap-3 text-orgDarkGreen font-bold text-sm hover:text-orgGreen py-1.5"><i class="ri-home-4-line text-lg"></i> صفحه اصلی</a>
           <a href="/products" class="flex items-center gap-3 text-orgDarkGreen font-bold text-sm hover:text-orgGreen py-1.5"><i class="ri-store-2-line text-lg"></i> همه محصولات</a>
 
           <!-- Mobile Categories List -->
@@ -384,7 +384,7 @@
 
   <!-- Mobile Bottom Bar -->
   <nav class="mobile-bottom-bar fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-orgGreen/20 flex justify-around items-center py-2 z-50 md:hidden" aria-label="دسترسی سریع موبایل">
-    <a href="/" class="flex flex-col items-center gap-1 text-[0.65rem] font-bold text-orgDarkGreen/70 hover:text-orgDarkGreen relative w-full text-center {% if current_route == 'home' %}text-orgDarkGreen font-black{% endif %}">
+    <a href="{{ home_url or '/' }}" class="flex flex-col items-center gap-1 text-[0.65rem] font-bold text-orgDarkGreen/70 hover:text-orgDarkGreen relative w-full text-center {% if current_route == 'home' %}text-orgDarkGreen font-black{% endif %}">
       <span class="text-lg">🏠</span>
       <span>خانه</span>
     </a>
@@ -419,7 +419,7 @@
     <div class="w-full max-w-[1440px] mx-auto flex flex-col md:flex-row items-center justify-between gap-6 pb-6 border-b border-orgGreen/20 text-center md:text-right">
       <!-- Right: Brand & Slogan -->
       <div class="flex flex-col sm:flex-row items-center gap-3">
-        <a href="/" class="flex items-center gap-2 text-orgDarkGreen font-bold text-lg font-serif">
+        <a href="{{ home_url or '/' }}" class="flex items-center gap-2 text-orgDarkGreen font-bold text-lg font-serif">
           {% if sf.store_logo_url %}
           <img src="{{ sf.store_logo_url }}" alt="{{ store_name }}" class="h-8 w-8 rounded-full object-cover">
           {% else %}
@@ -435,7 +435,7 @@
 
       <!-- Center: Minimal Quick Links -->
       <nav class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs font-bold text-orgDarkGreen/80">
-        <a href="/" class="hover:text-orgGreen transition-colors">خانه</a>
+        <a href="{{ home_url or '/' }}" class="hover:text-orgGreen transition-colors">خانه</a>
         <a href="/products" class="hover:text-orgGreen transition-colors">فروشگاه</a>
         <a href="/wishlist" class="hover:text-orgGreen transition-colors">علاقه‌مندی‌ها</a>
         <a href="/order-track" class="hover:text-orgGreen transition-colors">پیگیری سفارش</a>
@@ -449,6 +449,11 @@
         {% if sf.instagram_id %}
         <a href="https://instagram.com/{{ sf.instagram_id|replace('@', '') }}" target="_blank" rel="noopener" class="w-8 h-8 rounded-full bg-white/80 border border-orgGreen/30 flex items-center justify-center text-orgDarkGreen hover:bg-orgGreen hover:text-white transition-colors text-sm shadow-2xs" title="اینستاگرام">
           <i class="ri-instagram-line"></i>
+        </a>
+        {% endif %}
+        {% if telegram_support_url %}
+        <a href="{{ telegram_support_url }}" target="_blank" rel="noopener" class="w-8 h-8 rounded-full bg-white/80 border border-orgGreen/30 flex items-center justify-center text-orgDarkGreen hover:bg-orgGreen hover:text-white transition-colors text-sm shadow-2xs" title="پشتیبانی تلگرام{% if telegram_support %} ({{ telegram_support }}){% endif %}">
+          <i class="ri-customer-service-2-fill"></i>
         </a>
         {% endif %}
         {% if telegram_bot_username %}

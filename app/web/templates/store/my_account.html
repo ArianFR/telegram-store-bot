@@ -55,7 +55,12 @@
           <span>📦</span>
           <span>پیگیری سفارش</span>
         </a>
-        {% if telegram_bot_username %}
+        {% if telegram_support_url %}
+        <a href="{{ telegram_support_url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition">
+          <i class="ri-telegram-fill text-base"></i>
+          <span>پشتیبانی تلگرام</span>
+        </a>
+        {% elif telegram_bot_username %}
         <a href="https://t.me/{{ telegram_bot_username }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition">
           <i class="ri-telegram-fill text-base"></i>
           <span>ربات تلگرام</span>
