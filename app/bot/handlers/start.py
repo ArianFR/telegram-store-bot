@@ -308,7 +308,22 @@ async def customer_tickets_handler(message: Message):
 
     web_url = f"{settings.clean_webapp_url}#tickets"
     is_https = settings.WEBAPP_URL.strip().startswith("https://")
-    support_id = settings.TELEGRAM_SUPPORT or "@SupportAdmin"
+    from app.services.storefront_settings import (
+        get_storefront_settings,
+        normalize_telegram_support_id,
+        resolve_telegram_support_url,
+    )
+
+    support_id = normalize_telegram_support_id(settings.TELEGRAM_SUPPORT)
+    try:
+        async with get_session_context() as sf_session:
+            sf_cfg = await get_storefront_settings(sf_session)
+            support_id = normalize_telegram_support_id(
+                sf_cfg.get("telegram_support") or support_id
+            )
+    except Exception:
+        pass
+    support_url = resolve_telegram_support_url(support_id)
 
     kb_rows = []
     if is_https:
@@ -318,12 +333,12 @@ async def customer_tickets_handler(message: Message):
                 web_app=WebAppInfo(url=web_url),
             )
         ])
-    
-    if support_id.startswith("@"):
+
+    if support_url:
         kb_rows.append([
             InlineKeyboardButton(
                 text="💬 Chat with Support Admin",
-                url=f"https://t.me/{support_id.lstrip('@')}",
+                url=support_url,
             )
         ])
 
@@ -352,17 +367,45 @@ async def customer_tickets_handler(message: Message):
 @router.message(F.text.in_(["📞 Support & Contact", "📞 تماس و درباره ما", "📞 پشتیبانی و درباره ما", "تماس با ما", "درباره ما"]))
 async def support_info(message: Message):
     """About & Contact text"""
+    from app.services.storefront_settings import (
+        get_storefront_settings,
+        normalize_telegram_support_id,
+        resolve_telegram_support_url,
+    )
+
+    support_id = normalize_telegram_support_id(settings.TELEGRAM_SUPPORT)
+    store_hours = "Monday - Saturday, 9:00 AM - 8:00 PM UTC"
+    try:
+        async with get_session_context() as sf_session:
+            sf_cfg = await get_storefront_settings(sf_session)
+            support_id = normalize_telegram_support_id(
+                sf_cfg.get("telegram_support") or support_id
+            )
+            store_hours = sf_cfg.get("store_hours") or store_hours
+    except Exception:
+        pass
+    support_url = resolve_telegram_support_url(support_id)
+    kb = (
+        InlineKeyboardMarkup(
+            inline_keyboard=[
+                [InlineKeyboardButton(text="💬 Chat with Support Admin", url=support_url)]
+            ]
+        )
+        if support_url
+        else None
+    )
+    support_line = f"💬 <b>Support Contact:</b> {support_id}\n" if support_id else ""
     text = (
         "ℹ️ <b>Customer Support & Contact</b> 🤝\n"
         "━━━━━━━━━━━━━━━━━━━\n"
         "We are dedicated to providing premium quality products with guaranteed authenticity and fast delivery across US and Europe.\n\n"
-        "📌 <b>Support Hours:</b> Monday - Saturday, 9:00 AM - 8:00 PM UTC\n"
+        f"📌 <b>Support Hours:</b> {store_hours}\n"
         "🚚 <b>Shipping:</b> Fast tracked international delivery\n"
-        "💬 <b>Support Contact:</b> @SupportAdmin\n"
+        f"{support_line}"
         "━━━━━━━━━━━━━━━━━━━\n"
         "Shop with confidence! ✨"
     )
-    await message.answer(text, parse_mode="HTML")
+    await message.answer(text, reply_markup=kb, parse_mode="HTML")
 
 from app.bot.keyboards.inline import get_categories_keyboard, get_currency_keyboard
 from app.services.currency import get_pricing_config, get_eur_rate

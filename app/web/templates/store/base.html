@@ -188,7 +188,7 @@
     <div class="max-w-[1440px] mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4 md:gap-8">
 
       <!-- Left: Brand -->
-      <a href="/" class="flex items-center gap-2.5 shrink-0">
+      <a href="{{ home_url or '/' }}" class="flex items-center gap-2.5 shrink-0">
         {% if sf.store_logo_url %}
           <img src="{{ sf.store_logo_url }}" alt="{{ store_name }}" class="h-9 w-9 rounded-full object-cover border border-gray-200 shadow-2xs">
         {% else %}
@@ -249,7 +249,7 @@
     <div class="hidden md:block border-t border-gray-100 bg-white/95 backdrop-blur-xs">
       <div class="max-w-[1440px] mx-auto px-4 sm:px-8 flex items-center justify-between text-xs sm:text-sm font-semibold text-gray-600 py-2.5">
         <nav class="flex items-center gap-7">
-          <a href="/" class="hover:text-black transition-colors flex items-center gap-1.5">
+          <a href="{{ home_url or '/' }}" class="hover:text-black transition-colors flex items-center gap-1.5">
             <i class="ri-home-4-line text-sm"></i>
             <span>Home</span>
           </a>
@@ -327,7 +327,7 @@
       </button>
     </div>
     <nav class="flex flex-col gap-5 text-xl font-bold tracking-tight">
-      <a href="/" class="text-gray-800 hover:text-black flex items-center gap-3">
+      <a href="{{ home_url or '/' }}" class="text-gray-800 hover:text-black flex items-center gap-3">
         <i class="ri-home-5-line text-lg text-gray-400"></i> Home
       </a>
       <a href="/products" class="text-gray-800 hover:text-black flex items-center gap-3">
@@ -441,6 +441,11 @@
         <div class="flex items-center gap-4 text-xs text-gray-400">
           <p>{{ sf.footer_copyright or ('© 2026 ' ~ store_name ~ '. All rights reserved.') }}</p>
           <div class="flex items-center gap-3 text-gray-400 text-sm">
+            {% if telegram_support_url %}
+            <a href="{{ telegram_support_url }}" target="_blank" rel="noopener" class="hover:text-black transition-colors" title="Telegram Support{% if telegram_support %} ({{ telegram_support }}){% endif %}">
+              <i class="ri-customer-service-2-fill"></i>
+            </a>
+            {% endif %}
             <a href="https://t.me/{{ telegram_bot_username or 'StoreBot' }}" target="_blank" class="hover:text-black transition-colors" title="Telegram">
               <i class="ri-telegram-fill"></i>
             </a>
@@ -472,7 +477,7 @@
 
   <!-- Mobile Bottom Nav Bar -->
   <nav class="mobile-bottom-bar md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-gray-200 px-6 py-2 flex items-center justify-around text-[10px] font-bold text-gray-500 shadow-lg">
-    <a href="/" class="flex flex-col items-center gap-1 hover:text-black transition-colors">
+    <a href="{{ home_url or '/' }}" class="flex flex-col items-center gap-1 hover:text-black transition-colors">
       <i class="ri-home-5-line text-lg"></i>
       <span>Home</span>
     </a>

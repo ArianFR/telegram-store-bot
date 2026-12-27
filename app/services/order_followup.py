@@ -173,6 +173,17 @@ def format_order_followup_message(
             InlineKeyboardButton(text="💬 Customer Support", url=f"https://t.me/{sup_user}")
         ])
 
+    from app.services.storefront_settings import resolve_telegram_support_url
+
+    sup_url = resolve_telegram_support_url(
+        getattr(settings, "TELEGRAM_SUPPORT", None)
+        or getattr(settings, "support_chat_username", None)
+    )
+    if sup_url:
+        keyboard_buttons.append(
+            [InlineKeyboardButton(text="💬 Contact Support", url=sup_url)]
+        )
+
     kb = InlineKeyboardMarkup(inline_keyboard=keyboard_buttons) if keyboard_buttons else None
     return msg, kb
 
