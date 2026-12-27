@@ -43,6 +43,28 @@ async def lifespan(app: FastAPI):
 
     await init_redis()
 
+    # Sync persisted telegram_support & admin_ids into runtime settings
+    try:
+        from sqlalchemy.future import select
+        from app.models.setting import AppSetting
+        from app.services.storefront_settings import normalize_telegram_support_id
+
+        async with get_session_context() as session:
+            s_res = await session.execute(
+                select(AppSetting).where(
+                    AppSetting.key.in_(["telegram_support", "admin_ids"])
+                )
+            )
+            for row in s_res.scalars().all():
+                if row.key == "telegram_support" and row.value is not None:
+                    norm = normalize_telegram_support_id(row.value)
+                    if norm:
+                        settings.TELEGRAM_SUPPORT = norm
+                elif row.key == "admin_ids" and row.value and row.value.strip():
+                    settings.ADMIN_IDS = row.value.strip()
+    except Exception as e:
+        logger.warning(f"Could not sync runtime settings from DB on startup: {e}")
+
     if settings.SECRET_KEY == "supersecretkey-change-me-in-production-123456789":
         logger.warning(
             "!!! SECURITY WARNING: Using default SECRET_KEY. Change this in .env for production to prevent session forgery !!!"

@@ -29,6 +29,7 @@ class DomainRoutingMiddleware(BaseHTTPMiddleware):
         # If incoming request is on the admin domain and requests root '/', redirect to admin dashboard unless explicitly requesting storefront
         if (
             request.state.is_admin_domain
+            and not request.state.is_storefront_domain
             and request.url.path == "/"
             and not request.query_params.get("storefront")
         ):

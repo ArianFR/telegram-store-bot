@@ -436,7 +436,13 @@
         <small style="font-size: 0.75rem; color: #475569; font-weight: 500;">شناسه عددی اکانت خود را می‌توانید از @userinfobot دریافت نمایید.</small>
       </div>
 
-      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">ذخیره شناسه‌های ادمین</button>
+      <div class="form-group" style="margin-top: 1rem;">
+        <label class="form-label" style="font-weight: 700; color: #0f172a;">💬 آیدی ادمین پشتیبانی تلگرام (Support Admin ID)</label>
+        <input type="text" name="telegram_support" class="form-control" dir="ltr" style="text-align: left;" value="{{ telegram_support or '' }}" placeholder="@SupportAdmin یا 123456789">
+        <small style="font-size: 0.75rem; color: #475569; font-weight: 500;">فرمت‌های قابل قبول: یوزرنیم (<code>@username</code>)، لینک (<code>https://t.me/username</code>) یا شناسه عددی. این تنظیم بلافاصله در ربات، مینی‌اپ و سایت اعمال می‌شود.</small>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">ذخیره تنظیمات ادمین و پشتیبانی</button>
     </form>
   </div>
 

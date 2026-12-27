@@ -151,10 +151,27 @@ async def get_common_context(request: Request, db: AsyncSession) -> dict:
     is_wholesale = current_customer.is_wholesale if current_customer else False
     is_visitor = current_customer.is_visitor if current_customer else False
 
+    from app.services.storefront_settings import (
+        normalize_telegram_support_id,
+        resolve_telegram_support_url,
+    )
+
+    support_handle = normalize_telegram_support_id(
+        sf_cfg.get("telegram_support") or settings.TELEGRAM_SUPPORT
+    )
+    support_url = resolve_telegram_support_url(
+        support_handle, fallback_bot_username=tg_bot_username or None
+    )
+    is_admin_dom = bool(getattr(request.state, "is_admin_domain", False)) and not bool(
+        getattr(request.state, "is_storefront_domain", False)
+    )
+    home_url = "/?storefront=1" if is_admin_dom else "/"
+
     return {
         "request": request,
         "base_url": base_url,
         "canonical_url": f"{base_url}{request.url.path}",
+        "home_url": home_url,
         "store_name": sf_cfg.get("store_name", settings.STORE_NAME),
         "store_slogan": sf_cfg.get("store_slogan", ""),
         "store_description": sf_cfg.get(
@@ -165,7 +182,8 @@ async def get_common_context(request: Request, db: AsyncSession) -> dict:
         "store_address": sf_cfg.get("store_address", settings.STORE_ADDRESS),
         "store_hours": sf_cfg.get("store_hours", ""),
         "telegram_channel": sf_cfg.get("telegram_channel", ""),
-        "telegram_support": sf_cfg.get("telegram_support", ""),
+        "telegram_support": support_handle,
+        "telegram_support_url": support_url,
         "instagram_id": sf_cfg.get("instagram_id", ""),
         "announcement_enabled": announcement_enabled,
         "announcement_text": sf_cfg.get("announcement_text", ""),
