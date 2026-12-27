@@ -6,14 +6,14 @@
 {% block content %}
 <div class="max-w-3xl mx-auto px-4 py-8 md:py-10">
   <!-- Success Banner -->
-  <div class="bg-white border border-[#E5E5EA] rounded-3xl p-6 sm:p-8 text-center mb-6 shadow-sm">
+  <div class="bg-[#181818] border border-[#2E2E2E] rounded-3xl p-6 sm:p-8 text-center mb-6 shadow-sm">
     <span class="text-5xl block mb-3">🎉</span>
-    <h1 class="text-xl sm:text-2xl font-black text-[#1D1D1F] mb-2 m-0">سفارش شما با موفقیت ثبت گردید!</h1>
-    <p class="text-xs sm:text-sm text-[#86868B] mb-4">
+    <h1 class="text-xl sm:text-2xl font-black text-white mb-2 m-0">سفارش شما با موفقیت ثبت گردید!</h1>
+    <p class="text-xs sm:text-sm text-neutral-400 mb-4">
       شماره پیگیری فاکتور شما:
-      <strong class="text-[#1D1D1F] font-mono text-base font-black px-2 py-0.5 bg-[#F5F5F7] rounded-md border border-[#E5E5EA]">{{ order.order_number }}</strong>
+      <strong class="text-white font-mono text-base font-black px-2 py-0.5 bg-[#121212] rounded-md border border-[#2E2E2E]">{{ order.order_number }}</strong>
     </p>
-    <div class="inline-flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full text-xs font-bold text-amber-800">
+    <div class="inline-flex items-center gap-1.5 bg-amber-950/60 border border-amber-200 px-3 py-1 rounded-full text-xs font-bold text-amber-300">
       <span>وضعیت فعلی:</span>
       <strong>{{ status_title }}</strong>
     </div>
@@ -21,18 +21,18 @@
 
   <!-- Step 2: Payment Instructions Card (If PENDING_PAYMENT) -->
   {% if bank_card and order.status in ['PENDING_PAYMENT', 'PENDING_APPROVAL'] %}
-  <div class="bg-white border border-[#E5E5EA] rounded-3xl p-6 sm:p-8 mb-6 shadow-sm">
-    <h2 class="text-base sm:text-lg font-black text-[#1D1D1F] mb-3 flex items-center gap-2 m-0">
+  <div class="bg-[#181818] border border-[#2E2E2E] rounded-3xl p-6 sm:p-8 mb-6 shadow-sm">
+    <h2 class="text-base sm:text-lg font-black text-white mb-3 flex items-center gap-2 m-0">
       <span>{% if bank_card.gateway_type == 'CRYPTO_WALLET' %}💎{% else %}💳{% endif %}</span>
       <span>{% if bank_card.gateway_type == 'CRYPTO_WALLET' %}مشخصات ولت جهت واریز رمزارز (USDT / TON){% else %}مشخصات حساب جهت واریز کارت به کارت{% endif %}</span>
     </h2>
 
-    <p class="text-xs sm:text-sm text-[#86868B] leading-relaxed mb-4">
+    <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed mb-4">
       لطفاً مبلغ فاکتور (<strong class="text-emerald-600 font-black text-base">{{ "{:,.0f}".format(order.total_amount_irr) }} تومان</strong>) را به آدرس یا شماره کارت زیر واریز فرمایید:
     </p>
 
     {% if order.payment_delta_irr and order.payment_delta_irr > 0 %}
-    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 sm:p-4 mb-4 text-xs text-emerald-800 leading-relaxed font-semibold">
+    <div class="bg-emerald-950/60 border border-emerald-200 rounded-xl p-3 sm:p-4 mb-4 text-xs text-[#1ED760] leading-relaxed font-semibold">
       ⚡ <b>تایید خودکار ۳ ثانیه‌ای با پیامک بانک:</b> لطفاً مبلغ را <b>دقیقاً معادل {{ "{:,.0f}".format(order.total_amount_irr) }} تومان</b> واریز فرمایید تا سفارش شما به صورت خودکار تایید گردد.
     </div>
     {% endif %}
@@ -48,7 +48,7 @@
         <span class="text-lg sm:text-xl font-black font-mono text-amber-400 tracking-wider" dir="ltr" id="card-num-text">
           {{ bank_card.formatted_card_number }}
         </span>
-        <button onclick="copyCardNumber('{{ bank_card.card_number }}')" class="bg-white/10 hover:bg-white/20 text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer transition">
+        <button onclick="copyCardNumber('{{ bank_card.card_number }}')" class="bg-[#181818]/90 hover:bg-[#181818]/20 text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer transition">
           📋 کپی {% if bank_card.gateway_type == 'CRYPTO_WALLET' %}آدرس{% else %}شماره کارت{% endif %}
         </button>
       </div>
@@ -64,25 +64,25 @@
     </div>
 
     <!-- Receipt Upload Form -->
-    <div class="bg-[#FBFBFD] border border-[#E5E5EA] rounded-2xl p-5">
-      <h3 class="text-sm font-black text-[#1D1D1F] mb-1 m-0">
+    <div class="bg-[#121212] border border-[#2E2E2E] rounded-2xl p-5">
+      <h3 class="text-sm font-black text-white mb-1 m-0">
         {% if bank_card.gateway_type == 'CRYPTO_WALLET' %}💎 ثبت اطلاعات واریز رمزارز{% else %}📸 ارسال تصویر فیش یا رسید واریزی{% endif %}
       </h3>
-      <p class="text-xs text-[#86868B] mb-4">
+      <p class="text-xs text-neutral-400 mb-4">
         {% if bank_card.gateway_type == 'CRYPTO_WALLET' %}
           هش تراکنش (TXID) یا تصویر رسید را ثبت کنید تا سفارش تایید شود.
         {% else %}
-          پس از انجام واریز، عکس رسید را انتخاب و ارسال نمایید تا سفارش آماده بسته‌بندی شود.
+          پس از انجام واریز، عکس رسید را انتخاب و ارسال نمایید تا سفارش در صف فعالسازی و تحویل فوری قرار گیرد.
         {% endif %}
       </p>
 
       {% if order.crypto_txid %}
-        <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 p-3 rounded-xl text-emerald-800 text-xs font-bold">
+        <div class="flex items-center gap-2 bg-emerald-950/60 border border-emerald-200 p-3 rounded-xl text-[#1ED760] text-xs font-bold">
           <span>✅</span>
           <span>هش تراکنش (TXID) ثبت شده و در صف بررسی قرار دارد: <code class="font-mono">{{ order.crypto_txid }}</code></span>
         </div>
       {% elif order.receipt_image_url %}
-        <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 p-3 rounded-xl text-emerald-800 text-xs font-bold">
+        <div class="flex items-center gap-2 bg-emerald-950/60 border border-emerald-200 p-3 rounded-xl text-[#1ED760] text-xs font-bold">
           <span>✅</span>
           <span>فیش واریزی برای این سفارش ثبت شده و در صف بررسی واحد مالی قرار دارد.</span>
         </div>
@@ -90,21 +90,21 @@
         {% if bank_card.gateway_type == 'CRYPTO_WALLET' %}
         <form id="txid-form" onsubmit="handleTxidSubmit(event)" class="flex flex-col gap-3 mb-3">
           <input type="hidden" id="txid-order-id" value="{{ order.id }}">
-          <label class="text-xs font-bold text-[#1D1D1F]">🔗 هش تراکنش (TXID):</label>
+          <label class="text-xs font-bold text-white">🔗 هش تراکنش (TXID):</label>
           <input type="text" id="txid-input" placeholder="مثال: 0xabc... یا 7a9f..." required
-                 class="w-full bg-white border border-[#D2D2D7] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#1D1D1F] font-mono outline-none shadow-2xs" dir="ltr">
-          <button type="submit" id="btn-submit-txid" class="bg-[#1D1D1F] hover:bg-black text-white font-black py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer transition">
+                 class="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white font-mono outline-none shadow-2xs" dir="ltr">
+          <button type="submit" id="btn-submit-txid" class="bg-[#1D1D1F] hover:bg-[#1DB954] text-white font-black py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer transition">
             ثبت هش تراکنش
           </button>
         </form>
-        <div class="text-center text-[#86868B] text-xs my-2">— یا ارسال عکس رسید —</div>
+        <div class="text-center text-neutral-400 text-xs my-2">— یا ارسال عکس رسید —</div>
         {% endif %}
 
         <form id="receipt-upload-form" onsubmit="handleReceiptUpload(event)" class="flex flex-col gap-3">
           <input type="hidden" id="rcpt-order-id" value="{{ order.id }}">
           <input type="file" id="rcpt-file" accept="image/*" required
-                 class="w-full bg-white border border-[#D2D2D7] rounded-xl px-4 py-2 text-xs text-[#1D1D1F] file:bg-[#F5F5F7] file:border-0 file:rounded-lg file:px-3 file:py-1 file:text-xs file:font-bold file:mr-2 cursor-pointer shadow-2xs">
-          <button type="submit" id="btn-upload-rcpt" class="bg-[#1D1D1F] hover:bg-black text-white font-black py-3 rounded-xl text-xs sm:text-sm shadow-sm transition cursor-pointer">
+                 class="w-full bg-[#181818] border border-[#2E2E2E] rounded-xl px-4 py-2 text-xs text-white file:bg-[#121212] file:border-0 file:rounded-lg file:px-3 file:py-1 file:text-xs file:font-bold file:mr-2 cursor-pointer shadow-2xs">
+          <button type="submit" id="btn-upload-rcpt" class="bg-[#1D1D1F] hover:bg-[#1DB954] text-white font-black py-3 rounded-xl text-xs sm:text-sm shadow-sm transition cursor-pointer">
             ارسال عکس رسید واریز
           </button>
         </form>
@@ -114,31 +114,31 @@
   {% endif %}
 
   <!-- Order Details & Digital Service Info -->
-  <div class="bg-white border-2 border-black p-6 sm:p-7 mb-6 shadow-[5px_5px_0px_#000]">
-    <h3 class="text-sm sm:text-base font-black text-[#1D1D1F] mb-4 pb-3 border-b-2 border-black m-0">
+  <div class="bg-[#181818] border-2 border-[#2E2E2E] p-6 sm:p-7 mb-6 shadow-[5px_5px_0px_#000]">
+    <h3 class="text-sm sm:text-base font-black text-white mb-4 pb-3 border-b-2 border-[#2E2E2E] m-0">
       🎧 مشخصات خریدار و سرویس دیجیتال
     </h3>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm mb-4">
       <div>
-        <span class="text-[#86868B] block text-xs">خریدار:</span>
-        <strong class="text-[#1D1D1F] font-bold">{{ order.shipping_full_name }}</strong>
+        <span class="text-neutral-400 block text-xs">خریدار:</span>
+        <strong class="text-white font-bold">{{ order.shipping_full_name }}</strong>
       </div>
       <div>
-        <span class="text-[#86868B] block text-xs">تلفن همراه:</span>
-        <strong class="text-[#1D1D1F] font-bold" dir="ltr">{{ order.shipping_phone }}</strong>
+        <span class="text-neutral-400 block text-xs">تلفن همراه:</span>
+        <strong class="text-white font-bold" dir="ltr">{{ order.shipping_phone }}</strong>
       </div>
     </div>
 
     {% if order.service_account_email %}
-    <div class="bg-[#1DB954]/15 border-2 border-black p-3 text-xs sm:text-sm mb-3">
-      <span class="text-black/70 block text-xs mb-0.5 font-bold">ایمیل اکانت اسپاتیفای:</span>
-      <strong class="font-mono text-black font-black" dir="ltr">{{ order.service_account_email }}</strong>
+    <div class="bg-[#1DB954]/15 border-2 border-[#2E2E2E] p-3 text-xs sm:text-sm mb-3">
+      <span class="text-neutral-300 block text-xs mb-0.5 font-bold">ایمیل اکانت اسپاتیفای:</span>
+      <strong class="font-mono text-white font-black" dir="ltr">{{ order.service_account_email }}</strong>
     </div>
     {% endif %}
 
     {% if is_owner and order.status == 'SHIPPED' and order.decrypted_delivered_credentials %}
-    <div class="bg-[#121212] text-white border-2 border-black p-4 mb-3">
+    <div class="bg-[#121212] text-white border-2 border-[#2E2E2E] p-4 mb-3">
       <div class="flex items-center justify-between mb-1.5">
         <span class="text-xs font-black text-[#1ED760]">🔐 اطلاعات سرویس تحویلی شما:</span>
         <button type="button" onclick="copyCardNumber({{ order.decrypted_delivered_credentials|tojson }})" class="px-2.5 py-1 bg-[#1DB954] text-black text-xs font-black border border-black cursor-pointer">کپی</button>
@@ -148,20 +148,20 @@
     {% endif %}
 
     {% if order.customer_notes %}
-    <div class="bg-[#FBFBFD] border border-[#E5E5EA] rounded-xl p-3 text-xs">
-      <span class="text-[#86868B] block mb-0.5">یادداشت مشتری:</span>
-      <span class="text-[#1D1D1F] font-medium">{{ order.customer_notes }}</span>
+    <div class="bg-[#121212] border border-[#2E2E2E] rounded-xl p-3 text-xs">
+      <span class="text-neutral-400 block mb-0.5">یادداشت مشتری:</span>
+      <span class="text-white font-medium">{{ order.customer_notes }}</span>
     </div>
     {% endif %}
   </div>
 
   <!-- Actions -->
   <div class="flex gap-3 justify-center flex-wrap">
-    <a href="/order-tracking?q={{ order.order_number }}" class="inline-flex items-center gap-1.5 px-5 py-3 rounded-xl text-xs sm:text-sm font-bold bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition border border-[#E5E5EA]">
+    <a href="/order-tracking?q={{ order.order_number }}" class="inline-flex items-center gap-1.5 px-5 py-3 rounded-xl text-xs sm:text-sm font-bold bg-[#121212] hover:bg-[#282828] text-white transition border border-[#2E2E2E]">
       <span>🔍</span>
       <span>پیگیری وضعیت سفارش</span>
     </a>
-    <a href="/" class="inline-flex items-center gap-1.5 px-6 py-3 rounded-xl text-xs sm:text-sm font-black bg-[#1D1D1F] hover:bg-black text-white transition shadow-sm">
+    <a href="{{ home_url or '/' }}" class="inline-flex items-center gap-1.5 px-6 py-3 rounded-xl text-xs sm:text-sm font-black bg-[#1D1D1F] hover:bg-[#1DB954] text-white transition shadow-sm">
       <span>🛍</span>
       <span>بازگشت به فروشگاه</span>
     </a>

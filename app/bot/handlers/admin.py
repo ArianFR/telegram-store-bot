@@ -293,7 +293,7 @@ async def cb_admin_stock_alerts(query: CallbackQuery):
         await query.answer("تمام محصولات دارای موجودی کافی هستند! ✅", show_alert=True)
         return
 
-    lines = ["⚠️ <b>لیست کالاهای رو به اتمام / ناموجود:</b>\n━━━━━━━━━━━━━━━━━━━"]
+    lines = ["⚠️ <b>لیست سرویس‌های کم‌ظرفیت / ناموجود:</b>\n━━━━━━━━━━━━━━━━━━━"]
     for p in prods:
         badge = (
             "🚨 صفر (ناموجود)" if p.stock_quantity == 0 else f"{p.stock_quantity} عدد"
@@ -589,8 +589,8 @@ async def handle_setup_topics(event: Message | CallbackQuery):
             "━━━━━━━━━━━━━━━━━━━\n"
             f"🛒 <b>سفارشات و گزارش‌ها:</b> تاپیک #{conf.get('topic_orders_id', 'نامشخص')}\n"
             f"💳 <b>فیش‌های واریزی و حسابداری:</b> تاپیک #{conf.get('topic_receipts_id', 'نامشخص')}\n"
-            f"🚚 <b>سفارش‌های فعال و ارسال:</b> تاپیک #{conf.get('topic_active_orders_id', 'نامشخص')}\n"
-            f"⚠️ <b>هشدار انبار:</b> تاپیک #{conf.get('topic_inventory_id', 'نامشخص')}\n"
+            f"⚡ <b>سفارش‌های فعال و فعالسازی:</b> تاپیک #{conf.get('topic_active_orders_id', 'نامشخص')}\n"
+            f"⚠️ <b>هشدار ظرفیت مخزن و فمیلی:</b> تاپیک #{conf.get('topic_inventory_id', 'نامشخص')}\n"
             f"💾 <b>بکاپ‌های دیتابیس:</b> تاپیک #{conf.get('topic_backups_id', 'نامشخص')}\n"
             f"👤 <b>مدیریت کاربران:</b> تاپیک #{conf.get('topic_users_id', 'نامشخص')}\n"
             "━━━━━━━━━━━━━━━━━━━\n"
@@ -688,7 +688,7 @@ async def handle_pricing_info_msg(message: Message):
         f"🇺🇸 <b>نرخ جاری دلار:</b> {rate:,.0f} تومان\n"
         f"🇪🇺 <b>نرخ جاری یورو:</b> {eur_rate:,.0f} تومان\n"
         f"📈 <b>درصد سود کلی (مارجین):</b> {margin}٪\n"
-        f"📦 <b>هزینه ثابت بسته‌بندی:</b> {fee:,.0f} تومان\n"
+        f"⚡ <b>هزینه ثابت خدمات:</b> {fee:,.0f} تومان\n"
         "━━━━━━━━━━━━━━━━━━━\n"
         "💡 برای به‌روزرسانی نرخ آنلاین از صرافی‌ها، دستور /admin را ارسال نمایید."
     )

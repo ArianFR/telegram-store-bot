@@ -481,7 +481,7 @@ async def cb_product_detail(query: CallbackQuery, state: FSMContext):
                 price_str = f"از {min_p:,.0f} تا {max_p:,.0f} تومان"
             total_stk = product.total_stock
             stock_status = (
-                f"✅ <b>موجود در انبار</b> ({total_stk} عدد در {len(product.variations)} تنوع/وزن)"
+                f"✅ <b>موجود و آماده فعالسازی</b> ({total_stk} عدد در {len(product.variations)} پلن)"
                 if total_stk > 0
                 else "❌ <b>اتمام موجودی</b>"
             )
@@ -490,7 +490,7 @@ async def cb_product_detail(query: CallbackQuery, state: FSMContext):
         else:
             _, price_str = convert_product_price(product, currency, usd_rate, eur_rate)
             stock_status = (
-                f"✅ <b>موجود در انبار</b> ({product.stock_quantity} عدد)"
+                f"✅ <b>موجود و آماده فعالسازی</b> ({product.stock_quantity} عدد)"
                 if product.stock_quantity > 0
                 else "❌ <b>اتمام موجودی (ناموجود)</b>"
             )

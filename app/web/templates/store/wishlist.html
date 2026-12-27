@@ -5,25 +5,25 @@
 {% block content %}
 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
   <!-- Breadcrumb -->
-  <nav aria-label="مسیر راهنما" class="mb-4 text-xs font-semibold text-[#86868B] flex items-center gap-2">
-    <a href="/" class="hover:text-[#1D1D1F] transition-colors">صفحه اصلی</a>
+  <nav aria-label="مسیر راهنما" class="mb-4 text-xs font-semibold text-neutral-400 flex items-center gap-2">
+    <a href="{{ home_url or '/' }}" class="hover:text-[#1ED760] transition-colors">صفحه اصلی</a>
     <span>/</span>
-    <span class="text-[#1D1D1F]">علاقه‌مندی‌ها</span>
+    <span class="text-white">علاقه‌مندی‌ها</span>
   </nav>
 
   <!-- Page Header Banner -->
-  <div class="bg-white border border-[#E5E5EA] rounded-3xl p-6 sm:p-8 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+  <div class="bg-[#181818] border border-[#2E2E2E] rounded-3xl p-6 sm:p-8 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
     <div>
       <div class="flex items-center gap-2.5 mb-2">
         <span class="text-2xl">❤️</span>
-        <h1 class="text-xl sm:text-2xl font-black text-[#1D1D1F] m-0">کالاهای موردعلاقه من (Wishlist)</h1>
+        <h1 class="text-xl sm:text-2xl font-black text-white m-0">کالاهای موردعلاقه من (Wishlist)</h1>
       </div>
-      <p class="text-xs sm:text-sm text-[#86868B] m-0 leading-relaxed">
+      <p class="text-xs sm:text-sm text-neutral-400 m-0 leading-relaxed">
         لیست محصولاتی که برای خرید بعدی نشان کرده‌اید. در هر زمان می‌توانید آن‌ها را به سبد خرید منتقل کنید.
       </p>
     </div>
     <div>
-      <a href="/products" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition border border-[#E5E5EA]">
+      <a href="/products" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#121212] hover:bg-[#282828] text-white transition border border-[#2E2E2E]">
         <span>🛍️</span>
         <span>مشاهده همه محصولات</span>
       </a>
@@ -31,7 +31,7 @@
   </div>
 
   <!-- Loading Indicator -->
-  <div id="wishlist-loading" class="text-center py-12 text-[#86868B]" style="display: none;">
+  <div id="wishlist-loading" class="text-center py-12 text-neutral-400" style="display: none;">
     <div class="text-3xl animate-spin inline-block mb-2">⏳</div>
     <div class="text-xs font-bold">در حال بارگذاری لیست علاقه‌مندی‌ها...</div>
   </div>
@@ -46,13 +46,13 @@
   </div>
 
   <!-- Empty State -->
-  <div id="wishlist-empty-state" style="{% if wishlist_products %}display: none;{% endif %}" class="text-center py-16 px-4 bg-white border border-[#E5E5EA] rounded-3xl max-w-xl mx-auto shadow-sm">
+  <div id="wishlist-empty-state" style="{% if wishlist_products %}display: none;{% endif %}" class="text-center py-16 px-4 bg-[#181818] border border-[#2E2E2E] rounded-3xl max-w-xl mx-auto shadow-sm">
     <div class="text-5xl mb-3">🤍</div>
-    <h3 class="text-base sm:text-lg font-black text-[#1D1D1F] mb-1">لیست علاقه‌مندی‌های شما خالی است</h3>
-    <p class="text-xs sm:text-sm text-[#86868B] leading-relaxed mb-6">
+    <h3 class="text-base sm:text-lg font-black text-white mb-1">لیست علاقه‌مندی‌های شما خالی است</h3>
+    <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed mb-6">
       شما هنوز هیچ محصولی را به لیست موردعلاقه خود اضافه نکرده‌اید. با کلیک روی آیکون قلب روی هر کالا، می‌توانید آن را در اینجا ذخیره کنید.
     </p>
-    <a href="/products" class="inline-flex items-center gap-2 bg-[#1D1D1F] hover:bg-black text-white font-black px-6 py-3 rounded-xl text-xs sm:text-sm shadow-sm transition">
+    <a href="/products" class="inline-flex items-center gap-2 bg-[#1D1D1F] hover:bg-[#1DB954] text-white font-black px-6 py-3 rounded-xl text-xs sm:text-sm shadow-sm transition">
       <span>🔥</span>
       <span>شروع خرید و مشاهده کالاها</span>
     </a>
@@ -92,19 +92,19 @@
           if (emptyState) emptyState.style.display = 'none';
           if (grid) {
             grid.innerHTML = data.products.map(p => `
-              <article class="bg-white border border-[#E5E5EA] rounded-2xl overflow-hidden p-3 shadow-2xs hover:shadow-md transition" data-product-id="${p.id}">
-                <a href="/product/${p.id}${p.slug ? '-' + p.slug : ''}" class="block relative aspect-square rounded-xl overflow-hidden bg-[#F5F5F7] mb-3" title="${p.title}">
+              <article class="bg-[#181818] border border-[#2E2E2E] rounded-2xl overflow-hidden p-3 shadow-2xs hover:shadow-md transition" data-product-id="${p.id}">
+                <a href="/product/${p.id}${p.slug ? '-' + p.slug : ''}" class="block relative aspect-square rounded-xl overflow-hidden bg-[#121212] mb-3" title="${p.title}">
                   <img src="${p.image_url || '/static/images/default-product.png'}" alt="${p.title}" loading="lazy" class="w-full h-full object-cover" onerror="this.src='/static/images/default-product.png'">
-                  <button type="button" class="absolute top-2 left-2 w-8 h-8 rounded-full bg-white/90 text-rose-500 flex items-center justify-center text-sm shadow-xs" onclick="event.preventDefault(); event.stopPropagation(); toggleWishlist(${p.id}, this)" title="حذف از علاقه‌مندی‌ها">
+                  <button type="button" class="absolute top-2 left-2 w-8 h-8 rounded-full bg-[#181818]/90 text-rose-500 flex items-center justify-center text-sm shadow-xs" onclick="event.preventDefault(); event.stopPropagation(); toggleWishlist(${p.id}, this)" title="حذف از علاقه‌مندی‌ها">
                     <span>❤️</span>
                   </button>
                 </a>
                 <div>
-                  ${p.brand ? `<div class="text-[11px] text-[#86868B] font-bold mb-0.5">${p.brand}</div>` : ''}
-                  <h3 class="text-xs sm:text-sm font-bold text-[#1D1D1F] line-clamp-2 mb-2">
+                  ${p.brand ? `<div class="text-[11px] text-neutral-400 font-bold mb-0.5">${p.brand}</div>` : ''}
+                  <h3 class="text-xs sm:text-sm font-bold text-white line-clamp-2 mb-2">
                     <a href="/product/${p.id}${p.slug ? '-' + p.slug : ''}">${p.title}</a>
                   </h3>
-                  <div class="flex items-center justify-between pt-2 border-t border-[#E5E5EA]">
+                  <div class="flex items-center justify-between pt-2 border-t border-[#2E2E2E]">
                     <span class="text-xs font-black text-emerald-600">${Number(p.price || 0).toLocaleString('fa-IR')} تومان</span>
                     <button class="w-8 h-8 border-2 border-black bg-[#1DB954] text-black flex items-center justify-center font-black text-sm hover:bg-black hover:text-[#1ED760] transition cursor-pointer" onclick="CartManager.add({id: ${p.id}, title: '${p.title.replace(/'/g, "\\'")}', price: ${p.price || 0}, image: '${p.image_url || '/static/images/default-product.png'}', max_stock: ${p.stock || 99}, requires_credentials: false})" title="افزودن به سبد خرید">
                       <span>+</span>

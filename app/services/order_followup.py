@@ -175,19 +175,20 @@ def format_order_followup_message(
         f"{body}"
     )
 
-    sup_user = getattr(settings, "TELEGRAM_SUPPORT", None) or getattr(
-        settings, "support_chat_username", None
+    from app.services.storefront_settings import resolve_telegram_support_url
+
+    sup_url = resolve_telegram_support_url(
+        getattr(settings, "TELEGRAM_SUPPORT", None)
+        or getattr(settings, "support_chat_username", None)
     )
-    if sup_user:
-        sup_user = str(sup_user).lstrip("@")
-        if sup_user:
-            keyboard_buttons.append(
-                [
-                    InlineKeyboardButton(
-                        text="💬 ارتباط با پشتیبانی", url=f"https://t.me/{sup_user}"
-                    )
-                ]
-            )
+    if sup_url:
+        keyboard_buttons.append(
+            [
+                InlineKeyboardButton(
+                    text="💬 ارتباط با پشتیبانی", url=sup_url
+                )
+            ]
+        )
 
     kb = (
         InlineKeyboardMarkup(inline_keyboard=keyboard_buttons)

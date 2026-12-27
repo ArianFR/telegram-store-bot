@@ -192,7 +192,7 @@
                   <button class="btn btn-danger btn-sm" style="padding: 0.35rem 0.5rem;" onclick="rejectOrder({{ o.id }})" title="رد فیش">❌</button>
                 {% elif (not current_admin or current_admin.has_permission('orders_edit_shipping')) and (o.status == 'APPROVED' or o.status == 'PROCESSING') %}
                   <form method="POST" action="/admin/orders/{{ o.id }}/ship" style="display: inline;">
-                    <button type="submit" class="btn btn-primary btn-sm" style="padding: 0.35rem 0.5rem;" title="ارسال سریع سفارش">🚚</button>
+                    <button type="submit" class="btn btn-primary btn-sm" style="padding: 0.35rem 0.5rem;" title="تحویل و فعالسازی سریع">✅</button>
                   </form>
                 {% endif %}
               </div>
@@ -244,7 +244,7 @@
           <option value="REJECTED">❌ فیش یا سفارش رد شده (REJECTED)</option>
           <option value="CANCELLED">🚫 لغو شده (CANCELLED)</option>
         </select>
-        <small class="form-help">با انتخاب «تایید شده»، در صورت لزوم موجودی انبار به طور خودکار کسر می‌گردد.</small>
+        <small class="form-help">با انتخاب «تایید شده»، در صورت لزوم ظرفیت سرویس/مخزن به طور خودکار کسر می‌گردد.</small>
       </div>
 
       <div class="form-group" id="amount-group" style="margin-bottom: 1rem;">
@@ -254,8 +254,8 @@
       </div>
 
       <div class="form-group" id="tracking-group" style="margin-bottom: 1rem;">
-        <label class="form-label" for="edit-order-tracking">کد رهگیری مرسوله پستی / پیک</label>
-        <input type="text" id="edit-order-tracking" class="form-control" placeholder="مثال: 198765432100012345678911" dir="ltr" style="text-align: left; font-family: monospace;">
+        <label class="form-label" for="edit-order-tracking">شناسه پیگیری / کد تحویل دیجیتال (اختیاری)</label>
+        <input type="text" id="edit-order-tracking" class="form-control" placeholder="مثال: SB-FAM-01 یا شناسه تحویل" dir="ltr" style="text-align: left; font-family: monospace;">
         <small class="form-help">این کد در پیگیری سفارش مینی‌اپ و پیام ارسالی به تلگرام مشتری قرار می‌گیرد.</small>
       </div>
 
@@ -437,7 +437,7 @@
               <option value="PENDING_APPROVAL" {% if current_filter == 'PENDING_APPROVAL' %}selected{% endif %}>🧾 منتظر بررسی فیش</option>
               <option value="APPROVED" {% if current_filter == 'APPROVED' %}selected{% endif %}>✅ تایید شده</option>
               <option value="PROCESSING" {% if current_filter == 'PROCESSING' %}selected{% endif %}>📦 در حال پردازش</option>
-              <option value="SHIPPED" {% if current_filter == 'SHIPPED' %}selected{% endif %}>🚚 ارسال شده</option>
+              <option value="SHIPPED" {% if current_filter == 'SHIPPED' %}selected{% endif %}>✅ تحویل و فعالسازی شده</option>
               <option value="DELIVERED" {% if current_filter == 'DELIVERED' %}selected{% endif %}>🏠 تحویل شده</option>
               <option value="PENDING_PAYMENT" {% if current_filter == 'PENDING_PAYMENT' %}selected{% endif %}>⏳ در انتظار پرداخت</option>
               <option value="INQUIRY" {% if current_filter == 'INQUIRY' %}selected{% endif %}>📩 استعلام قیمت</option>
@@ -604,12 +604,12 @@
         <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 8px; padding: 0.65rem 0.85rem;">
           <div style="font-size: 0.82rem; font-weight: 700; color: #e879f9; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
             <span>📦</span>
-            <span>اقلام کالاها و یادداشت‌ها</span>
+            <span>سرویس‌های سفارش و یادداشت‌ها</span>
           </div>
           <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.45rem;">
             <label style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; cursor: pointer; user-select: none;">
               <input type="checkbox" name="columns" value="items_summary" checked class="order-export-col-cb">
-              <span>خلاصه و لیست کالاها</span>
+              <span>خلاصه و لیست سرویس‌ها</span>
             </label>
             <label style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; cursor: pointer; user-select: none;">
               <input type="checkbox" name="columns" value="items_count" class="order-export-col-cb">
@@ -621,7 +621,7 @@
             </label>
             <label style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; cursor: pointer; user-select: none;">
               <input type="checkbox" name="columns" value="admin_notes" class="order-export-col-cb">
-              <span>یادداشت مدیر / انبار</span>
+              <span>یادداشت مدیر / فعالسازی</span>
             </label>
           </div>
         </div>
@@ -861,7 +861,7 @@ const ORDER_EXPORT_PRESETS = {
   all: [
     'order_number', 'created_at', 'status', 'order_type',
     'customer_name', 'customer_phone', 'telegram_id', 'telegram_username',
-    'delivery_type', 'shipping_cost', 'tracking_info', 'shipping_address', 'postal_code', 'shipped_at',
+    'service_account_email', 'spotify_family', 'subscription_expires_at', 'tracking_info', 'shipped_at',
     'total_amount_irr', 'discount_amount', 'coupon_code', 'wallet_paid', 'currency', 'payment_method', 'bank_card',
     'items_summary', 'items_count', 'customer_notes', 'admin_notes'
   ],

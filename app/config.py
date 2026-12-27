@@ -57,7 +57,7 @@ class Settings(BaseSettings):
     )
     STORE_DESCRIPTION: str = "فعالسازی قانونی اسپاتیفای پرمیوم روی اکانت شخصی شما (Individual, Duo, Family) و خرید کانفیگ VPN اختصاصی با تحویل سریع و پشتیبانی ۲۴ ساعته"
     STORE_KEYWORDS: str = "خرید اسپاتیفای پرمیوم, پرمیوم کردن اکانت اسپاتیفای, اسپاتیفای فمیلی, خرید VPN, اشتراک V2Ray, SpotiBuy"
-    STORE_PHONE: str = "پشتیبانی آنلاین ۲۴ ساعته تلگرام"
+    STORE_PHONE: str = ""
     STORE_ADDRESS: str = "سرویس آنلاین تحویل و فعالسازی دیجیتال"
     STORE_HOURS: str = "همه‌روزه ۲۴ ساعته (تحویل آنی VPN • فعالسازی سریع اسپاتیفای)"
     STORE_LOGO_URL: str = ""

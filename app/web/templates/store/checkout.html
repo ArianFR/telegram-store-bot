@@ -5,16 +5,16 @@
 
 {% block content %}
 <div class="max-w-5xl mx-auto px-4 py-8 md:py-10">
-  <h1 class="text-xl sm:text-2xl font-black text-[#1D1D1F] mb-6 flex items-center gap-2 m-0">
+  <h1 class="text-xl sm:text-2xl font-black text-white mb-6 flex items-center gap-2 m-0">
     <span>🛒</span>
     <span>تسویه حساب و تکمیل سفارش</span>
   </h1>
 
-  <div id="checkout-empty-warning" style="display: none;" class="bg-white border border-[#E5E5EA] rounded-3xl p-12 text-center shadow-sm">
+  <div id="checkout-empty-warning" style="display: none;" class="bg-[#181818] border border-[#2E2E2E] rounded-3xl p-12 text-center shadow-sm">
     <span class="text-5xl block mb-3">🛒</span>
-    <h3 class="text-base sm:text-lg font-black text-[#1D1D1F] mb-1">سبد خرید شما خالی است!</h3>
-    <p class="text-xs sm:text-sm text-[#86868B] mb-6">جهت ثبت سفارش، ابتدا کالاهای مورد نظر خود را به سبد خرید اضافه فرمایید.</p>
-    <a href="/products" class="inline-block bg-[#1D1D1F] hover:bg-black text-white font-black px-6 py-3 rounded-xl text-xs sm:text-sm shadow-sm transition">
+    <h3 class="text-base sm:text-lg font-black text-white mb-1">سبد خرید شما خالی است!</h3>
+    <p class="text-xs sm:text-sm text-neutral-400 mb-6">جهت ثبت سفارش، ابتدا کالاهای مورد نظر خود را به سبد خرید اضافه فرمایید.</p>
+    <a href="/products" class="inline-block bg-[#1D1D1F] hover:bg-[#1DB954] text-white font-black px-6 py-3 rounded-xl text-xs sm:text-sm shadow-sm transition">
       مشاهده فروشگاه
     </a>
   </div>
@@ -24,52 +24,52 @@
     <!-- Right Column: Shipping & Customer Info -->
     <div class="lg:col-span-7 flex flex-col gap-6">
       <!-- Step 1: Customer Info -->
-      <div class="bg-white border border-[#E5E5EA] rounded-3xl p-6 sm:p-7 shadow-sm">
-        <h3 class="text-sm sm:text-base font-black text-[#1D1D1F] mb-5 flex items-center gap-2.5 pb-3 border-b border-[#E5E5EA] m-0">
+      <div class="bg-[#181818] border border-[#2E2E2E] rounded-3xl p-6 sm:p-7 shadow-sm">
+        <h3 class="text-sm sm:text-base font-black text-white mb-5 flex items-center gap-2.5 pb-3 border-b border-[#2E2E2E] m-0">
           <span class="w-6 h-6 rounded-full bg-[#1D1D1F] text-white inline-flex items-center justify-center text-xs font-black">۱</span>
           <span>اطلاعات خریدار و تحویل‌گیرنده</span>
         </h3>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
           <div>
-            <label class="block text-xs font-bold text-[#1D1D1F] mb-1.5">نام و نام خانوادگی:</label>
+            <label class="block text-xs font-bold text-white mb-1.5">نام و نام خانوادگی:</label>
             <input type="text" id="cust-name" required placeholder="مثال: علی محمدی"
                    value="{{ current_customer.full_name if current_customer and current_customer.full_name else '' }}"
-                   class="w-full bg-[#FBFBFD] border-2 border-black focus:border-[#1DB954] focus:bg-white px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] outline-none transition">
+                   class="w-full bg-[#121212] border-2 border-[#2E2E2E] focus:border-[#1DB954] focus:bg-[#222222] px-4 py-3 text-xs sm:text-sm text-white outline-none transition">
           </div>
           <div>
-            <label class="block text-xs font-bold text-[#1D1D1F] mb-1.5">شماره موبایل (جهت پیگیری پشتیبانی):</label>
+            <label class="block text-xs font-bold text-white mb-1.5">شماره موبایل (جهت پیگیری پشتیبانی):</label>
             <input type="tel" id="cust-phone" required placeholder="مثال: 09121234567" dir="ltr"
                    value="{{ current_customer.phone_number if current_customer and current_customer.phone_number else '' }}"
-                   class="w-full text-left bg-[#FBFBFD] border-2 border-black focus:border-[#1DB954] focus:bg-white px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] outline-none transition">
+                   class="w-full text-left bg-[#121212] border-2 border-[#2E2E2E] focus:border-[#1DB954] focus:bg-[#222222] px-4 py-3 text-xs sm:text-sm text-white outline-none transition">
           </div>
         </div>
 
         <div class="mb-2">
-          <label class="block text-xs font-bold text-[#1D1D1F] mb-1.5">یادداشت به پشتیبانی (اختیاری):</label>
+          <label class="block text-xs font-bold text-white mb-1.5">یادداشت به پشتیبانی (اختیاری):</label>
           <input type="text" id="cust-notes" placeholder="ساعات تماس، نکات تکمیلی سفارش..."
-                 class="w-full bg-[#FBFBFD] border-2 border-black focus:border-[#1DB954] focus:bg-white px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] outline-none transition">
+                 class="w-full bg-[#121212] border-2 border-[#2E2E2E] focus:border-[#1DB954] focus:bg-[#222222] px-4 py-3 text-xs sm:text-sm text-white outline-none transition">
         </div>
       </div>
 
       <!-- Step 2: Spotify Account Credentials / Digital Delivery -->
-      <div class="bg-white border-3 border-black p-6 sm:p-7 shadow-[5px_5px_0px_#000]">
-        <h3 class="text-sm sm:text-base font-black text-[#1D1D1F] mb-4 flex items-center gap-2.5 pb-3 border-b-2 border-black m-0">
+      <div class="bg-[#181818] border-3 border-[#2E2E2E] p-6 sm:p-7 shadow-[5px_5px_0px_#000]">
+        <h3 class="text-sm sm:text-base font-black text-white mb-4 flex items-center gap-2.5 pb-3 border-b-2 border-[#2E2E2E] m-0">
           <span class="w-6 h-6 bg-[#1DB954] text-black border border-black inline-flex items-center justify-center text-xs font-black">۲</span>
           <span>اطلاعات فعال‌سازی سرویس دیجیتال</span>
         </h3>
 
         <div id="store-spotify-creds-section" class="space-y-4">
-          <div class="p-3 bg-[#121212] text-[#1ED760] border-2 border-black text-xs font-bold">
+          <div class="p-3 bg-[#121212] text-[#1ED760] border-2 border-[#2E2E2E] text-xs font-bold">
             🔒 تمامی رمزهای عبور شما پیش از ذخیره با استاندارد <code>Fernet AES-128</code> رمزنگاری می‌شوند. لطفاً دقت کنید اکانت اسپاتیفای طی ۱۲ ماه گذشته بیشتر از ۱ بار فمیلی تغییر نداده باشد.
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label class="flex items-center gap-2.5 p-3 border-2 border-black bg-[#F4F5F6] cursor-pointer text-xs font-black">
+            <label class="flex items-center gap-2.5 p-3 border-2 border-[#2E2E2E] bg-[#121212] cursor-pointer text-xs font-black">
               <input type="radio" name="service_account_mode" value="EXISTING_ACCOUNT" checked onchange="toggleStoreCredMode()" class="accent-[#1DB954] w-4 h-4">
               <span>اکانت اسپاتیفای دارم (ارتقای اکانت فعلی)</span>
             </label>
-            <label class="flex items-center gap-2.5 p-3 border-2 border-black bg-[#F4F5F6] cursor-pointer text-xs font-black">
+            <label class="flex items-center gap-2.5 p-3 border-2 border-[#2E2E2E] bg-[#121212] cursor-pointer text-xs font-black">
               <input type="radio" name="service_account_mode" value="CREATE_NEW_ACCOUNT" onchange="toggleStoreCredMode()" class="accent-[#1DB954] w-4 h-4">
               <span>ساخت اکانت جدید اسپاتیفای روی ایمیل من</span>
             </label>
@@ -77,21 +77,21 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-[#1D1D1F] mb-1.5">ایمیل یا نام کاربری اسپاتیفای *</label>
+              <label class="block text-xs font-bold text-white mb-1.5">ایمیل یا نام کاربری اسپاتیفای *</label>
               <input type="text" id="cust-spotify-email" dir="ltr" placeholder="your-email@gmail.com"
                      value="{{ current_customer.spotify_email if current_customer and current_customer.spotify_email else '' }}"
-                     class="w-full text-left bg-[#FBFBFD] border-2 border-black focus:border-[#1DB954] px-4 py-3 text-xs sm:text-sm font-mono text-[#1D1D1F] outline-none">
+                     class="w-full text-left bg-[#121212] border-2 border-[#2E2E2E] focus:border-[#1DB954] px-4 py-3 text-xs sm:text-sm font-mono text-white outline-none">
             </div>
             <div>
-              <label id="lbl-store-spotify-pwd" class="block text-xs font-bold text-[#1D1D1F] mb-1.5">رمز عبور فعلی اسپاتیفای *</label>
+              <label id="lbl-store-spotify-pwd" class="block text-xs font-bold text-white mb-1.5">رمز عبور فعلی اسپاتیفای *</label>
               <input type="password" id="cust-spotify-password" dir="ltr" placeholder="••••••••"
-                     class="w-full text-left bg-[#FBFBFD] border-2 border-black focus:border-[#1DB954] px-4 py-3 text-xs sm:text-sm font-mono text-[#1D1D1F] outline-none">
+                     class="w-full text-left bg-[#121212] border-2 border-[#2E2E2E] focus:border-[#1DB954] px-4 py-3 text-xs sm:text-sm font-mono text-white outline-none">
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-[#1D1D1F] mb-1.5">ترجیح ریجن (اختیاری)</label>
-            <select id="cust-spotify-region" class="w-full bg-[#FBFBFD] border-2 border-black px-4 py-2.5 text-xs sm:text-sm font-bold text-[#1D1D1F] outline-none">
+            <label class="block text-xs font-bold text-white mb-1.5">ترجیح ریجن (اختیاری)</label>
+            <select id="cust-spotify-region" class="w-full bg-[#121212] border-2 border-[#2E2E2E] px-4 py-2.5 text-xs sm:text-sm font-bold text-white outline-none">
               <option value="">پیشنهاد هوشمند سیستم (پایدارترین فمیلی)</option>
               <option value="TR">ترکیه (TR)</option>
               <option value="IN">هند (IN)</option>
@@ -101,33 +101,33 @@
           </div>
         </div>
 
-        <div id="store-digital-auto-section" class="hidden p-4 bg-[#1DB954]/15 border-2 border-black text-xs sm:text-sm font-bold text-black">
+        <div id="store-digital-auto-section" class="hidden p-4 bg-[#1DB954]/15 border-2 border-[#2E2E2E] text-xs sm:text-sm font-bold text-white">
           ⚡ محصولات داخل سبد خرید شما نیاز به اطلاعات ورود اکانت شخصی ندارند و پس از تایید پرداخت، به صورت دیجیتال (اکانت/کانفیگ VPN) به شما تحویل داده می‌شوند.
         </div>
       </div>
 
       <!-- Step 3: Payment Method -->
-      <div class="bg-white border border-[#E5E5EA] rounded-3xl p-6 sm:p-7 shadow-sm">
-        <h3 class="text-sm sm:text-base font-black text-[#1D1D1F] mb-4 flex items-center gap-2.5 pb-3 border-b border-[#E5E5EA] m-0">
+      <div class="bg-[#181818] border border-[#2E2E2E] rounded-3xl p-6 sm:p-7 shadow-sm">
+        <h3 class="text-sm sm:text-base font-black text-white mb-4 flex items-center gap-2.5 pb-3 border-b border-[#2E2E2E] m-0">
           <span class="w-6 h-6 rounded-full bg-[#1D1D1F] text-white inline-flex items-center justify-center text-xs font-black">۳</span>
           <span>شیوه پرداخت</span>
         </h3>
 
         <div class="flex flex-col gap-3">
-          <label class="flex items-center gap-3.5 bg-[#FBFBFD] hover:bg-[#F5F5F7] p-4 rounded-2xl border border-[#E5E5EA] cursor-pointer transition shadow-2xs">
+          <label class="flex items-center gap-3.5 bg-[#121212] hover:bg-[#282828] p-4 rounded-2xl border border-[#2E2E2E] cursor-pointer transition shadow-2xs">
             <input type="radio" name="gateway_type" value="IRANIAN_CARD" checked class="w-4 h-4 text-[#0071E3]">
             <div>
-              <strong class="text-[#1D1D1F] text-xs sm:text-sm font-black block">💳 کارت به کارت هوشمند (واریز مستقیم)</strong>
-              <span class="text-[11px] text-[#86868B] block mt-0.5">پس از ثبت سفارش، شماره کارت راند-رابین فروشگاه صادر و امکان آپلود فیش واریزی فراهم می‌شود.</span>
+              <strong class="text-white text-xs sm:text-sm font-black block">💳 کارت به کارت هوشمند (واریز مستقیم)</strong>
+              <span class="text-[11px] text-neutral-400 block mt-0.5">پس از ثبت سفارش، شماره کارت راند-رابین فروشگاه صادر و امکان آپلود فیش واریزی فراهم می‌شود.</span>
             </div>
           </label>
 
           {% if has_crypto_gateway %}
-          <label class="flex items-center gap-3.5 bg-[#FBFBFD] hover:bg-[#F5F5F7] p-4 rounded-2xl border border-[#E5E5EA] cursor-pointer transition shadow-2xs">
+          <label class="flex items-center gap-3.5 bg-[#121212] hover:bg-[#282828] p-4 rounded-2xl border border-[#2E2E2E] cursor-pointer transition shadow-2xs">
             <input type="radio" name="gateway_type" value="CRYPTO_WALLET" class="w-4 h-4 text-[#0071E3]">
             <div>
-              <strong class="text-[#1D1D1F] text-xs sm:text-sm font-black block">💎 پرداخت با رمزارز / تتر (Crypto USDT / TON)</strong>
-              <span class="text-[11px] text-[#86868B] block mt-0.5">انتقال مستقیم به ولت تتر/تون با ثبت هش تراکنش (TXID).</span>
+              <strong class="text-white text-xs sm:text-sm font-black block">💎 پرداخت با رمزارز / تتر (Crypto USDT / TON)</strong>
+              <span class="text-[11px] text-neutral-400 block mt-0.5">انتقال مستقیم به ولت تتر/تون با ثبت هش تراکنش (TXID).</span>
             </div>
           </label>
           {% endif %}
@@ -136,8 +136,8 @@
     </div>
 
     <!-- Left Column: Order Invoice Breakdown -->
-    <div class="lg:col-span-5 bg-white border border-[#E5E5EA] rounded-3xl p-6 sm:p-7 shadow-sm sticky top-24">
-      <h3 class="text-sm sm:text-base font-black text-[#1D1D1F] mb-4 pb-3 border-b border-[#E5E5EA] m-0 flex items-center gap-2">
+    <div class="lg:col-span-5 bg-[#181818] border border-[#2E2E2E] rounded-3xl p-6 sm:p-7 shadow-sm sticky top-24">
+      <h3 class="text-sm sm:text-base font-black text-white mb-4 pb-3 border-b border-[#2E2E2E] m-0 flex items-center gap-2">
         <span>📋</span>
         <span>خلاصه سفارش و فاکتور</span>
       </h3>
@@ -148,46 +148,46 @@
       </div>
 
       <!-- Coupon Code Input -->
-      <div class="mb-5 pt-4 border-t border-[#E5E5EA]">
-        <label class="block text-xs font-bold text-[#1D1D1F] mb-1.5">کد تخفیف دارید؟</label>
+      <div class="mb-5 pt-4 border-t border-[#2E2E2E]">
+        <label class="block text-xs font-bold text-white mb-1.5">کد تخفیف دارید؟</label>
         <div class="flex gap-2">
           <input type="text" id="coupon-code-input" placeholder="کد تخفیف"
-                 class="flex-1 bg-[#FBFBFD] border border-[#D2D2D7] focus:border-[#0071E3] rounded-xl px-3.5 py-2.5 text-xs text-[#1D1D1F] uppercase outline-none shadow-2xs">
+                 class="flex-1 bg-[#121212] border border-[#2E2E2E] focus:border-[#0071E3] rounded-xl px-3.5 py-2.5 text-xs text-white uppercase outline-none shadow-2xs">
           <button type="button" onclick="applyCoupon()"
-                  class="bg-[#1D1D1F] hover:bg-black text-white font-bold px-4 py-2.5 rounded-xl text-xs cursor-pointer transition">اعمال</button>
+                  class="bg-[#1D1D1F] hover:bg-[#1DB954] text-white font-bold px-4 py-2.5 rounded-xl text-xs cursor-pointer transition">اعمال</button>
         </div>
         <div id="coupon-feedback" class="text-xs mt-1 font-semibold"></div>
       </div>
 
       <!-- Price Breakdown -->
-      <div class="flex flex-col gap-2 text-xs sm:text-sm mb-6 border-t border-[#E5E5EA] pt-4">
+      <div class="flex flex-col gap-2 text-xs sm:text-sm mb-6 border-t border-[#2E2E2E] pt-4">
         <div class="flex justify-between items-center">
-          <span class="text-[#86868B]">جمع کل خرید:</span>
-          <strong id="summary-subtotal" class="text-[#1D1D1F] font-bold">۰ تومان</strong>
+          <span class="text-neutral-400">جمع کل خرید:</span>
+          <strong id="summary-subtotal" class="text-white font-bold">۰ تومان</strong>
         </div>
         <div class="flex justify-between items-center">
-          <span class="text-[#86868B]">تحویل دیجیتال:</span>
-          <strong id="summary-shipping" class="text-emerald-700 font-black">رایگان (تحویل آنی)</strong>
+          <span class="text-neutral-400">تحویل دیجیتال:</span>
+          <strong id="summary-shipping" class="text-[#1ED760] font-black">رایگان (تحویل آنی)</strong>
         </div>
         <div id="discount-row" style="display: none;" class="justify-between items-center text-emerald-600 font-bold">
           <span>تخفیف:</span>
           <strong id="summary-discount">-۰ تومان</strong>
         </div>
-        <div class="flex justify-between items-center text-base pt-3 border-t border-dashed border-[#E5E5EA]">
-          <strong class="text-[#1D1D1F] font-black">مبلغ نهایی فاکتور:</strong>
+        <div class="flex justify-between items-center text-base pt-3 border-t border-dashed border-[#2E2E2E]">
+          <strong class="text-white font-black">مبلغ نهایی فاکتور:</strong>
           <strong id="summary-total" class="text-emerald-600 font-black text-lg sm:text-xl">۰ تومان</strong>
         </div>
       </div>
 
       <!-- Submit CTA Button -->
       <button type="submit" id="btn-submit-order"
-              class="w-full bg-[#1D1D1F] hover:bg-black text-white font-black py-4 px-6 rounded-xl text-sm transition shadow-sm hover:shadow-md flex items-center justify-center gap-2 cursor-pointer">
+              class="w-full bg-[#1D1D1F] hover:bg-[#1DB954] text-white font-black py-4 px-6 rounded-xl text-sm transition shadow-sm hover:shadow-md flex items-center justify-center gap-2 cursor-pointer">
         <span>🚀</span>
         <span>ثبت نهایی و دریافت مشخصات واریز</span>
       </button>
 
-      <p class="text-[11px] text-[#86868B] text-center mt-3.5 leading-relaxed m-0">
-        با ثبت سفارش، اطلاعات برای انبار و پشتیبانی ارسال شده و پیامک/نوتیفیکیشن تایید برای شما ارسال خواهد شد.
+      <p class="text-[11px] text-neutral-400 text-center mt-3.5 leading-relaxed m-0">
+        با ثبت سفارش، اطلاعات به صورت رمزنگاری‌شده ثبت و جهت فعالسازی فوری در صف پردازش قرار می‌گیرد.
       </p>
     </div>
   </form>
@@ -213,10 +213,10 @@
     const itemsBox = document.getElementById('checkout-items-summary');
     itemsBox.innerHTML = items.map(it => `
       <div class="flex justify-between items-center text-xs">
-        <span class="text-[#86868B] max-w-[65%] truncate">
+        <span class="text-neutral-400 max-w-[65%] truncate">
           ${it.title} ${it.var_title ? `(${it.var_title})` : ''} × ${it.qty}
         </span>
-        <strong class="text-[#1D1D1F] font-bold">${Number(it.price * it.qty).toLocaleString('fa-IR')} ت</strong>
+        <strong class="text-white font-bold">${Number(it.price * it.qty).toLocaleString('fa-IR')} ت</strong>
       </div>
     `).join('');
 

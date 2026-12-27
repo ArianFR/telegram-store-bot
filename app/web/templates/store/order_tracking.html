@@ -7,43 +7,43 @@
 <div class="w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 md:py-12">
 
   <!-- Search Card -->
-  <div class="border-4 border-black bg-white p-6 sm:p-10 text-center shadow-[6px_6px_0px_#000] mb-8 relative">
+  <div class="border-4 border-[#2E2E2E] bg-[#181818] p-6 sm:p-10 text-center shadow-[6px_6px_0px_#000] mb-8 relative">
     <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 bg-brutalYellow border-3 border-black flex items-center justify-center text-3xl sm:text-4xl shadow-[3px_3px_0px_#000]">
       🎧
     </div>
-    <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-black uppercase mb-3">
+    <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-white uppercase mb-3">
       پیگیری آنلاین سفارش و دریافت اطلاعات سرویس
     </h1>
-    <p class="text-xs sm:text-sm font-bold text-gray-700 max-w-lg mx-auto mb-6 leading-relaxed">
+    <p class="text-xs sm:text-sm font-bold text-neutral-200 max-w-lg mx-auto mb-6 leading-relaxed">
       برای مشاهده وضعیت فعال‌سازی اسپاتیفای، تاریخ انقضای اشتراک یا دریافت کانفیگ VPN، شماره سفارش (مثال: ORD-1234) یا شماره موبایل خود را وارد فرمایید.
     </p>
 
     <form method="GET" action="/order-tracking" class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
       <div class="relative flex-1">
         <input type="text" name="q" value="{{ query or '' }}" placeholder="شماره سفارش یا شماره موبایل..." required
-               class="w-full bg-brutalGray border-3 border-black text-sm text-black font-bold py-3.5 pr-10 pl-4 outline-none shadow-[3px_3px_0px_#000]">
-        <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-black font-black text-base">
+               class="w-full bg-[#121212] border-3 border-[#2E2E2E] text-sm text-white font-bold py-3.5 pr-10 pl-4 outline-none shadow-[3px_3px_0px_#000]">
+        <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-white font-black text-base">
           <i class="ri-search-line"></i>
         </span>
       </div>
-      <button type="submit" class="brutal-btn bg-brutalYellow text-black border-3 border-black px-8 py-3.5 font-black text-sm uppercase shadow-[4px_4px_0px_#000] flex items-center justify-center gap-2 shrink-0 cursor-pointer hover:bg-black hover:text-white">
+      <button type="submit" class="brutal-btn bg-brutalYellow text-black border-3 border-[#1DB954] px-8 py-3.5 font-black text-sm uppercase shadow-[4px_4px_0px_#000] flex items-center justify-center gap-2 shrink-0 cursor-pointer hover:bg-[#1ED760] hover:text-black">
         <i class="ri-radar-line text-lg"></i>
         <span>استعلام وضعیت</span>
       </button>
     </form>
 
     {% if not current_customer %}
-    <div class="mt-6 pt-5 border-t-3 border-black/15 flex items-center justify-center gap-2 text-xs font-bold text-gray-600">
+    <div class="mt-6 pt-5 border-t-3 border-black/15 flex items-center justify-center gap-2 text-xs font-bold text-neutral-300">
       <span>مشتری دائمی هستید؟</span>
-      <a href="/auth/login?next=/order-tracking" class="text-black font-black underline hover:text-brutalBlue">ورود با تلگرام جهت مشاهده فوری سفارشات</a>
+      <a href="/auth/login?next=/order-tracking" class="text-white font-black underline hover:text-brutalBlue">ورود با تلگرام جهت مشاهده فوری سفارشات</a>
     </div>
     {% endif %}
   </div>
 
   <!-- Error / Alert Banner -->
   {% if error %}
-  <div class="bg-red-100 border-3 border-black text-red-900 p-4 sm:p-5 mb-8 flex items-center gap-3 text-xs sm:text-sm font-black shadow-[4px_4px_0px_#000]">
-    <i class="ri-error-warning-line text-xl text-red-600 shrink-0"></i>
+  <div class="bg-rose-950/60 border-3 border-[#2E2E2E] text-red-900 p-4 sm:p-5 mb-8 flex items-center gap-3 text-xs sm:text-sm font-black shadow-[4px_4px_0px_#000]">
+    <i class="ri-error-warning-line text-xl text-rose-400 shrink-0"></i>
     <span>{{ error }}</span>
   </div>
   {% endif %}
@@ -51,55 +51,55 @@
   <!-- Results Section -->
   {% if is_customer_recent and not searched %}
   <div class="flex items-center justify-between mb-5 px-1">
-    <h2 class="text-base sm:text-lg font-black text-black flex items-center gap-2">
+    <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
       <i class="ri-history-line text-brutalBlue"></i>
       <span>سفارش‌های اخیر حساب کاربری شما</span>
     </h2>
-    <span class="text-xs font-black bg-black text-white px-2.5 py-1 border-2 border-black">{{ orders|length }} سفارش</span>
+    <span class="text-xs font-black bg-black text-white px-2.5 py-1 border-2 border-[#2E2E2E]">{{ orders|length }} سفارش</span>
   </div>
   {% endif %}
 
   {% if orders %}
     <div class="space-y-6">
       {% for o in orders %}
-      <div class="border-4 border-black bg-white p-5 sm:p-7 shadow-[6px_6px_0px_#000]">
+      <div class="border-4 border-[#2E2E2E] bg-[#181818] p-5 sm:p-7 shadow-[6px_6px_0px_#000]">
         <!-- Header Info -->
-        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b-3 border-black">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b-3 border-[#2E2E2E]">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 bg-brutalYellow border-2 border-black flex items-center justify-center text-black text-lg font-black shadow-[2px_2px_0px_#000]">
               #
             </div>
             <div>
               <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-gray-600">شماره سفارش:</span>
-                <span class="font-mono font-black text-sm sm:text-base text-black tracking-wider">{{ o.order_number }}</span>
+                <span class="text-xs font-bold text-neutral-300">شماره سفارش:</span>
+                <span class="font-mono font-black text-sm sm:text-base text-white tracking-wider">{{ o.order_number }}</span>
               </div>
               {% if o.customer_name %}
-              <div class="text-xs font-bold text-gray-700 mt-0.5">
-                تحویل‌گیرنده: <strong class="text-black">{{ o.customer_name }}</strong>
+              <div class="text-xs font-bold text-neutral-200 mt-0.5">
+                تحویل‌گیرنده: <strong class="text-white">{{ o.customer_name }}</strong>
               </div>
               {% endif %}
             </div>
           </div>
 
           <div class="text-left">
-            <span class="text-[11px] font-bold text-gray-500 block">تاریخ ثبت:</span>
-            <span class="text-xs font-black text-black font-mono">{{ o.created_at_fa }}</span>
+            <span class="text-[11px] font-bold text-neutral-400 block">تاریخ ثبت:</span>
+            <span class="text-xs font-black text-white font-mono">{{ o.created_at_fa }}</span>
           </div>
         </div>
 
         <!-- Status & Amount Row -->
-        <div class="my-4 bg-brutalGray border-3 border-black p-4 flex flex-wrap items-center justify-between gap-3 shadow-[3px_3px_0px_#000]">
+        <div class="my-4 bg-[#121212] border-3 border-[#2E2E2E] p-4 flex flex-wrap items-center justify-between gap-3 shadow-[3px_3px_0px_#000]">
           <div class="flex items-center gap-2.5">
-            <span class="text-xs font-bold text-gray-700">وضعیت سفارش:</span>
-            <span class="bg-black text-brutalYellow text-xs font-black px-3.5 py-1.5 border-2 border-black">
+            <span class="text-xs font-bold text-neutral-200">وضعیت سفارش:</span>
+            <span class="bg-black text-brutalYellow text-xs font-black px-3.5 py-1.5 border-2 border-[#2E2E2E]">
               {{ o.status_title }}
             </span>
           </div>
 
           <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-gray-700">مبلغ کل فاکتور:</span>
-            <span class="text-base sm:text-lg font-black text-black">
+            <span class="text-xs font-bold text-neutral-200">مبلغ کل فاکتور:</span>
+            <span class="text-base sm:text-lg font-black text-white">
               {{ "{:,.0f}".format(o.total_amount_irr) if o.total_amount_irr else '-' }} تومان
             </span>
           </div>
@@ -107,21 +107,21 @@
 
         <!-- Digital Fulfillment & Subscription Info -->
         {% if o.service_account_email or o.subscription_expires_at_fa or o.activation_note %}
-        <div class="mb-4 bg-[#1DB954]/15 border-3 border-black p-4 flex flex-wrap items-center justify-between gap-3 shadow-[3px_3px_0px_#000] text-xs">
+        <div class="mb-4 bg-[#1DB954]/15 border-3 border-[#2E2E2E] p-4 flex flex-wrap items-center justify-between gap-3 shadow-[3px_3px_0px_#000] text-xs">
           {% if o.service_account_email %}
           <div>
-            <span class="text-gray-700 font-bold block">ایمیل سرویس:</span>
-            <strong class="font-mono text-black font-black" dir="ltr">{{ o.service_account_email }}</strong>
+            <span class="text-neutral-200 font-bold block">ایمیل سرویس:</span>
+            <strong class="font-mono text-white font-black" dir="ltr">{{ o.service_account_email }}</strong>
           </div>
           {% endif %}
           {% if o.subscription_expires_at_fa %}
           <div>
-            <span class="text-gray-700 font-bold block">تاریخ انقضای اشتراک:</span>
-            <strong class="font-mono text-emerald-800 font-black">{{ o.subscription_expires_at_fa }}</strong>
+            <span class="text-neutral-200 font-bold block">تاریخ انقضای اشتراک:</span>
+            <strong class="font-mono text-[#1ED760] font-black">{{ o.subscription_expires_at_fa }}</strong>
           </div>
           {% endif %}
           {% if o.activation_note %}
-          <div class="w-full pt-2 border-t border-black/20 font-bold text-black">
+          <div class="w-full pt-2 border-t border-[#2E2E2E] font-bold text-white">
             📝 {{ o.activation_note }}
           </div>
           {% endif %}
@@ -129,7 +129,7 @@
         {% endif %}
 
         {% if o.delivered_credentials and o.is_exact_order %}
-        <div class="mb-4 bg-[#121212] text-white border-3 border-black p-4 shadow-[4px_4px_0px_#1DB954]">
+        <div class="mb-4 bg-[#121212] text-white border-3 border-[#2E2E2E] p-4 shadow-[4px_4px_0px_#1DB954]">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-black text-[#1ED760]">🔐 اطلاعات سرویس / کانفیگ تحویلی</span>
             <button type="button" onclick="copyTrackSecret({{ o.delivered_credentials|tojson }})" class="px-3 py-1 bg-[#1DB954] text-black text-xs font-black border border-black cursor-pointer">کپی</button>
@@ -139,19 +139,19 @@
         {% endif %}
 
         {% if o.status == 'NEED_ACTION' and o.is_exact_order %}
-        <div class="mb-4 bg-orange-50 border-3 border-black p-4 shadow-[4px_4px_0px_#000] space-y-3">
-          <div class="text-xs font-black text-orange-900">
+        <div class="mb-4 bg-orange-950/60 border-3 border-[#2E2E2E] p-4 shadow-[4px_4px_0px_#000] space-y-3">
+          <div class="text-xs font-black text-orange-300">
             ⚠️ نیاز به اصلاح اطلاعات اکانت اسپاتیفای: {{ o.credential_issue_note or 'لطفاً ایمیل و رمز عبور خود را مجدد بررسی و ارسال کنید.' }}
           </div>
           <form onsubmit="submitTrackCredFix(event, '{{ o.order_number }}')" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <input type="text" id="fix-phone-{{ o.order_number }}" required placeholder="شماره موبایل ثبت‌شده در سفارش" dir="ltr" class="bg-white border-2 border-black px-3 py-2 text-xs font-mono">
-            <select id="fix-mode-{{ o.order_number }}" class="bg-white border-2 border-black px-3 py-2 text-xs font-bold">
+            <input type="text" id="fix-phone-{{ o.order_number }}" required placeholder="شماره موبایل ثبت‌شده در سفارش" dir="ltr" class="bg-[#181818] border-2 border-[#2E2E2E] px-3 py-2 text-xs font-mono">
+            <select id="fix-mode-{{ o.order_number }}" class="bg-[#181818] border-2 border-[#2E2E2E] px-3 py-2 text-xs font-bold">
               <option value="EXISTING_ACCOUNT">اکانت دارم (ارتقا)</option>
               <option value="CREATE_NEW_ACCOUNT">ساخت اکانت جدید</option>
             </select>
-            <input type="text" id="fix-email-{{ o.order_number }}" required placeholder="ایمیل اسپاتیفای" dir="ltr" class="bg-white border-2 border-black px-3 py-2 text-xs font-mono">
-            <input type="password" id="fix-pwd-{{ o.order_number }}" required placeholder="رمز عبور جدید اسپاتیفای" dir="ltr" class="bg-white border-2 border-black px-3 py-2 text-xs font-mono">
-            <button type="submit" class="sm:col-span-2 bg-[#121212] text-[#1ED760] border-2 border-black py-2.5 text-xs font-black cursor-pointer hover:bg-[#1DB954] hover:text-black transition">
+            <input type="text" id="fix-email-{{ o.order_number }}" required placeholder="ایمیل اسپاتیفای" dir="ltr" class="bg-[#181818] border-2 border-[#2E2E2E] px-3 py-2 text-xs font-mono">
+            <input type="password" id="fix-pwd-{{ o.order_number }}" required placeholder="رمز عبور جدید اسپاتیفای" dir="ltr" class="bg-[#181818] border-2 border-[#2E2E2E] px-3 py-2 text-xs font-mono">
+            <button type="submit" class="sm:col-span-2 bg-[#121212] text-[#1ED760] border-2 border-[#2E2E2E] py-2.5 text-xs font-black cursor-pointer hover:bg-[#1DB954] hover:text-[#1ED760] transition">
               ثبت اطلاعات اصلاح‌شده و ارسال مجدد به صف فعال‌سازی
             </button>
           </form>
@@ -161,14 +161,14 @@
         <!-- Order Items -->
         {% if o.order_items %}
         <div class="mt-4 pt-4 border-t-3 border-black/15">
-          <h4 class="text-xs font-black text-gray-700 mb-2.5">اقلام فاکتور:</h4>
+          <h4 class="text-xs font-black text-neutral-200 mb-2.5">اقلام فاکتور:</h4>
           <div class="space-y-1.5">
             {% for it in o.order_items %}
-            <div class="flex items-center justify-between bg-brutalGray border-2 border-black px-3.5 py-2 text-xs font-bold">
-              <span class="text-black">
+            <div class="flex items-center justify-between bg-[#121212] border-2 border-[#2E2E2E] px-3.5 py-2 text-xs font-bold">
+              <span class="text-white">
                 {{ it.product_title }} {% if it.variation_title %}({{ it.variation_title }}){% endif %} × {{ it.quantity }}
               </span>
-              <span class="font-black text-black font-mono">
+              <span class="font-black text-white font-mono">
                 {{ "{:,.0f}".format(it.unit_price_irr * it.quantity) }} ت
               </span>
             </div>
@@ -180,8 +180,8 @@
         <!-- Pending Payment Action -->
         {% if o.status in ['PENDING_PAYMENT', 'PENDING_APPROVAL'] and (is_customer_recent or o.is_exact_order) %}
         <div class="mt-4 pt-4 border-t-3 border-black/15 flex items-center justify-between">
-          <span class="text-xs text-amber-900 font-bold">در انتظار ثبت یا تایید فیش پرداخت</span>
-          <a href="/order/success/{{ o.order_number }}" class="text-xs font-black text-black hover:text-brutalBlue flex items-center gap-1 underline">
+          <span class="text-xs text-amber-300 font-bold">در انتظار ثبت یا تایید فیش پرداخت</span>
+          <a href="/order/success/{{ o.order_number }}" class="text-xs font-black text-white hover:text-brutalBlue flex items-center gap-1 underline">
             <span>مشاهده شماره کارت و ارسال فیش</span>
             <i class="ri-arrow-left-line"></i>
           </a>
@@ -192,13 +192,13 @@
     </div>
   {% elif searched %}
     <!-- Empty State -->
-    <div class="border-4 border-black bg-white p-10 text-center shadow-[6px_6px_0px_#000]">
+    <div class="border-4 border-[#2E2E2E] bg-[#181818] p-10 text-center shadow-[6px_6px_0px_#000]">
       <span class="text-4xl block mb-3">🔍</span>
-      <h3 class="text-base sm:text-lg font-black text-black mb-2">سفارشی با این مشخصات پیدا نشد</h3>
-      <p class="text-xs sm:text-sm font-bold text-gray-600 max-w-md mx-auto mb-6">
+      <h3 class="text-base sm:text-lg font-black text-white mb-2">سفارشی با این مشخصات پیدا نشد</h3>
+      <p class="text-xs sm:text-sm font-bold text-neutral-300 max-w-md mx-auto mb-6">
         شماره سفارش یا شماره همراه ثبت‌شده را مجدداً بررسی فرمایید. در صورتی که سفارش شما به تازگی ثبت شده، ممکن است دقایقی زمان ببرد.
       </p>
-      <a href="/order-tracking" class="border-3 border-black bg-brutalYellow text-black px-6 py-2.5 font-black text-xs inline-flex items-center gap-2 shadow-[3px_3px_0px_#000] hover:bg-black hover:text-white transition-colors">
+      <a href="/order-tracking" class="border-3 border-[#1DB954] bg-brutalYellow text-black px-6 py-2.5 font-black text-xs inline-flex items-center gap-2 shadow-[3px_3px_0px_#000] hover:bg-[#1ED760] hover:text-black transition-colors">
         <i class="ri-refresh-line"></i>
         <span>استعلام مجدد</span>
       </a>

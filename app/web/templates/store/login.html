@@ -5,76 +5,76 @@
 
 {% block content %}
 <div class="w-full max-w-lg mx-auto px-4 sm:px-6 py-10 md:py-16">
-  <div class="border-4 border-black bg-white p-6 sm:p-10 shadow-[6px_6px_0px_#000] text-center relative">
+  <div class="border-4 border-[#2E2E2E] bg-[#181818] p-6 sm:p-10 shadow-[6px_6px_0px_#000] text-center relative">
 
     <!-- Telegram Brand Icon -->
-    <div class="w-20 h-20 mx-auto mb-5 bg-[#229ED9] border-3 border-black flex items-center justify-center shadow-[4px_4px_0px_#000]">
+    <div class="w-20 h-20 mx-auto mb-5 bg-[#229ED9] border-3 border-[#2E2E2E] flex items-center justify-center shadow-[4px_4px_0px_#000]">
       <svg class="w-10 h-10 text-white" viewBox="0 0 24 24" fill="currentColor">
         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
       </svg>
     </div>
 
     <!-- Title & Subtitle -->
-    <h1 class="text-xl sm:text-2xl font-black text-black uppercase mb-2">
+    <h1 class="text-xl sm:text-2xl font-black text-white uppercase mb-2">
       ورود سریع و امن با تلگرام
     </h1>
-    <p class="text-xs sm:text-sm font-bold text-gray-700 max-w-md mx-auto mb-6 leading-relaxed">
+    <p class="text-xs sm:text-sm font-bold text-neutral-200 max-w-md mx-auto mb-6 leading-relaxed">
       بدون نیاز به ثبت‌نام طولانی یا حفظ پسورد! تنها با یک کلیک از طریق حساب رسمی تلگرام خود وارد شوید و به سوابق سفارشات و فاکتورها دسترسی داشته باشید.
     </p>
 
     <!-- Main Auth Card -->
-    <div class="bg-brutalGray border-3 border-black p-5 sm:p-6 mb-6 flex flex-col items-center justify-center shadow-[4px_4px_0px_#000]">
+    <div class="bg-[#121212] border-3 border-[#2E2E2E] p-5 sm:p-6 mb-6 flex flex-col items-center justify-center shadow-[4px_4px_0px_#000]">
 
       <!-- Primary Action: Direct Bot Login Button -->
       <a id="btn-open-telegram" href="#" target="_blank" rel="noopener"
-         class="w-full bg-[#229ED9] hover:bg-[#1b8ec5] text-white border-3 border-black px-6 py-4 font-black text-sm sm:text-base shadow-[4px_4px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#000] transition-all flex items-center justify-center gap-3 cursor-pointer">
+         class="w-full bg-[#229ED9] hover:bg-[#1b8ec5] text-white border-3 border-[#2E2E2E] px-6 py-4 font-black text-sm sm:text-base shadow-[4px_4px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#000] transition-all flex items-center justify-center gap-3 cursor-pointer">
         <i class="ri-telegram-fill text-2xl"></i>
         <span id="btn-app-text">ورود با اپلیکیشن تلگرام</span>
       </a>
 
       <!-- Helper info under main button -->
-      <p class="text-[11px] font-bold text-gray-700 mt-2.5">
+      <p class="text-[11px] font-bold text-neutral-200 mt-2.5">
         با زدن دکمه بالا، تلگرام باز می‌شود و با لمس دکمه «تایید» فوراً وارد سایت می‌شوید.
       </p>
 
       <!-- Status & Waiting Polling Box -->
       <div id="login-status-box" class="w-full flex items-center justify-center gap-2.5 mt-4 text-xs font-black text-black bg-[#1DB954] border-2 border-black px-4 py-3 shadow-[2px_2px_0px_#000]">
-        <span class="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin"></span>
+        <span class="w-4 h-4 border-2 border-[#2E2E2E] border-t-transparent rounded-full animate-spin"></span>
         <span id="login-status-text">در حال اتصال و آماده‌سازی ورود...</span>
       </div>
 
       <!-- Error Notification Box -->
-      <div id="login-error-box" class="hidden mt-4 text-xs font-black text-white bg-red-600 border-2 border-black p-3 text-center w-full shadow-[2px_2px_0px_#000]">
+      <div id="login-error-box" class="hidden mt-4 text-xs font-black text-white bg-red-600 border-2 border-[#2E2E2E] p-3 text-center w-full shadow-[2px_2px_0px_#000]">
       </div>
 
       <!-- Desktop QR Code Toggle Section -->
-      <div class="w-full mt-4 pt-4 border-t-2 border-black flex flex-col items-center">
+      <div class="w-full mt-4 pt-4 border-t-2 border-[#2E2E2E] flex flex-col items-center">
         <button type="button" id="btn-toggle-qr"
-                class="text-xs font-black text-black hover:text-[#229ED9] flex items-center gap-1.5 transition-colors cursor-pointer">
+                class="text-xs font-black text-white hover:text-[#229ED9] flex items-center gap-1.5 transition-colors cursor-pointer">
           <i class="ri-qr-code-line text-sm"></i>
           <span id="qr-toggle-label">نمایش بارکد QR جهت اسکن با گوشی</span>
         </button>
 
         <div id="qr-code-container" class="hidden mt-3 flex-col items-center">
-          <div class="bg-white p-3 border-3 border-black shadow-[4px_4px_0px_#000]">
+          <div class="bg-[#181818] p-3 border-3 border-[#1DB954] shadow-[4px_4px_0px_#000]">
             <img id="qr-code-image" src="" alt="Telegram Login QR Code" class="w-44 h-44 mx-auto" />
           </div>
-          <span class="text-[11px] font-bold text-gray-700 mt-2">دوربین گوشی خود را جلوی بارکد بگیرید تا تلگرام باز شود</span>
+          <span class="text-[11px] font-bold text-neutral-200 mt-2">دوربین گوشی خود را جلوی بارکد بگیرید تا تلگرام باز شود</span>
         </div>
       </div>
 
       <!-- Official Web Widget Alternative (Popup) -->
       {% if telegram_bot_username %}
-      <div class="w-full mt-3 pt-3 border-t-2 border-black/40 flex flex-col items-center">
+      <div class="w-full mt-3 pt-3 border-t-2 border-[#2E2E2E] flex flex-col items-center">
         <button type="button" id="btn-toggle-widget"
-                class="text-[11px] font-bold text-gray-600 hover:text-black flex items-center gap-1 transition-colors cursor-pointer">
+                class="text-[11px] font-bold text-neutral-300 hover:text-[#1ED760] flex items-center gap-1 transition-colors cursor-pointer">
           <i class="ri-window-line"></i>
           <span>ورود از طریق پنجره پاپ‌آپ وب تلگرام (Telegram Widget)</span>
         </button>
         <div id="tg-official-widget-area" class="hidden mt-3 w-full flex flex-col items-center justify-center">
           <!-- Official Telegram Login Script will be rendered here -->
           <div id="telegram-widget-render-box" class="my-2"></div>
-          <span class="text-[10px] font-bold text-gray-500">در صورت عدم نمایش دکمه، لطفاً فیلترشکن مرورگر را بررسی فرمایید</span>
+          <span class="text-[10px] font-bold text-neutral-400">در صورت عدم نمایش دکمه، لطفاً فیلترشکن مرورگر را بررسی فرمایید</span>
         </div>
       </div>
       {% endif %}
@@ -83,12 +83,12 @@
 
     <!-- Direct Bot Link -->
     {% if telegram_bot_username %}
-    <div class="pt-4 border-t-3 border-black">
-      <p class="text-xs font-bold text-gray-700 mb-2.5">
+    <div class="pt-4 border-t-3 border-[#2E2E2E]">
+      <p class="text-xs font-bold text-neutral-200 mb-2.5">
         یا برای استفاده مستقیم از ربات فروشگاهی در محیط تلگرام:
       </p>
       <a href="https://t.me/{{ telegram_bot_username }}" target="_blank" rel="noopener"
-         class="w-full bg-white hover:bg-black hover:text-white border-2 border-black text-black font-black text-xs sm:text-sm py-2.5 px-4 shadow-[2px_2px_0px_#000] flex items-center justify-center gap-2 transition-all">
+         class="w-full bg-[#181818] hover:bg-[#1DB954] hover:text-white border-2 border-[#2E2E2E] text-white font-black text-xs sm:text-sm py-2.5 px-4 shadow-[2px_2px_0px_#000] flex items-center justify-center gap-2 transition-all">
         <i class="ri-send-plane-fill text-[#229ED9]"></i>
         <span>باز کردن مستقیم ربات @{{ telegram_bot_username }}</span>
       </a>
@@ -97,20 +97,20 @@
 
     <!-- Benefits Grid -->
     <div class="grid grid-cols-3 gap-3 mt-6 text-right">
-      <div class="bg-white border-2 border-black p-3 text-center shadow-[2px_2px_0px_#000]">
+      <div class="bg-[#181818] border-2 border-[#2E2E2E] p-3 text-center shadow-[2px_2px_0px_#000]">
         <div class="text-xl mb-1">📦</div>
-        <div class="text-[11px] font-black text-black">پیگیری سفارشات</div>
-        <div class="text-[10px] font-bold text-gray-600 mt-0.5">مشاهده مرسوله‌ها</div>
+        <div class="text-[11px] font-black text-white">پیگیری سفارشات</div>
+        <div class="text-[10px] font-bold text-neutral-400 mt-0.5">مشاهده اشتراک‌ها و سفارشات</div>
       </div>
-      <div class="bg-white border-2 border-black p-3 text-center shadow-[2px_2px_0px_#000]">
+      <div class="bg-[#181818] border-2 border-[#2E2E2E] p-3 text-center shadow-[2px_2px_0px_#000]">
         <div class="text-xl mb-1">⚡</div>
-        <div class="text-[11px] font-black text-black">ثبت آنی سفارش</div>
-        <div class="text-[10px] font-bold text-gray-600 mt-0.5">بدون نیاز به رمز</div>
+        <div class="text-[11px] font-black text-white">ثبت آنی سفارش</div>
+        <div class="text-[10px] font-bold text-neutral-300 mt-0.5">بدون نیاز به رمز</div>
       </div>
-      <div class="bg-white border-2 border-black p-3 text-center shadow-[2px_2px_0px_#000]">
+      <div class="bg-[#181818] border-2 border-[#2E2E2E] p-3 text-center shadow-[2px_2px_0px_#000]">
         <div class="text-xl mb-1">🎁</div>
-        <div class="text-[11px] font-black text-black">باشگاه مشتریان</div>
-        <div class="text-[10px] font-bold text-gray-600 mt-0.5">امتیاز و پاداش نقدی</div>
+        <div class="text-[11px] font-black text-white">باشگاه مشتریان</div>
+        <div class="text-[10px] font-bold text-neutral-300 mt-0.5">امتیاز و پاداش نقدی</div>
       </div>
     </div>
 
@@ -186,7 +186,7 @@ async function initBotLogin() {
       }
 
       if (qrImage) {
-        qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=4&data=${encodeURIComponent(currentDeepLink)}`;
+        qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=12&bgcolor=ffffff&color=000000&data=${encodeURIComponent(currentDeepLink)}`;
       }
 
       if (statusText) {
@@ -218,7 +218,7 @@ function startPolling() {
         isAuthenticating = true;
         clearInterval(pollInterval);
         if (statusBox) {
-          statusBox.className = 'w-full flex items-center justify-center gap-2 mt-4 text-xs font-black text-black bg-emerald-400 border-2 border-black px-4 py-3 shadow-[2px_2px_0px_#000]';
+          statusBox.className = 'w-full flex items-center justify-center gap-2 mt-4 text-xs font-black text-white bg-emerald-400 border-2 border-[#2E2E2E] px-4 py-3 shadow-[2px_2px_0px_#000]';
           statusText.textContent = `ورود با موفقیت انجام شد (${data.user_name || ''})! در حال انتقال...`;
         }
         setTimeout(() => {

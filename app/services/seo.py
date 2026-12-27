@@ -161,19 +161,21 @@ def generate_organization_schema(base_url: str) -> dict:
     Generate Schema.org Organization JSON-LD.
     """
     clean_base = base_url.rstrip("/")
+    contact_point = {
+        "@type": "ContactPoint",
+        "contactType": "customer service",
+        "areaServed": "IR",
+        "availableLanguage": ["Persian"],
+    }
+    if settings.STORE_PHONE and settings.STORE_PHONE.strip():
+        contact_point["telephone"] = settings.STORE_PHONE.strip()
     return {
         "@context": "https://schema.org",
         "@type": "Organization",
         "name": settings.STORE_NAME,
         "url": clean_base,
         "logo": f"{clean_base}/static/images/logo.png",
-        "contactPoint": {
-            "@type": "ContactPoint",
-            "telephone": settings.STORE_PHONE,
-            "contactType": "customer service",
-            "areaServed": "IR",
-            "availableLanguage": ["Persian"],
-        },
+        "contactPoint": contact_point,
         "address": {
             "@type": "PostalAddress",
             "streetAddress": settings.STORE_ADDRESS,

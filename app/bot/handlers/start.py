@@ -224,7 +224,7 @@ async def cmd_start(message: Message, command: CommandObject = None, state: FSMC
             f"🤖 این ربات به عنوان دستیار ارتباطی شما عمل می‌کند:\n"
             f"• 💬 ارتباط مستقیم با پشتیبانی و ارسال تیکت\n"
             f"• 🔐 احراز هویت فوری و ورود بدون رمز به سایت\n"
-            f"• 📦 پیگیری لحظه‌ای سفارشات و مرسولات پستی\n"
+            f"• 📦 پیگیری لحظه‌ای وضعیت فعالسازی و اشتراک‌های فعال\n"
             f"• 💰 مدیریت کیف پول و کسب درآمد از معرفی\n\n"
             f"👇 برای ورود به فروشگاه و ثبت سفارش، دکمه زیر را لمس نمایید:"
         )
@@ -343,13 +343,20 @@ async def customer_tickets_handler(message: Message):
     """View tickets, open new ticket, and contact support"""
     from app.models.ticket import Ticket, TicketStatus
     from app.models.user import User
+    from app.services.storefront_settings import (
+        get_storefront_settings,
+        normalize_telegram_support_id,
+        resolve_telegram_support_url,
+    )
 
     tg_id = message.from_user.id
+    support_id = ""
+    support_url = ""
+    user_tickets = []
     async with get_session_context() as session:
         u_res = await session.execute(select(User).where(User.telegram_id == tg_id))
         user = u_res.scalar_one_or_none()
-        
-        user_tickets = []
+
         if user:
             t_res = await session.execute(
                 select(Ticket)
@@ -359,26 +366,39 @@ async def customer_tickets_handler(message: Message):
             )
             user_tickets = t_res.scalars().all()
 
+        try:
+            sf_cfg = await get_storefront_settings(session)
+            support_id = normalize_telegram_support_id(
+                sf_cfg.get("telegram_support") or settings.TELEGRAM_SUPPORT
+            )
+        except Exception:
+            support_id = normalize_telegram_support_id(settings.TELEGRAM_SUPPORT)
+
+    support_url = resolve_telegram_support_url(support_id)
+
     web_url = f"{settings.clean_webapp_url}#tickets"
     is_https = settings.WEBAPP_URL.strip().startswith("https://")
-    support_id = settings.TELEGRAM_SUPPORT or "@SupportAdmin"
 
     kb_rows = []
     if is_https:
-        kb_rows.append([
-            InlineKeyboardButton(
-                text="🎫 ثبت و مشاهده تیکت‌ها در مینی‌اپ",
-                web_app=WebAppInfo(url=web_url),
-            )
-        ])
-    
-    if support_id.startswith("@"):
-        kb_rows.append([
-            InlineKeyboardButton(
-                text="💬 چت مستقیم با ادمین پشتیبانی",
-                url=f"https://t.me/{support_id.lstrip('@')}",
-            )
-        ])
+        kb_rows.append(
+            [
+                InlineKeyboardButton(
+                    text="🎫 ثبت و مشاهده تیکت‌ها در مینی‌اپ",
+                    web_app=WebAppInfo(url=web_url),
+                )
+            ]
+        )
+
+    if support_url:
+        kb_rows.append(
+            [
+                InlineKeyboardButton(
+                    text="💬 چت مستقیم با ادمین پشتیبانی",
+                    url=support_url,
+                )
+            ]
+        )
 
     kb = InlineKeyboardMarkup(inline_keyboard=kb_rows) if kb_rows else None
 
@@ -386,58 +406,92 @@ async def customer_tickets_handler(message: Message):
     if user_tickets:
         tickets_summary = "📋 <b>آخرین تیکت‌های شما:</b>\n"
         for t in user_tickets:
-            st = "🟢 باز" if t.status == TicketStatus.OPEN.value else ("🟡 در حال بررسی" if t.status == TicketStatus.IN_PROGRESS.value else "⚪ بسته شده")
+            st = (
+                "🟢 باز"
+                if t.status == TicketStatus.OPEN.value
+                else (
+                    "🟡 در حال بررسی"
+                    if t.status == TicketStatus.IN_PROGRESS.value
+                    else "⚪ بسته شده"
+                )
+            )
             tickets_summary += f"• تیکت #{t.id} - <b>{t.subject}</b> ({st})\n"
         tickets_summary += "\n"
     else:
         tickets_summary = "تیکت فعالی در حساب شما ثبت نشده است.\n\n"
 
+    support_line = (
+        f"\n\n💬 آیدی مستقیم پشتیبانی در تلگرام: {support_id}" if support_id else ""
+    )
     text = (
         f"💬 <b>مرکز پشتیبانی و ارتباط با مشتریان {settings.STORE_NAME}</b>\n"
         f"━━━━━━━━━━━━━━━━━━━\n"
         f"{tickets_summary}"
-        f"📌 شما می‌توانید در هر ساعت از شبانه‌روز تیکت ارسال کنید تا کارشناسان ما پاسخ دهند.\n\n"
-        f"💬 آیدی مستقیم پشتیبانی در تلگرام: {support_id}"
+        f"📌 شما می‌توانید در هر ساعت از شبانه‌روز تیکت ارسال کنید تا کارشناسان ما پاسخ دهند."
+        f"{support_line}"
     )
     await message.answer(text, reply_markup=kb, parse_mode="HTML")
 
 
-@router.message(F.text.in_(["📞 تماس و درباره ما", "📞 پشتیبانی و درباره ما", "تماس با ما", "درباره ما"]))
+@router.message(
+    F.text.in_(
+        ["📞 تماس و درباره ما", "📞 پشتیبانی و درباره ما", "تماس با ما", "درباره ما"]
+    )
+)
 async def support_info(message: Message):
-    """About & Contact text"""
-    from app.services.storefront_settings import get_storefront_settings
+    """About & Support text (digital-only, no phone number)"""
+    from app.services.storefront_settings import (
+        get_storefront_settings,
+        normalize_telegram_support_id,
+        resolve_telegram_support_url,
+    )
 
     store_name = settings.STORE_NAME
-    store_phone = settings.STORE_PHONE
     store_hours = settings.STORE_HOURS
-    store_address = settings.STORE_ADDRESS
-    support_id = settings.TELEGRAM_SUPPORT or "@SupportAdmin"
+    support_id = normalize_telegram_support_id(settings.TELEGRAM_SUPPORT)
     desc = settings.STORE_DESCRIPTION
     try:
         async with get_session_context() as sf_session:
             sf_cfg = await get_storefront_settings(sf_session)
             store_name = sf_cfg.get("store_name") or store_name
-            store_phone = sf_cfg.get("store_phone") or store_phone
             store_hours = sf_cfg.get("store_hours") or store_hours
-            store_address = sf_cfg.get("store_address") or store_address
-            support_id = sf_cfg.get("telegram_support") or support_id
+            support_id = normalize_telegram_support_id(
+                sf_cfg.get("telegram_support") or support_id
+            )
             desc = sf_cfg.get("store_description") or desc
     except Exception:
         pass
 
+    support_url = resolve_telegram_support_url(support_id)
+    kb = (
+        InlineKeyboardMarkup(
+            inline_keyboard=[
+                [
+                    InlineKeyboardButton(
+                        text="💬 چت مستقیم با ادمین پشتیبانی",
+                        url=support_url,
+                    )
+                ]
+            ]
+        )
+        if support_url
+        else None
+    )
+
+    support_line = (
+        f"💬 <b>پشتیبانی مستقیم تلگرام:</b> {support_id}\n" if support_id else ""
+    )
     text = (
-        f"ℹ️ <b>درباره فروشگاه آنلاین {store_name}</b> 🤝\n"
+        f"ℹ️ <b>درباره {store_name}</b> 🎧\n"
         f"━━━━━━━━━━━━━━━━━━━\n"
         f"{desc}\n\n"
+        f"⚡ <b>تحویل و فعالسازی:</b> فعالسازی قانونی اسپاتیفای روی اکانت شخصی و تحویل آنی کانفیگ VPN\n"
         f"📌 <b>ساعات کاری پشتیبانی:</b> {store_hours}\n"
-        f"🚚 <b>ارسال سفارشات:</b> تحویل فوری در تهران و ارسال به سراسر کشور\n"
-        f"📍 <b>نشانی:</b> {store_address}\n"
-        f"📞 <b>تلفن تماس:</b> {store_phone}\n"
-        f"💬 <b>ارتباط با پشتیبانی:</b> {support_id}\n"
+        f"{support_line}"
         f"━━━━━━━━━━━━━━━━━━━\n"
         f"با خیال آسوده خرید کنید ✨"
     )
-    await message.answer(text, parse_mode="HTML")
+    await message.answer(text, reply_markup=kb, parse_mode="HTML")
 
 
 from app.bot.keyboards.inline import get_currency_keyboard

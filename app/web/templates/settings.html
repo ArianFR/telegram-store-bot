@@ -151,7 +151,7 @@
           <input type="number" step="0.5" name="margin_percent" class="form-control" value="{{ margin_percent }}" required>
         </div>
         <div class="form-group">
-          <label class="form-label" style="font-weight: 700; color: #0f172a;">کارمزد ثابت بسته‌بندی (تومان)</label>
+          <label class="form-label" style="font-weight: 700; color: #0f172a;">کارمزد ثابت خدمات (تومان)</label>
           <input type="number" name="fixed_fee" class="form-control" value="{{ fixed_fee|int }}" required>
         </div>
       </div>
@@ -170,7 +170,7 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; font-size: 0.82rem; color: #1e293b;">
           <div>قیمت خرید خام: <strong>{{ "{:,.0f}".format(sample_breakdown.base_toman) }} ت</strong></div>
           <div>سود پیش‌بینی‌شده: <strong style="color: #059669;">{{ "{:,.0f}".format(sample_breakdown.profit_toman) }} ت</strong></div>
-          <div>کارمزد بسته‌بندی: <strong>{{ "{:,.0f}".format(sample_breakdown.fixed_fee) }} ت</strong></div>
+          <div>کارمزد خدمات: <strong>{{ "{:,.0f}".format(sample_breakdown.fixed_fee) }} ت</strong></div>
           <div>قیمت نهایی فروش: <strong style="color: #4338ca; font-size: 0.9rem;">{{ "{:,.0f}".format(sample_breakdown.final_toman) }} تومان</strong></div>
         </div>
       </div>
@@ -185,7 +185,7 @@
       <span style="font-size: 1.5rem;">📢</span>
       <div>
         <h3 style="font-size: 1.15rem; font-weight: 800; color: #0f172a;">تنظیمات سوپرگروه و تاپیک‌ها</h3>
-        <p style="font-size: 0.8rem; color: #475569; font-weight: 500;">ارسال خودکار فیش‌ها، سفارشات، اعضای جدید و هشدارهای انبار به تاپیک‌ها</p>
+        <p style="font-size: 0.8rem; color: #475569; font-weight: 500;">ارسال خودکار فیش‌ها، سفارشات، اعضای جدید و هشدارهای ظرفیت فمیلی و مخزن به تاپیک‌ها</p>
       </div>
     </div>
 
@@ -206,12 +206,12 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label" style="font-weight: 700; color: #0f172a;">شناسه تاپیک ۳: هشدار انبار (Inventory Topic ID)</label>
+        <label class="form-label" style="font-weight: 700; color: #0f172a;">شناسه تاپیک ۳: هشدار ظرفیت مخزن و فمیلی (Inventory Topic ID)</label>
         <input type="number" name="topic_inventory_id" class="form-control" value="{{ topic_inventory_id }}">
       </div>
 
       <div class="form-group">
-        <label class="form-label" style="font-weight: 700; color: #0f172a;">شناسه تاپیک ۴: سفارش‌های فعال و ارسال (Active Orders Topic ID)</label>
+        <label class="form-label" style="font-weight: 700; color: #0f172a;">شناسه تاپیک ۴: سفارش‌های فعال و فعالسازی (Active Orders Topic ID)</label>
         <input type="number" name="topic_active_orders_id" class="form-control" value="{{ topic_active_orders_id }}">
       </div>
 
@@ -436,7 +436,13 @@
         <small style="font-size: 0.75rem; color: #475569; font-weight: 500;">شناسه عددی اکانت خود را می‌توانید از @userinfobot دریافت نمایید.</small>
       </div>
 
-      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">ذخیره شناسه‌های ادمین</button>
+      <div class="form-group" style="margin-top: 1rem;">
+        <label class="form-label" style="font-weight: 700; color: #0f172a;">💬 آیدی ادمین پشتیبانی تلگرام (Support Admin ID)</label>
+        <input type="text" name="telegram_support" class="form-control" dir="ltr" style="text-align: left;" value="{{ telegram_support or '' }}" placeholder="@SupportAdmin یا 123456789">
+        <small style="font-size: 0.75rem; color: #475569; font-weight: 500;">پشتیبان‌های قابل قبول: یوزرنیم (<code>@username</code>)، لینک (<code>https://t.me/username</code>) یا شناسه عددی. این تنظیم بلافاصله در ربات، مینی‌اپ و سایت اعمال می‌شود.</small>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">ذخیره تنظیمات ادمین و پشتیبانی</button>
     </form>
   </div>
 

@@ -11,6 +11,64 @@ logger = logging.getLogger("store_bot.storefront_settings")
 
 CACHE_KEY_STOREFRONT = "storefront_dynamic_settings"
 
+
+def normalize_telegram_support_id(raw: Optional[str]) -> str:
+    """
+    Normalize a Telegram support handle or numeric user ID.
+    Accepts: '@handle', 'handle', 'https://t.me/handle', 't.me/handle',
+    'tg://resolve?domain=handle', 'tg://user?id=123456', or '123456'.
+    Returns '' if empty, pure digits for numeric ID, or '@handle' for username.
+    """
+    if raw is None:
+        return ""
+    val = str(raw).strip()
+    if not val:
+        return ""
+    lower = val.lower()
+    if lower.startswith("tg://user?id="):
+        uid = val.split("=", 1)[1].split("&", 1)[0].strip()
+        return uid if uid.isdigit() else ""
+    if lower.startswith("tg://resolve?domain="):
+        val = val.split("=", 1)[1].split("&", 1)[0].strip()
+    else:
+        for prefix in ("https://t.me/", "http://t.me/", "t.me/", "https://telegram.me/", "http://telegram.me/", "telegram.me/"):
+            if lower.startswith(prefix):
+                val = val[len(prefix):]
+                break
+        val = val.split("?", 1)[0].split("#", 1)[0].strip().strip("/")
+    if not val:
+        return ""
+    if val.isdigit():
+        return val
+    handle = val.lstrip("@").strip()
+    if not handle:
+        return ""
+    return f"@{handle}"
+
+
+def resolve_telegram_support_url(
+    raw: Optional[str], fallback_bot_username: Optional[str] = None
+) -> str:
+    """Resolve a Telegram support handle/ID to a clickable URL."""
+    norm = normalize_telegram_support_id(raw)
+    if norm:
+        if norm.isdigit():
+            return f"tg://user?id={norm}"
+        return f"https://t.me/{norm.lstrip('@')}"
+    if fallback_bot_username:
+        fb = str(fallback_bot_username).strip().lstrip("@")
+        if fb:
+            return f"https://t.me/{fb}"
+    return ""
+
+
+async def get_effective_telegram_support(db: AsyncSession) -> str:
+    """Return normalized Telegram support handle/ID from DB (or env fallback)."""
+    sf_cfg = await get_storefront_settings(db)
+    raw = sf_cfg.get("telegram_support") or getattr(settings, "TELEGRAM_SUPPORT", "")
+    return normalize_telegram_support_id(raw)
+
+
 DEFAULT_STOREFRONT_CONFIG: Dict[str, str] = {
     # Brand & Identity (100% Variable)
     "store_name": getattr(settings, "STORE_NAME", "SpotiBuy | اسپاتی‌بای")
@@ -30,7 +88,7 @@ DEFAULT_STOREFRONT_CONFIG: Dict[str, str] = {
         "STORE_KEYWORDS",
         "خرید اسپاتیفای پرمیوم, پرمیوم کردن اکانت اسپاتیفای, اسپاتیفای فمیلی, خرید VPN, اشتراک V2Ray, SpotiBuy",
     ),
-    "store_phone": getattr(settings, "STORE_PHONE", "پشتیبانی آنلاین ۲۴ ساعته تلگرام"),
+    "store_phone": getattr(settings, "STORE_PHONE", ""),
     "store_address": getattr(
         settings, "STORE_ADDRESS", "سرویس آنلاین تحویل و فعالسازی دیجیتال"
     ),
@@ -145,7 +203,10 @@ async def update_storefront_settings(
     global _memory_sf_cache
     for key, val in data.items():
         if key in DEFAULT_STOREFRONT_CONFIG:
-            clean_val = str(val).strip() if val is not None else ""
+            if key == "telegram_support":
+                clean_val = normalize_telegram_support_id(val)
+            else:
+                clean_val = str(val).strip() if val is not None else ""
             res = await db.execute(select(AppSetting).where(AppSetting.key == key))
             item = res.scalar_one_or_none()
             if not item:
@@ -161,6 +222,7 @@ async def update_storefront_settings(
     await db.commit()
     _memory_sf_cache = None
     await cache_delete(CACHE_KEY_STOREFRONT)
+    await cache_delete("webapp_bootstrap_global")
 
     # Sync runtime settings attributes for immediate effect across services
     if "storefront_domain" in data:
@@ -175,6 +237,10 @@ async def update_storefront_settings(
         settings.STORE_PHONE = str(data["store_phone"]).strip()
     if "store_address" in data:
         settings.STORE_ADDRESS = str(data["store_address"]).strip()
+    if "telegram_support" in data:
+        settings.TELEGRAM_SUPPORT = normalize_telegram_support_id(
+            data["telegram_support"]
+        )
 
     return await get_storefront_settings(db)
 

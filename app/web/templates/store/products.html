@@ -5,26 +5,26 @@
 
 {% block content %}
 <!-- Breadcrumbs -->
-<nav aria-label="مسیر راهنما" class="mb-6 text-xs sm:text-sm font-bold text-black/70 flex flex-wrap items-center gap-2 text-right">
-  <a href="/" class="hover:underline">خانه</a>
+<nav aria-label="مسیر راهنما" class="mb-6 text-xs sm:text-sm font-bold text-neutral-300 flex flex-wrap items-center gap-2 text-right">
+  <a href="{{ home_url or '/' }}" class="hover:underline">خانه</a>
   <span>/</span>
   {% if current_category %}
     <a href="/products" class="hover:underline">محصولات</a>
     <span>/</span>
-    <span class="text-black font-black">{{ current_category.name }}</span>
+    <span class="text-white font-black">{{ current_category.name }}</span>
   {% elif current_brand %}
     <a href="/products" class="hover:underline">محصولات</a>
     <span>/</span>
-    <span class="text-black font-black">برند {{ current_brand }}</span>
+    <span class="text-white font-black">برند {{ current_brand }}</span>
   {% else %}
-    <span class="text-black font-black">همه محصولات</span>
+    <span class="text-white font-black">همه محصولات</span>
   {% endif %}
 </nav>
 
 <!-- Page Header Banner -->
-<div class="bg-white border-3 border-black p-5 sm:p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[4px_4px_0px_#000] text-right">
+<div class="bg-[#181818] border-3 border-[#2E2E2E] p-5 sm:p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[4px_4px_0px_#000] text-right">
   <div>
-    <h1 class="text-xl sm:text-2xl font-black text-black uppercase mb-1">
+    <h1 class="text-xl sm:text-2xl font-black text-white uppercase mb-1">
       {% if search_query %}
         نتایج جستجو برای: «<span class="text-brutalBlue">{{ search_query }}</span>»
       {% elif current_category %}
@@ -35,7 +35,7 @@
         کاتالوگ و لیست تمام محصولات
       {% endif %}
     </h1>
-    <p class="text-xs sm:text-sm text-black/70 font-bold">تعداد کل کالاهای یافت‌شده: {{ total_count }} محصول</p>
+    <p class="text-xs sm:text-sm text-neutral-300 font-bold">تعداد کل کالاهای یافت‌شده: {{ total_count }} محصول</p>
   </div>
 
   <!-- Sorting Controls -->
@@ -45,8 +45,8 @@
     {% if active_brand %}<input type="hidden" name="brand" value="{{ active_brand }}">{% endif %}
     {% if in_stock_only %}<input type="hidden" name="in_stock" value="1">{% endif %}
 
-    <label for="sort-select" class="text-xs sm:text-sm font-black text-black shrink-0">مرتب‌سازی:</label>
-    <select id="sort-select" name="sort" onchange="this.form.submit()" class="bg-white border-2 border-black text-black font-black px-3 py-2 text-xs sm:text-sm outline-none cursor-pointer shadow-[2px_2px_0px_#000]">
+    <label for="sort-select" class="text-xs sm:text-sm font-black text-white shrink-0">مرتب‌سازی:</label>
+    <select id="sort-select" name="sort" onchange="this.form.submit()" class="bg-[#181818] border-2 border-[#2E2E2E] text-white font-black px-3 py-2 text-xs sm:text-sm outline-none cursor-pointer shadow-[2px_2px_0px_#000]">
       <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>✨ جدیدترین‌ها</option>
       <option value="popular" {% if sort_by == 'popular' %}selected{% endif %}>🔥 پرفروش‌ترین‌ها</option>
       <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>💰 ارزان‌ترین</option>
@@ -56,7 +56,7 @@
 </div>
 
 <!-- Mobile Filter Button Bar (phones & tablets) -->
-<div class="mobile-filter-bar lg:hidden flex items-center justify-between mb-6 bg-white p-4 border-3 border-black shadow-[4px_4px_0px_#000]">
+<div class="mobile-filter-bar lg:hidden flex items-center justify-between mb-6 bg-[#181818] p-4 border-3 border-[#2E2E2E] shadow-[4px_4px_0px_#000]">
   <button type="button" class="inline-flex items-center gap-2 bg-brutalYellow border-2 border-black text-black px-4 py-2 text-xs font-black shadow-[2px_2px_0px_#000]" onclick="toggleCatalogFilters()">
     <i class="ri-filter-3-line text-sm"></i>
     <span>فیلترها و دسته‌بندی‌ها</span>
@@ -64,7 +64,7 @@
       <span class="w-2 h-2 rounded-full bg-red-600"></span>
     {% endif %}
   </button>
-  <span class="text-xs font-black text-black">{{ total_count }} کالا یافت شد</span>
+  <span class="text-xs font-black text-white">{{ total_count }} کالا یافت شد</span>
 </div>
 
 <!-- Mobile Filter Backdrop & Drawer -->
@@ -74,24 +74,24 @@
 <div class="catalog-layout grid grid-cols-1 lg:grid-cols-12 gap-8 items-start text-right">
 
   <!-- Sidebar Filters (3 cols on desktop) -->
-  <aside id="catalog-sidebar-drawer" class="catalog-sidebar fixed inset-y-0 right-0 z-[90] w-80 bg-white p-6 border-l-4 border-black shadow-2xl overflow-y-auto transform translate-x-full transition-transform duration-300 lg:static lg:w-auto lg:p-0 lg:bg-transparent lg:shadow-none lg:border-none lg:translate-x-0 lg:transform-none lg:z-auto lg:col-span-4 xl:col-span-3 space-y-6">
-    <div class="bg-white border-3 border-black p-5 sm:p-6 shadow-[6px_6px_0px_#000] space-y-6">
-      <div class="flex justify-between items-center pb-3 border-b-2 border-black">
-        <h3 class="text-sm sm:text-base font-black text-black flex items-center gap-2">
+  <aside id="catalog-sidebar-drawer" class="catalog-sidebar fixed inset-y-0 right-0 z-[90] w-80 bg-[#181818] p-6 border-l-4 border-[#2E2E2E] shadow-2xl overflow-y-auto transform translate-x-full transition-transform duration-300 lg:static lg:w-auto lg:p-0 lg:bg-transparent lg:shadow-none lg:border-none lg:translate-x-0 lg:transform-none lg:z-auto lg:col-span-4 xl:col-span-3 space-y-6">
+    <div class="bg-[#181818] border-3 border-[#2E2E2E] p-5 sm:p-6 shadow-[6px_6px_0px_#000] space-y-6">
+      <div class="flex justify-between items-center pb-3 border-b-2 border-[#2E2E2E]">
+        <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
           <i class="ri-equalizer-line"></i>
           <span>فیلترهای کالا</span>
         </h3>
         <div class="flex items-center gap-2">
           {% if active_cat_id or active_brand or in_stock_only or search_query %}
-            <a href="/products" class="text-xs text-red-600 hover:underline font-black">حذف فیلترها ✕</a>
+            <a href="/products" class="text-xs text-rose-400 hover:underline font-black">حذف فیلترها ✕</a>
           {% endif %}
-          <button type="button" class="lg:hidden w-8 h-8 border-2 border-black bg-white text-black font-black flex items-center justify-center text-lg" onclick="toggleCatalogFilters()" aria-label="بستن">&times;</button>
+          <button type="button" class="lg:hidden w-8 h-8 border-2 border-[#2E2E2E] bg-[#181818] text-white font-black flex items-center justify-center text-lg" onclick="toggleCatalogFilters()" aria-label="بستن">&times;</button>
         </div>
       </div>
 
       <!-- In-Stock Toggle -->
-      <div class="bg-brutalGray p-3.5 border-2 border-black">
-        <label class="flex items-center justify-between cursor-pointer text-xs sm:text-sm font-black text-black">
+      <div class="bg-[#121212] p-3.5 border-2 border-[#2E2E2E]">
+        <label class="flex items-center justify-between cursor-pointer text-xs sm:text-sm font-black text-white">
           <span>فقط کالاهای موجود</span>
           <input type="checkbox" id="in-stock-filter" {% if in_stock_only %}checked{% endif %}
                  onchange="window.location.href = updateQueryParam('in_stock', this.checked ? '1' : null)"
@@ -101,18 +101,18 @@
 
       <!-- Categories Filter -->
       <div>
-        <h4 class="text-xs font-black text-black mb-3 flex items-center gap-1.5 uppercase">
+        <h4 class="text-xs font-black text-white mb-3 flex items-center gap-1.5 uppercase">
           <i class="ri-apps-2-line"></i>
           <span>دسته‌بندی‌ها</span>
         </h4>
         <div class="flex flex-col gap-1.5 max-h-60 overflow-y-auto pr-1">
           <a href="{{ remove_query_param('category_id') }}"
-             class="text-xs font-black px-3 py-2 border-2 border-black flex justify-between items-center transition-all {% if not active_cat_id %}bg-brutalYellow text-black shadow-[2px_2px_0px_#000]{% else %}bg-white text-black hover:bg-brutalGray{% endif %}">
+             class="text-xs font-black px-3 py-2 border-2 border-[#2E2E2E] flex justify-between items-center transition-all {% if not active_cat_id %}bg-brutalYellow text-white shadow-[2px_2px_0px_#000]{% else %}bg-[#181818] text-white hover:bg-[#121212]{% endif %}">
             <span>همه دسته‌ها</span>
           </a>
           {% for cat in all_categories %}
           <a href="{{ set_query_param('category_id', cat.id) }}"
-             class="text-xs font-black px-3 py-2 border-2 border-black flex justify-between items-center transition-all {% if active_cat_id == cat.id %}bg-brutalYellow text-black shadow-[2px_2px_0px_#000]{% else %}bg-white text-black hover:bg-brutalGray{% endif %}">
+             class="text-xs font-black px-3 py-2 border-2 border-[#2E2E2E] flex justify-between items-center transition-all {% if active_cat_id == cat.id %}bg-brutalYellow text-white shadow-[2px_2px_0px_#000]{% else %}bg-[#181818] text-white hover:bg-[#121212]{% endif %}">
             <span>{{ cat.name }}</span>
             <i class="ri-arrow-left-s-line text-xs"></i>
           </a>
@@ -122,19 +122,19 @@
 
       <!-- Brands Filter -->
       {% if all_brands %}
-      <div class="pt-4 border-t-2 border-black/10">
-        <h4 class="text-xs font-black text-black mb-3 flex items-center gap-1.5 uppercase">
+      <div class="pt-4 border-t-2 border-[#2E2E2E]">
+        <h4 class="text-xs font-black text-white mb-3 flex items-center gap-1.5 uppercase">
           <i class="ri-shield-star-line"></i>
           <span>برندهای معتبر</span>
         </h4>
         <div class="flex flex-col gap-1.5 max-h-52 overflow-y-auto pr-1">
           <a href="{{ remove_query_param('brand') }}"
-             class="text-xs font-black px-3 py-2 border-2 border-black flex justify-between items-center transition-all {% if not active_brand %}bg-black text-white shadow-[2px_2px_0px_#000]{% else %}bg-white text-black hover:bg-brutalGray{% endif %}">
+             class="text-xs font-black px-3 py-2 border-2 border-[#2E2E2E] flex justify-between items-center transition-all {% if not active_brand %}bg-black text-white shadow-[2px_2px_0px_#000]{% else %}bg-[#181818] text-white hover:bg-[#121212]{% endif %}">
             <span>همه برندها</span>
           </a>
           {% for b in all_brands %}
           <a href="{{ set_query_param('brand', b) }}"
-             class="text-xs font-black px-3 py-2 border-2 border-black flex justify-between items-center transition-all {% if active_brand == b %}bg-black text-white shadow-[2px_2px_0px_#000]{% else %}bg-white text-black hover:bg-brutalGray{% endif %}">
+             class="text-xs font-black px-3 py-2 border-2 border-[#2E2E2E] flex justify-between items-center transition-all {% if active_brand == b %}bg-black text-white shadow-[2px_2px_0px_#000]{% else %}bg-[#181818] text-white hover:bg-[#121212]{% endif %}">
             <span>{{ b }}</span>
             <i class="ri-arrow-left-s-line text-xs"></i>
           </a>
@@ -160,29 +160,29 @@
       <div class="flex items-center justify-center gap-2 mt-12 py-4">
         {% if current_page > 1 %}
           <a href="{{ set_query_param('page', current_page - 1) }}"
-             class="w-10 h-10 border-2 border-black bg-white hover:bg-brutalYellow text-black font-black flex items-center justify-center transition-colors shadow-[2px_2px_0px_#000]">
+             class="w-10 h-10 border-2 border-[#2E2E2E] bg-[#181818] hover:bg-[#1DB954] hover:text-black text-white font-black flex items-center justify-center transition-colors shadow-[2px_2px_0px_#000]">
             <i class="ri-arrow-right-s-line text-lg"></i>
           </a>
         {% endif %}
 
         {% for p in range(1, total_pages + 1) %}
           {% if p == current_page %}
-            <span class="w-10 h-10 border-2 border-black bg-black text-brutalYellow font-black flex items-center justify-center shadow-[2px_2px_0px_#000]">
+            <span class="w-10 h-10 border-2 border-[#2E2E2E] bg-black text-brutalYellow font-black flex items-center justify-center shadow-[2px_2px_0px_#000]">
               {{ p }}
             </span>
           {% elif p <= 3 or p >= total_pages - 2 or (p >= current_page - 1 and p <= current_page + 1) %}
             <a href="{{ set_query_param('page', p) }}"
-               class="w-10 h-10 border-2 border-black bg-white hover:bg-brutalYellow text-black font-black flex items-center justify-center transition-colors shadow-[2px_2px_0px_#000]">
+               class="w-10 h-10 border-2 border-[#2E2E2E] bg-[#181818] hover:bg-[#1DB954] hover:text-black text-white font-black flex items-center justify-center transition-colors shadow-[2px_2px_0px_#000]">
               {{ p }}
             </a>
           {% elif p == 4 or p == total_pages - 3 %}
-            <span class="w-8 text-center text-black font-black">...</span>
+            <span class="w-8 text-center text-white font-black">...</span>
           {% endif %}
         {% endfor %}
 
         {% if current_page < total_pages %}
           <a href="{{ set_query_param('page', current_page + 1) }}"
-             class="w-10 h-10 border-2 border-black bg-white hover:bg-brutalYellow text-black font-black flex items-center justify-center transition-colors shadow-[2px_2px_0px_#000]">
+             class="w-10 h-10 border-2 border-[#2E2E2E] bg-[#181818] hover:bg-[#1DB954] hover:text-black text-white font-black flex items-center justify-center transition-colors shadow-[2px_2px_0px_#000]">
             <i class="ri-arrow-left-s-line text-lg"></i>
           </a>
         {% endif %}
@@ -191,12 +191,12 @@
 
     {% else %}
       <!-- Empty State -->
-      <div class="bg-white border-3 border-black shadow-[6px_6px_0px_#000] p-12 text-center my-6">
+      <div class="bg-[#181818] border-3 border-[#2E2E2E] shadow-[6px_6px_0px_#000] p-12 text-center my-6">
         <div class="w-16 h-16 border-2 border-black bg-brutalYellow flex items-center justify-center text-3xl mx-auto mb-4 shadow-[3px_3px_0px_#000]">
           🔍
         </div>
-        <h3 class="text-lg sm:text-xl font-black text-black mb-2">کالایی یافت نشد</h3>
-        <p class="text-xs sm:text-sm text-black/70 font-bold max-w-md mx-auto mb-6">
+        <h3 class="text-lg sm:text-xl font-black text-white mb-2">کالایی یافت نشد</h3>
+        <p class="text-xs sm:text-sm text-neutral-300 font-bold max-w-md mx-auto mb-6">
           متأسفانه با فیلترهای انتخابی شما محصولی پیدا نشد. می‌توانید فیلترها را حذف کنید یا عبارت دیگری را جستجو فرمایید.
         </p>
         <a href="/products" class="inline-flex items-center gap-2 border-2 border-black bg-brutalYellow hover:bg-black text-black hover:text-white px-5 py-2.5 font-black text-xs transition-all shadow-[3px_3px_0px_#000]">

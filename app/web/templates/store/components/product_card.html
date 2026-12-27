@@ -1,33 +1,33 @@
-<article class="product-card bg-white border-3 border-black p-3 sm:p-4 hover:shadow-[6px_6px_0px_#000] transition-all duration-200 flex flex-col justify-between group relative h-full" data-product-id="{{ product.id }}">
+<article class="product-card bg-[#181818] border-3 border-[#2E2E2E] hover:border-[#1DB954] p-3 sm:p-4 hover:shadow-[6px_6px_0px_#1DB954] transition-all duration-200 flex flex-col justify-between group relative h-full text-white" data-product-id="{{ product.id }}">
 
   <!-- Image Container & Action Badges -->
-  <div class="relative w-full aspect-square bg-brutalGray border-2 border-black overflow-hidden mb-3 flex items-center justify-center p-3">
+  <div class="relative w-full aspect-square bg-[#121212] border-2 border-[#2A2A2A] overflow-hidden mb-3 flex items-center justify-center p-3">
     <!-- Badges -->
     <div class="absolute top-2 right-2 z-10 flex flex-col gap-1 items-start">
       {% if product.discount_percent %}
-        <span class="bg-red-500 text-white border-2 border-black text-[10px] font-black px-1.5 py-0.5">
+        <span class="bg-red-600 text-white border-2 border-black text-[10px] font-black px-1.5 py-0.5">
           🔥 {{ product.discount_percent }}٪ تخفیف
         </span>
       {% endif %}
       {% if product.is_sale_upcoming %}
-        <span class="bg-brutalBlue text-white border-2 border-black text-[10px] font-black px-1.5 py-0.5">⏳ شروع به زودی</span>
+        <span class="bg-[#1DB954] text-black border-2 border-black text-[10px] font-black px-1.5 py-0.5">⏳ شروع به زودی</span>
       {% elif product.is_catalog %}
-        <span class="bg-brutalBlue text-white border-2 border-black text-[10px] font-black px-1.5 py-0.5">📖 کاتالوگ</span>
+        <span class="bg-[#222222] text-[#1ED760] border-2 border-[#1DB954] text-[10px] font-black px-1.5 py-0.5">📖 کاتالوگ</span>
       {% elif not product.is_in_stock %}
-        <span class="bg-red-500 text-white border-2 border-black text-[10px] font-black px-1.5 py-0.5">ناموجود</span>
+        <span class="bg-red-600 text-white border-2 border-black text-[10px] font-black px-1.5 py-0.5">ناموجود</span>
       {% elif product.is_variable %}
-        <span class="bg-white text-black border-2 border-black text-[10px] font-black px-1.5 py-0.5">دارای تنوع</span>
+        <span class="bg-[#222222] text-white border-2 border-[#3E3E3E] text-[10px] font-black px-1.5 py-0.5">دارای تنوع</span>
       {% elif product.is_low_stock %}
-        <span class="bg-brutalYellow text-black border-2 border-black text-[10px] font-black px-1.5 py-0.5">موجودی محدود</span>
+        <span class="bg-[#1DB954] text-black border-2 border-black text-[10px] font-black px-1.5 py-0.5">ظرفیت محدود</span>
       {% endif %}
-      <span class="bg-[#121212] text-[#1ED760] border-2 border-black text-[10px] font-black px-1.5 py-0.5">
+      <span class="bg-[#0B0B0B] text-[#1ED760] border-2 border-[#1DB954]/60 text-[10px] font-black px-1.5 py-0.5">
         {{ product.duration_label_fa }}
       </span>
     </div>
 
     <!-- Wishlist Button -->
     <button type="button"
-            class="product-wishlist-btn absolute top-2 left-2 z-10 w-8 h-8 border-2 border-black bg-white hover:bg-red-500 hover:text-white flex items-center justify-center transition-colors cursor-pointer text-black"
+            class="product-wishlist-btn absolute top-2 left-2 z-10 w-8 h-8 border-2 border-[#2E2E2E] bg-[#181818] hover:bg-rose-600 hover:border-rose-500 hover:text-white flex items-center justify-center transition-colors cursor-pointer text-neutral-300"
             onclick="event.preventDefault(); event.stopPropagation(); toggleWishlist({{ product.id }}, this)"
             title="افزودن به علاقه‌مندی‌ها"
             aria-label="افزودن به علاقه‌مندی‌ها"
@@ -40,7 +40,7 @@
       <img src="{{ product.image_url or '/static/images/default-product.png' }}"
            alt="{{ product.title }}"
            loading="lazy"
-           class="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-200"
+           class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
            onerror="this.src='/static/images/default-product.png'">
     </a>
   </div>
@@ -49,76 +49,76 @@
   <div class="flex flex-col flex-1 justify-between gap-2 text-right">
     <div>
       {% if product.brand %}
-        <a href="/brand/{{ product.brand_slug or product.brand }}" class="text-[11px] font-black text-black/70 hover:text-black uppercase block mb-1">
+        <a href="/brand/{{ product.brand_slug or product.brand }}" class="text-[11px] font-black text-neutral-400 hover:text-[#1ED760] uppercase block mb-1">
           {{ product.brand }}
         </a>
       {% endif %}
 
-      <h3 class="font-black text-xs sm:text-sm text-black line-clamp-2 leading-relaxed hover:text-brutalBlue transition-colors">
+      <h3 class="font-black text-xs sm:text-sm text-white line-clamp-2 leading-relaxed hover:text-[#1ED760] transition-colors">
         <a href="/product/{{ product.id }}{% if product.slug %}-{{ product.slug }}{% endif %}">
           {{ product.title }}
         </a>
       </h3>
       <div class="mt-1.5 flex flex-wrap gap-1">
         {% if product.effective_requires_credentials %}
-          <span class="text-[10px] font-black px-1.5 py-0.5 bg-[#1DB954]/15 border border-black text-black">🔑 نیازمند اکانت شما</span>
+          <span class="text-[10px] font-black px-1.5 py-0.5 bg-[#1DB954]/15 border border-[#1DB954]/60 text-[#1ED760]">🔑 نیازمند اکانت شما</span>
         {% else %}
-          <span class="text-[10px] font-black px-1.5 py-0.5 bg-sky-100 border border-black text-sky-950">⚡ تحویل آنی بدون رمز</span>
+          <span class="text-[10px] font-black px-1.5 py-0.5 bg-sky-950/80 border border-sky-500/60 text-sky-300">⚡ تحویل آنی بدون رمز</span>
         {% endif %}
       </div>
     </div>
 
     <!-- Pricing & Add to Cart -->
-    <div class="pt-2 border-t-2 border-black/10 mt-1">
+    <div class="pt-2 border-t-2 border-[#2A2A2A] mt-1">
       <div class="flex items-baseline justify-between mb-2.5">
         {% if product.is_catalog %}
-          <span class="text-xs font-black text-brutalBlue">استعلام قیمت</span>
+          <span class="text-xs font-black text-[#1ED760]">استعلام قیمت</span>
         {% elif product.is_in_stock %}
           <div class="flex flex-col items-start gap-0.5">
             {% if product.compare_at_price_irr and product.compare_at_price_irr > (product.min_price_irr or product.current_price_irr or 0) %}
-              <span class="text-[11px] text-gray-400 line-through font-bold">
+              <span class="text-[11px] text-neutral-500 line-through font-bold">
                 {{ "{:,.0f}".format(product.compare_at_price_irr) }}
               </span>
             {% endif %}
             <div class="flex items-baseline gap-1">
-              <span class="text-sm sm:text-base font-black {% if product.discount_percent %}text-red-600{% else %}text-black{% endif %}">
+              <span class="text-sm sm:text-base font-black {% if product.discount_percent %}text-rose-400{% else %}text-[#1ED760]{% endif %}">
                 {{ "{:,.0f}".format(product.min_price_irr or product.current_price_irr or 0) }}
               </span>
-              <span class="text-[10px] font-bold text-black/70">تومان</span>
+              <span class="text-[10px] font-bold text-neutral-400">تومان</span>
             </div>
           </div>
           {% if product.is_variable %}
-            <span class="text-[10px] text-gray-500 font-bold">شروع قیمت</span>
+            <span class="text-[10px] text-neutral-400 font-bold">شروع قیمت</span>
           {% endif %}
         {% else %}
-          <span class="text-xs font-black text-red-500">ناموجود</span>
+          <span class="text-xs font-black text-rose-400">ناموجود</span>
         {% endif %}
       </div>
 
       <!-- Action Button (Direct Add-to-Cart) -->
       {% if product.is_sale_upcoming %}
         <a href="/product/{{ product.id }}{% if product.slug %}-{{ product.slug }}{% endif %}"
-           class="w-full py-2 px-3 border-2 border-black bg-indigo-50 hover:bg-black text-indigo-700 hover:text-white text-xs font-black flex items-center justify-center gap-1.5 transition-all shadow-[2px_2px_0px_#000]"
-           title="فروش این کالا هنوز آغاز نشده است">
+           class="w-full py-2 px-3 border-2 border-[#1DB954]/60 bg-[#222222] hover:bg-[#1DB954] text-[#1ED760] hover:text-black text-xs font-black flex items-center justify-center gap-1.5 transition-all shadow-[2px_2px_0px_#000]"
+           title="فروش این سرویس هنوز آغاز نشده است">
           <i class="ri-lock-line text-sm"></i>
           <span>قفل تا شروع فروش (مشاهده تایمر)</span>
         </a>
       {% elif product.is_catalog %}
         <a href="/product/{{ product.id }}{% if product.slug %}-{{ product.slug }}{% endif %}"
-           class="w-full py-2 px-3 border-2 border-black bg-brutalBlue hover:bg-black text-white text-xs font-black flex items-center justify-center gap-1.5 transition-all shadow-[2px_2px_0px_#000]">
+           class="w-full py-2 px-3 border-2 border-[#1DB954] bg-[#222222] hover:bg-[#1DB954] text-[#1ED760] hover:text-black text-xs font-black flex items-center justify-center gap-1.5 transition-all shadow-[2px_2px_0px_#000]">
           <i class="ri-chat-1-line text-sm"></i>
           <span>استعلام قیمت</span>
         </a>
       {% elif not product.is_in_stock %}
         <button disabled
-                class="w-full py-2 px-3 border-2 border-gray-300 bg-gray-100 text-gray-400 text-xs font-bold flex items-center justify-center gap-1 cursor-not-allowed">
+                class="w-full py-2 px-3 border-2 border-[#2E2E2E] bg-[#121212] text-neutral-500 text-xs font-bold flex items-center justify-center gap-1 cursor-not-allowed">
           <span>ناموجود</span>
         </button>
       {% elif product.is_variable %}
         <a href="/product/{{ product.id }}{% if product.slug %}-{{ product.slug }}{% endif %}"
-           class="w-full py-2 px-3 border-2 border-black bg-brutalYellow hover:bg-black text-black hover:text-white text-xs font-black flex items-center justify-center gap-1.5 transition-all shadow-[2px_2px_0px_#000]">
+           class="w-full py-2 px-3 border-2 border-[#1DB954] bg-[#1DB954] hover:bg-[#1ED760] text-black text-xs font-black flex items-center justify-center gap-1.5 transition-all shadow-[2px_2px_0px_#000]">
           <i class="ri-sound-module-line text-sm"></i>
-          <span>انتخاب مدل و خرید</span>
+          <span>انتخاب پلن و خرید</span>
         </a>
       {% else %}
         <button type="button"
@@ -131,7 +131,7 @@
                   requires_credentials: {{ 'true' if product.effective_requires_credentials else 'false' }},
                   service_type: '{{ product.service_type or 'SPOTIFY_UPGRADE' }}'
                 })"
-                class="w-full py-2 px-3 border-2 border-black bg-black hover:bg-brutalYellow text-white hover:text-black text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer active:translate-x-0.5 active:translate-y-0.5 shadow-[2px_2px_0px_#000]">
+                class="w-full py-2 px-3 border-2 border-[#1DB954] bg-[#1DB954] hover:bg-[#1ED760] text-black text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer active:translate-x-0.5 active:translate-y-0.5 shadow-[2px_2px_0px_#000]">
           <i class="ri-shopping-cart-2-line text-sm"></i>
           <span>افزودن به سبد خرید</span>
         </button>

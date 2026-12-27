@@ -93,35 +93,22 @@
             <label class="form-label">
               شعار و اسلوگان فروشگاه
             </label>
-            <input type="text" name="store_slogan" value="{{ sf.store_slogan }}" class="form-control" placeholder="مثال: تضمین ۱۰۰٪ اصالت کالا و ارسال سریع">
+            <input type="text" name="store_slogan" value="{{ sf.store_slogan }}" class="form-control" placeholder="مثال: پرمیوم کردن اکانت اسپاتیفای و خرید VPN پرسرعت">
             <small class="form-help">در زیر عنوان یا متاتگ‌های معرفی فروشگاه قرار می‌گیرد.</small>
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+        <div style="display: grid; grid-template-columns: 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
           <div class="form-group">
             <label class="form-label">
-              تلفن تماس پشتیبانی سایت
+              ساعات کاری و پاسخگویی پشتیبانی
             </label>
-            <input type="text" name="store_phone" value="{{ sf.store_phone }}" class="form-control" placeholder="021-12345678" style="direction: ltr; text-align: right;">
-            <small class="form-help">در فوتر سایت، بخش ارتباط با ما و اسکیما استراکچردیتای گوگل درج می‌شود.</small>
-          </div>
-          <div class="form-group">
-            <label class="form-label">
-              ساعات کاری و پاسخگویی
-            </label>
-            <input type="text" name="store_hours" value="{{ sf.store_hours }}" class="form-control" placeholder="شنبه تا پنجشنبه ۹ الی ۲۱ • جمعه‌ها ۱۰ الی ۱۶">
-            <small class="form-help">در فوتر و صفحه ارتباط با ما نمایش داده می‌شود.</small>
+            <input type="text" name="store_hours" value="{{ sf.store_hours }}" class="form-control" placeholder="همه‌روزه ۲۴ ساعته (تحویل آنی VPN • فعالسازی سریع اسپاتیفای)">
+            <small class="form-help">در بخش درباره ما ربات تلگرام و راهنمای سایت نمایش داده می‌شود.</small>
           </div>
         </div>
-
-        <div class="form-group">
-          <label class="form-label">
-            نشانی و آدرس دفتر / انبار مرکزی
-          </label>
-          <input type="text" name="store_address" value="{{ sf.store_address }}" class="form-control" placeholder="تهران، خیابان ولیعصر...">
-          <small class="form-help">در فوتر سایت و متاتگ‌های محلی گوگل درج می‌شود.</small>
-        </div>
+        <input type="hidden" name="store_phone" value="{{ sf.store_phone or '' }}">
+        <input type="hidden" name="store_address" value="{{ sf.store_address or 'سرویس آنلاین تحویل و فعالسازی دیجیتال' }}">
       </div>
 
       <!-- Card 2: Custom Domains & URL Routing -->
@@ -220,7 +207,7 @@
           <label class="form-label">
             تیتر اصلی بزرگ (Hero Title)
           </label>
-          <input type="text" name="hero_title" value="{{ sf.hero_title }}" class="form-control" style="font-size: 1.05rem; font-weight: 700;" placeholder="مثال: بهترین و باکیفیت‌ترین کالاها برای شما" required>
+          <input type="text" name="hero_title" value="{{ sf.hero_title }}" class="form-control" style="font-size: 1.05rem; font-weight: 700;" placeholder="مثال: پرمیوم‌سازی اکانت شخصی اسپاتیفای و VPN پرسرعت" required>
         </div>
 
         <div class="form-group" style="margin-bottom: 1.25rem;">
@@ -294,7 +281,7 @@
           <label class="form-label">
             متن اعلان هدر
           </label>
-          <input type="text" name="announcement_text" value="{{ sf.announcement_text }}" class="form-control" placeholder="مثال: ✨ تضمین ۱۰۰٪ اصالت کالا و ارسال سریع به سراسر کشور">
+          <input type="text" name="announcement_text" value="{{ sf.announcement_text }}" class="form-control" placeholder="مثال: ⚡ تحویل آنی اشتراک VPN • فعالسازی قانونی اسپاتیفای پرمیوم">
           <small class="form-help">این متن در بالاترین نقطه تمامی صفحات با تأکید نمایش داده می‌شود.</small>
         </div>
 
@@ -413,9 +400,9 @@
           </div>
           <div class="form-group">
             <label class="form-label">
-              آیدی پشتیبان تلگرام
+              آیدی ادمین پشتیبانی تلگرام (ربات، مینی‌اپ و سایت)
             </label>
-            <input type="text" name="telegram_support" value="{{ sf.telegram_support }}" class="form-control" placeholder="@support_admin">
+            <input type="text" name="telegram_support" value="{{ sf.telegram_support }}" class="form-control" dir="ltr" style="text-align: left;" placeholder="@SupportAdmin یا 123456789">
           </div>
           <div class="form-group">
             <label class="form-label">
@@ -453,7 +440,7 @@
           </div>
 
           <div style="background: #f8fafc; padding: 1rem; border-radius: 12px; border: 1px solid #cbd5e1;">
-            <div style="font-weight: 800; color: #4f46e5; margin-bottom: 0.5rem;">🚚 ویژگی دوم</div>
+            <div style="font-weight: 800; color: #4f46e5; margin-bottom: 0.5rem;">⚡ ویژگی دوم</div>
             <input type="text" name="feature_2_title" value="{{ sf.feature_2_title }}" class="form-control" style="margin-bottom: 0.5rem; font-weight: 700;" placeholder="عنوان مزیت دوم">
             <textarea name="feature_2_desc" rows="2" class="form-control" placeholder="توضیحات مزیت دوم">{{ sf.feature_2_desc }}</textarea>
           </div>

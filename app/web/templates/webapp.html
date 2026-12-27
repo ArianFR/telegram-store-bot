@@ -22,13 +22,13 @@
         extend: {
           fontFamily: { sans: ['Vazirmatn', 'sans-serif'] },
           colors: {
-            brutalBlack: '#121212',
+            brutalBlack: '#0B0B0B',
             brutalYellow: '#1DB954',
             spotifyGreen: '#1DB954',
             spotifyBright: '#1ED760',
             brutalDark: '#181818',
-            brutalGray: '#F4F5F6',
-            brutalBorder: '#121212'
+            brutalGray: '#1E1E1E',
+            brutalBorder: '#2E2E2E'
           }
         }
       }
@@ -41,12 +41,17 @@
     }
 
     body {
-      background-color: #F4F5F6;
-      color: #121212;
+      background-color: #0B0B0B;
+      color: #FFFFFF;
+      color-scheme: dark;
       font-family: 'Vazirmatn', sans-serif;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       padding-bottom: 96px;
+    }
+
+    input, textarea, select {
+      color-scheme: dark;
     }
 
     .tab-content {
@@ -63,16 +68,18 @@
     }
 
     .brutal-box {
-      border: 2px solid #121212;
-      box-shadow: 4px 4px 0px #121212;
+      background: #181818;
+      border: 2px solid #2E2E2E;
+      box-shadow: 4px 4px 0px #000000;
     }
     .brutal-box-yellow {
-      border: 2px solid #121212;
+      background: #181818;
+      border: 2px solid #1DB954;
       box-shadow: 4px 4px 0px #1DB954;
     }
     .brutal-btn-active:active {
       transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0px #121212 !important;
+      box-shadow: 2px 2px 0px #000000 !important;
     }
 
     .hide-scrollbar::-webkit-scrollbar {
@@ -129,11 +136,11 @@
     <div class="flex items-center gap-2">
       <button onclick="switchTab('wishlist')" class="relative w-9 h-9 bg-[#181818] text-rose-500 border-2 border-white/80 flex items-center justify-center font-bold hover:bg-neutral-800 transition-colors shadow-[2px_2px_0_0_#1DB954]" title="علاقه‌مندی‌ها">
         <i class="ri-heart-3-fill text-base text-rose-500"></i>
-        <span id="header-wishlist-badge" class="hidden absolute -top-2 -right-2 bg-rose-600 text-white text-[9px] font-black w-4 h-4 flex items-center justify-center border border-black">0</span>
+        <span id="header-wishlist-badge" class="hidden absolute -top-2 -right-2 bg-rose-600 text-white text-[9px] font-black w-4 h-4 flex items-center justify-center border border-[#2E2E2E]">0</span>
       </button>
       <button onclick="switchTab('cart')" class="relative w-9 h-9 bg-[#1DB954] text-black border-2 border-black flex items-center justify-center font-bold hover:bg-[#1ED760] transition-colors shadow-[2px_2px_0_0_#fff]">
         <i class="ri-shopping-bag-line text-base"></i>
-        <span id="header-cart-badge" class="hidden absolute -top-2 -right-2 bg-rose-600 text-white text-[9px] font-black w-4 h-4 flex items-center justify-center border border-black">0</span>
+        <span id="header-cart-badge" class="hidden absolute -top-2 -right-2 bg-rose-600 text-white text-[9px] font-black w-4 h-4 flex items-center justify-center border border-[#2E2E2E]">0</span>
       </button>
     </div>
   </header>
@@ -150,14 +157,14 @@
           id="search-input"
           placeholder="جستجوی اشتراک اسپاتیفای، فمیلی، VPN..."
           oninput="handleSearch(this.value)"
-          class="w-full pr-10 pl-4 py-2.5 bg-white border-2 border-black text-xs font-bold placeholder:text-neutral-400 focus:outline-none focus:bg-[#1DB954]/10 shadow-[3px_3px_0_0_#000]"
+          class="w-full pr-10 pl-4 py-2.5 bg-[#181818] border-2 border-[#2E2E2E] text-xs font-bold placeholder:text-neutral-500 focus:outline-none focus:bg-[#1DB954]/10 shadow-[3px_3px_0_0_#000]"
         >
-        <i class="ri-search-line absolute right-3.5 top-1/2 -translate-y-1/2 text-black text-base font-bold"></i>
+        <i class="ri-search-line absolute right-3.5 top-1/2 -translate-y-1/2 text-white text-base font-bold"></i>
       </div>
 
       <!-- Categories Scroll -->
       <div class="flex items-center gap-2 overflow-x-auto pb-3 mb-3 hide-scrollbar" id="category-pills">
-        <button onclick="filterCategory(0)" class="cat-pill active px-4 py-1.5 text-xs font-black whitespace-nowrap bg-[#121212] text-[#1ED760] border-2 border-black shadow-[2px_2px_0_0_#000]">
+        <button onclick="filterCategory(0)" class="cat-pill active px-4 py-1.5 text-xs font-black whitespace-nowrap bg-[#121212] text-[#1ED760] border-2 border-[#2E2E2E] shadow-[2px_2px_0_0_#000]">
           [ همه سرویس‌ها ]
         </button>
       </div>
@@ -179,13 +186,13 @@
     <div id="tab-wishlist" class="tab-content px-4 pt-4">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h2 class="text-2xl font-bold tracking-tight text-black flex items-center gap-2">
+          <h2 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
             <span>علاقه‌مندی‌های من</span>
             <span class="text-rose-500 text-xl">❤️</span>
           </h2>
           <p class="text-xs text-ios-secondaryLabel" id="wishlist-subtitle">کالاهای نشان‌شده برای خرید بعدی</p>
         </div>
-        <span id="wishlist-count-badge" class="text-xs font-bold bg-rose-50 text-rose-600 px-2.5 py-1 rounded-full border border-rose-200">۰ کالا</span>
+        <span id="wishlist-count-badge" class="text-xs font-bold bg-rose-950/60 text-rose-600 px-2.5 py-1 rounded-full border border-rose-200">۰ کالا</span>
       </div>
 
       <!-- Wishlist Grid -->
@@ -196,7 +203,7 @@
       <!-- Wishlist Empty State -->
       <div id="wishlist-empty" class="hidden text-center py-16 px-4 ios-card mt-2">
         <div class="text-5xl mb-3">🤍</div>
-        <h3 class="text-base font-bold text-black mb-1">لیست علاقه‌مندی‌ها خالی است</h3>
+        <h3 class="text-base font-bold text-white mb-1">لیست علاقه‌مندی‌ها خالی است</h3>
         <p class="text-xs text-ios-secondaryLabel mb-6 leading-relaxed">
           با لمس آیکون قلب روی هر کالا، می‌توانید آن را در اینجا ذخیره کنید و در آینده سریع‌تر خرید کنید.
         </p>
@@ -208,8 +215,8 @@
 
     <!-- 2. CART TAB -->
     <div id="tab-cart" class="tab-content px-4 pt-3">
-      <div class="flex items-center justify-between mb-4 border-b-2 border-black pb-2">
-        <h2 class="text-base font-black uppercase text-black">[ سبد خرید شما ]</h2>
+      <div class="flex items-center justify-between mb-4 border-b-2 border-[#2E2E2E] pb-2">
+        <h2 class="text-base font-black uppercase text-white">[ سبد خرید شما ]</h2>
         <button onclick="clearCart()" class="text-xs font-black text-rose-600 hover:underline">حذف همه</button>
       </div>
 
@@ -219,58 +226,58 @@
       </div>
 
       <!-- Order Summary Card -->
-      <div id="cart-summary-box" class="bg-white border-2 border-black p-4 shadow-[4px_4px_0_0_#000] space-y-3 mb-4 hidden">
-        <h3 class="font-black text-xs uppercase border-b-2 border-black pb-1 text-black">فاکتور نهایی اشتراک</h3>
+      <div id="cart-summary-box" class="bg-[#181818] border-2 border-[#2E2E2E] p-4 shadow-[4px_4px_0_0_#000] space-y-3 mb-4 hidden">
+        <h3 class="font-black text-xs uppercase border-b-2 border-[#2E2E2E] pb-1 text-white">فاکتور نهایی اشتراک</h3>
 
         <!-- Digital Delivery Info -->
-        <div class="p-2.5 bg-[#1DB954]/10 border-2 border-black flex items-center justify-between text-xs font-black">
+        <div class="p-2.5 bg-[#1DB954]/10 border-2 border-[#2E2E2E] flex items-center justify-between text-xs font-black">
           <span>⚡ تحویل و فعال‌سازی دیجیتال (ایمیل / اکانت)</span>
           <span class="bg-[#121212] text-[#1ED760] px-2 py-0.5 text-[10px]">رایگان</span>
         </div>
 
         <!-- Coupon Input -->
         <div>
-          <label class="block text-[11px] font-black text-black mb-1.5">کد تخفیف اختصاصی:</label>
+          <label class="block text-[11px] font-black text-white mb-1.5">کد تخفیف اختصاصی:</label>
           <div class="flex gap-2">
-            <input type="text" id="coupon-code" placeholder="ENTER CODE" class="flex-1 px-3 py-2 bg-neutral-100 border-2 border-black text-xs font-mono font-bold focus:outline-none uppercase" dir="ltr">
-            <button onclick="applyCoupon()" class="px-4 py-2 bg-[#121212] text-[#1ED760] text-xs font-black border-2 border-black hover:bg-neutral-800">اعمال</button>
+            <input type="text" id="coupon-code" placeholder="ENTER CODE" class="flex-1 px-3 py-2 bg-[#222222] border-2 border-[#2E2E2E] text-xs font-mono font-bold focus:outline-none uppercase" dir="ltr">
+            <button onclick="applyCoupon()" class="px-4 py-2 bg-[#121212] text-[#1ED760] text-xs font-black border-2 border-[#2E2E2E] hover:bg-neutral-800">اعمال</button>
           </div>
           <p id="coupon-status" class="text-[11px] mt-1 hidden"></p>
         </div>
 
-        <div class="border-t-2 border-black pt-3 space-y-1 text-xs font-bold">
-          <div class="flex justify-between text-neutral-600">
+        <div class="border-t-2 border-[#2E2E2E] pt-3 space-y-1 text-xs font-bold">
+          <div class="flex justify-between text-neutral-300">
             <span>مجموع اقلام:</span>
             <span id="summary-subtotal">۰ تومان</span>
           </div>
-          <div class="flex justify-between text-emerald-700">
+          <div class="flex justify-between text-[#1ED760]">
             <span>تحویل دیجیتال:</span>
             <span id="summary-shipping">رایگان (آنی)</span>
           </div>
-          <div id="summary-discount-row" class="flex justify-between text-emerald-700 hidden">
+          <div id="summary-discount-row" class="flex justify-between text-[#1ED760] hidden">
             <span>کسر تخفیف:</span>
             <span id="summary-discount">۰- تومان</span>
           </div>
-          <div class="flex justify-between text-sm font-black text-black pt-2 border-t-2 border-black">
+          <div class="flex justify-between text-sm font-black text-white pt-2 border-t-2 border-[#2E2E2E]">
             <span>مبلغ نهایی:</span>
             <span id="summary-total" class="bg-[#1DB954] text-black px-2 py-0.5 border border-black">۰ تومان</span>
           </div>
         </div>
 
-        <button onclick="openCheckout()" class="w-full py-3.5 bg-[#121212] hover:bg-neutral-800 text-[#1ED760] text-xs font-black uppercase transition-all shadow-[4px_4px_0_0_#1DB954] border-2 border-black flex items-center justify-center gap-2">
+        <button onclick="openCheckout()" class="w-full py-3.5 bg-[#121212] hover:bg-neutral-800 text-[#1ED760] text-xs font-black uppercase transition-all shadow-[4px_4px_0_0_#1DB954] border-2 border-[#2E2E2E] flex items-center justify-center gap-2">
           <span>ادامه و ثبت اطلاعات اکانت</span>
           <i class="ri-arrow-left-line"></i>
         </button>
       </div>
 
       <!-- Empty Cart State -->
-      <div id="empty-cart" class="text-center py-16 px-4 bg-white border-2 border-black shadow-[4px_4px_0_0_#000]">
+      <div id="empty-cart" class="text-center py-16 px-4 bg-[#181818] border-2 border-[#2E2E2E] shadow-[4px_4px_0_0_#000]">
         <div class="w-14 h-14 bg-[#1DB954] border-2 border-black flex items-center justify-center text-black text-2xl mx-auto mb-3 font-black">
           🎧
         </div>
         <h3 class="font-black text-sm uppercase mb-1">سبد خرید شما خالی است</h3>
-        <p class="text-xs text-neutral-500 mb-4 font-bold">پلن‌های اسپاتیفای پرمیوم (فمیلی / فردی) و اکانت VPN پرسرعت را انتخاب کنید.</p>
-        <button onclick="switchTab('shop')" class="px-6 py-2.5 bg-[#121212] text-[#1ED760] text-xs font-black uppercase border-2 border-black shadow-[2px_2px_0_0_#1DB954]">
+        <p class="text-xs text-neutral-400 mb-4 font-bold">پلن‌های اسپاتیفای پرمیوم (فمیلی / فردی) و اکانت VPN پرسرعت را انتخاب کنید.</p>
+        <button onclick="switchTab('shop')" class="px-6 py-2.5 bg-[#121212] text-[#1ED760] text-xs font-black uppercase border-2 border-[#2E2E2E] shadow-[2px_2px_0_0_#1DB954]">
           مشاهده سرویس‌های فروشگاه
         </button>
       </div>
@@ -278,7 +285,7 @@
 
     <!-- 3. ORDERS & SUBSCRIPTIONS TAB -->
     <div id="tab-orders" class="tab-content px-4 pt-3">
-      <h2 class="text-base font-black uppercase text-black mb-3 border-b-2 border-black pb-2">[ اشتراک‌ها و سفارش‌های من ]</h2>
+      <h2 class="text-base font-black uppercase text-white mb-3 border-b-2 border-[#2E2E2E] pb-2">[ اشتراک‌ها و سفارش‌های من ]</h2>
       <div id="subscriptions-list" class="space-y-3 mb-4"></div>
       <div id="orders-list" class="space-y-3">
         <!-- Injected via JS -->
@@ -287,29 +294,29 @@
 
     <!-- 4. TICKETS & SUPPORT TAB -->
     <div id="tab-tickets" class="tab-content px-4 pt-3">
-      <div class="flex items-center justify-between mb-3 border-b-2 border-black pb-2">
+      <div class="flex items-center justify-between mb-3 border-b-2 border-[#2E2E2E] pb-2">
         <div>
-          <h2 class="text-base font-black uppercase text-black">[ پشتیبانی و تیکت‌ها ]</h2>
-          <p class="text-[11px] font-bold text-neutral-500">ارسال سوال، پیگیری سفارشات و گفتگوی آنلاین</p>
+          <h2 class="text-base font-black uppercase text-white">[ پشتیبانی و تیکت‌ها ]</h2>
+          <p class="text-[11px] font-bold text-neutral-400">ارسال سوال، پیگیری سفارشات و گفتگوی آنلاین</p>
         </div>
-        <button onclick="openNewTicketModal()" class="px-3 py-1.5 bg-[#121212] text-[#1ED760] text-xs font-black border-2 border-black flex items-center gap-1 shadow-[2px_2px_0_0_#1DB954] active:translate-x-0.5 active:translate-y-0.5">
+        <button onclick="openNewTicketModal()" class="px-3 py-1.5 bg-[#121212] text-[#1ED760] text-xs font-black border-2 border-[#2E2E2E] flex items-center gap-1 shadow-[2px_2px_0_0_#1DB954] active:translate-x-0.5 active:translate-y-0.5">
           <i class="ri-add-line text-sm"></i>
           <span>تیکت جدید</span>
         </button>
       </div>
 
       <!-- Quick Telegram Option Card -->
-      <div class="bg-white border-2 border-black p-4 mb-4 shadow-[4px_4px_0_0_#000] flex items-center justify-between gap-3">
+      <div class="bg-[#181818] border-2 border-[#2E2E2E] p-4 mb-4 shadow-[4px_4px_0_0_#000] flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 bg-[#1DB954] border-2 border-black text-black flex items-center justify-center text-xl shrink-0 font-black">
             <i class="ri-telegram-fill"></i>
           </div>
           <div>
-            <div class="font-black text-xs text-black uppercase">HOTLINE // پشتیبانی اسپاتی‌بای</div>
-            <div class="text-[11px] font-bold text-neutral-600">گفتگوی مستقیم با ادمین تلگرام</div>
+            <div class="font-black text-xs text-white uppercase">HOTLINE // پشتیبانی اسپاتی‌بای</div>
+            <div class="text-[11px] font-bold text-neutral-400" id="support-handle-label">{% if telegram_support %}ارتباط مستقیم: {{ telegram_support }}{% else %}گفتگوی مستقیم با ادمین تلگرام{% endif %}</div>
           </div>
         </div>
-        <button onclick="openTelegramSupport()" class="px-3 py-1.5 bg-[#121212] text-[#1ED760] font-black text-xs border-2 border-black shadow-[2px_2px_0_0_#1DB954] shrink-0">
+        <button onclick="openTelegramSupport()" class="px-3 py-1.5 bg-[#121212] text-[#1ED760] font-black text-xs border-2 border-[#2E2E2E] shadow-[2px_2px_0_0_#1DB954] shrink-0">
           پیام به تلگرام
         </button>
       </div>
@@ -317,34 +324,34 @@
       <!-- User Tickets List Container -->
       <div class="space-y-3 mb-6">
         <div class="flex items-center justify-between px-1">
-          <span class="text-xs font-black uppercase text-black">[ لیست تیکت‌های شما ]</span>
-          <button onclick="fetchUserTickets()" class="text-xs font-black text-black hover:text-neutral-700 flex items-center gap-1">
+          <span class="text-xs font-black uppercase text-white">[ لیست تیکت‌های شما ]</span>
+          <button onclick="fetchUserTickets()" class="text-xs font-black text-white hover:text-neutral-700 flex items-center gap-1">
             <i class="ri-refresh-line"></i>
             <span>بروزرسانی</span>
           </button>
         </div>
         <div id="tickets-list-container" class="space-y-2.5">
-          <div class="bg-white border-2 border-black p-6 text-center text-xs font-bold text-neutral-600 shadow-[3px_3px_0_0_#000]">
+          <div class="bg-[#181818] border-2 border-[#2E2E2E] p-6 text-center text-xs font-bold text-neutral-300 shadow-[3px_3px_0_0_#000]">
             در حال بارگذاری تیکت‌ها...
           </div>
         </div>
       </div>
 
       <!-- Guarantees -->
-      <div class="bg-white border-2 border-black p-4 space-y-3 shadow-[4px_4px_0_0_#000] mb-4">
-        <h4 class="font-black text-xs uppercase mb-2 border-b-2 border-black pb-1">[ تضمین‌های اسپاتی‌بای ]</h4>
+      <div class="bg-[#181818] border-2 border-[#2E2E2E] p-4 space-y-3 shadow-[4px_4px_0_0_#000] mb-4">
+        <h4 class="font-black text-xs uppercase mb-2 border-b-2 border-[#2E2E2E] pb-1">[ تضمین‌های اسپاتی‌بای ]</h4>
         <div class="flex items-start gap-3 py-1">
           <i class="ri-shield-check-fill text-[#1DB954] text-xl shrink-0"></i>
           <div>
-            <div class="text-xs font-black text-black">تضمین ۱۰۰٪ فعال‌سازی قانونی و بدون قطعی</div>
-            <div class="text-[11px] font-bold text-neutral-600">تمامی اشتراک‌های اسپاتیفای به صورت قانونی و با گارانتی کامل مدت اعتبار فعال می‌شوند.</div>
+            <div class="text-xs font-black text-white">تضمین ۱۰۰٪ فعال‌سازی قانونی و بدون قطعی</div>
+            <div class="text-[11px] font-bold text-neutral-300">تمامی اشتراک‌های اسپاتیفای به صورت قانونی و با گارانتی کامل مدت اعتبار فعال می‌شوند.</div>
           </div>
         </div>
-        <div class="flex items-start gap-3 py-1 border-t-2 border-black">
+        <div class="flex items-start gap-3 py-1 border-t-2 border-[#2E2E2E]">
           <i class="ri-lock-password-fill text-[#1DB954] text-xl shrink-0"></i>
           <div>
-            <div class="text-xs font-black text-black">نگهداری امن و تحویل دیجیتال سریع</div>
-            <div class="text-[11px] font-bold text-neutral-600">اطلاعات اکانت شما رمزنگاری می‌شود و کانفیگ‌های VPN پس از تایید به صورت خودکار ارسال می‌گردند.</div>
+            <div class="text-xs font-black text-white">نگهداری امن و تحویل دیجیتال سریع</div>
+            <div class="text-[11px] font-bold text-neutral-300">اطلاعات اکانت شما رمزنگاری می‌شود و کانفیگ‌های VPN پس از تایید به صورت خودکار ارسال می‌گردند.</div>
           </div>
         </div>
       </div>
@@ -352,72 +359,72 @@
 
     <!-- 5. PROFILE TAB -->
     <div id="tab-profile" class="tab-content px-4 pt-3">
-      <div class="flex items-center justify-between mb-3 border-b-2 border-black pb-2">
+      <div class="flex items-center justify-between mb-3 border-b-2 border-[#2E2E2E] pb-2">
         <div>
-          <h2 class="text-base font-black uppercase text-black">[ حساب کاربری ]</h2>
-          <p class="text-[11px] font-bold text-neutral-500">مدیریت ایمیل اسپاتیفای، اشتراک و کیف پول</p>
+          <h2 class="text-base font-black uppercase text-white">[ حساب کاربری ]</h2>
+          <p class="text-[11px] font-bold text-neutral-400">مدیریت ایمیل اسپاتیفای، اشتراک و کیف پول</p>
         </div>
       </div>
 
       <!-- User Header Card -->
-      <div class="bg-white border-2 border-black p-4 mb-4 shadow-[4px_4px_0_0_#000]">
+      <div class="bg-[#181818] border-2 border-[#2E2E2E] p-4 mb-4 shadow-[4px_4px_0_0_#000]">
         <div class="flex items-center gap-3.5">
           <div class="w-12 h-12 bg-[#1DB954] border-2 border-black text-black flex items-center justify-center text-2xl font-black shrink-0">
             <i class="ri-user-3-fill"></i>
           </div>
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="profile-display-name" class="font-black text-sm text-black truncate">کاربر گرامی</h3>
-              <span id="profile-display-role" class="text-[10px] bg-[#121212] text-[#1ED760] px-2 py-0.5 border border-black font-black uppercase shrink-0">مشتری</span>
+              <h3 id="profile-display-name" class="font-black text-sm text-white truncate">کاربر گرامی</h3>
+              <span id="profile-display-role" class="text-[10px] bg-[#121212] text-[#1ED760] px-2 py-0.5 border border-[#2E2E2E] font-black uppercase shrink-0">مشتری</span>
               <span id="profile-family-badge" class="hidden text-[10px] bg-[#1DB954] text-black px-2 py-0.5 border border-black font-black shrink-0"></span>
             </div>
-            <div id="profile-display-tg" class="text-xs text-neutral-600 font-bold truncate mt-0.5" dir="ltr" style="text-align: right;"></div>
+            <div id="profile-display-tg" class="text-xs text-neutral-300 font-bold truncate mt-0.5" dir="ltr" style="text-align: right;"></div>
           </div>
         </div>
       </div>
 
       <!-- Financial & Loyalty Card -->
       <div class="grid grid-cols-2 gap-3 mb-4">
-        <div class="bg-white border-2 border-black p-3.5 shadow-[4px_4px_0_0_#000]">
-          <div class="text-[11px] font-black text-neutral-500 uppercase mb-1">کیف پول</div>
-          <div id="profile-wallet-balance" class="text-base font-black text-black">۰ تومان</div>
-          <div class="text-[10px] font-bold text-neutral-500 mt-1">کسر خودکار در تسویه</div>
+        <div class="bg-[#181818] border-2 border-[#2E2E2E] p-3.5 shadow-[4px_4px_0_0_#000]">
+          <div class="text-[11px] font-black text-neutral-400 uppercase mb-1">کیف پول</div>
+          <div id="profile-wallet-balance" class="text-base font-black text-white">۰ تومان</div>
+          <div class="text-[10px] font-bold text-neutral-400 mt-1">کسر خودکار در تسویه</div>
         </div>
-        <div class="bg-white border-2 border-black p-3.5 shadow-[4px_4px_0_0_#1DB954]">
-          <div class="text-[11px] font-black text-neutral-500 uppercase mb-1">باشگاه مشتریان</div>
-          <div id="profile-points-balance" class="text-base font-black text-black">۰ امتیاز</div>
-          <button onclick="redeemLoyaltyPoints()" class="mt-1 text-[10px] bg-[#121212] text-[#1ED760] px-2 py-0.5 border border-black font-black uppercase hover:bg-neutral-800 block">
+        <div class="bg-[#181818] border-2 border-[#2E2E2E] p-3.5 shadow-[4px_4px_0_0_#1DB954]">
+          <div class="text-[11px] font-black text-neutral-400 uppercase mb-1">باشگاه مشتریان</div>
+          <div id="profile-points-balance" class="text-base font-black text-white">۰ امتیاز</div>
+          <button onclick="redeemLoyaltyPoints()" class="mt-1 text-[10px] bg-[#121212] text-[#1ED760] px-2 py-0.5 border border-[#2E2E2E] font-black uppercase hover:bg-neutral-800 block">
             تبدیل به کیف پول ⚡
           </button>
         </div>
       </div>
 
       <!-- Contact & Spotify Details Form Card -->
-      <div class="bg-white border-2 border-black p-4 mb-6 shadow-[4px_4px_0_0_#000]">
-        <h3 class="font-black text-xs uppercase text-black mb-1">[ مشخصات حساب و ایمیل اسپاتیفای ]</h3>
-        <p class="text-[11px] font-bold text-neutral-500 mb-3">این ایمیل به صورت پیش‌فرض برای تمدید و آپگریدهای بعدی استفاده می‌شود.</p>
+      <div class="bg-[#181818] border-2 border-[#2E2E2E] p-4 mb-6 shadow-[4px_4px_0_0_#000]">
+        <h3 class="font-black text-xs uppercase text-white mb-1">[ مشخصات حساب و ایمیل اسپاتیفای ]</h3>
+        <p class="text-[11px] font-bold text-neutral-400 mb-3">این ایمیل به صورت پیش‌فرض برای تمدید و آپگریدهای بعدی استفاده می‌شود.</p>
 
         <form id="profile-form" onsubmit="saveUserProfile(event)" class="space-y-3">
           <div>
-            <label class="block text-xs font-black text-black mb-1">نام و نام خانوادگی *</label>
+            <label class="block text-xs font-black text-white mb-1">نام و نام خانوادگی *</label>
             <input type="text" id="profile-full-name" required placeholder="مثال: علی رضایی"
-                   class="w-full px-3.5 py-2.5 bg-neutral-100 border-2 border-black text-xs font-bold focus:outline-none focus:bg-white">
+                   class="w-full px-3.5 py-2.5 bg-[#222222] border-2 border-[#2E2E2E] text-xs font-bold focus:outline-none focus:bg-[#222222]">
           </div>
 
           <div>
-            <label class="block text-xs font-black text-black mb-1">شماره تلفن همراه *</label>
+            <label class="block text-xs font-black text-white mb-1">شماره تلفن همراه *</label>
             <input type="tel" id="profile-phone" required placeholder="مثال: 09123456789" dir="ltr" style="text-align: right;"
-                   class="w-full px-3.5 py-2.5 bg-neutral-100 border-2 border-black text-xs font-bold focus:outline-none focus:bg-white">
+                   class="w-full px-3.5 py-2.5 bg-[#222222] border-2 border-[#2E2E2E] text-xs font-bold focus:outline-none focus:bg-[#222222]">
           </div>
 
           <div>
-            <label class="block text-xs font-black text-black mb-1">ایمیل پیش‌فرض اکانت اسپاتیفای (اختیاری)</label>
+            <label class="block text-xs font-black text-white mb-1">ایمیل پیش‌فرض اکانت اسپاتیفای (اختیاری)</label>
             <input type="email" id="profile-spotify-email" placeholder="example@gmail.com" dir="ltr" style="text-align: left;"
-                   class="w-full px-3.5 py-2.5 bg-neutral-100 border-2 border-black text-xs font-mono font-bold focus:outline-none focus:bg-white">
+                   class="w-full px-3.5 py-2.5 bg-[#222222] border-2 border-[#2E2E2E] text-xs font-mono font-bold focus:outline-none focus:bg-[#222222]">
           </div>
 
           <div class="pt-1">
-            <button type="submit" id="btn-save-profile" class="w-full py-3 bg-[#121212] text-[#1ED760] font-black text-xs border-2 border-black shadow-[4px_4px_0_0_#1DB954] flex items-center justify-center gap-2 hover:bg-neutral-800">
+            <button type="submit" id="btn-save-profile" class="w-full py-3 bg-[#121212] text-[#1ED760] font-black text-xs border-2 border-[#2E2E2E] shadow-[4px_4px_0_0_#1DB954] flex items-center justify-center gap-2 hover:bg-neutral-800">
               <i class="ri-save-line text-sm"></i>
               <span>ذخیره و بروزرسانی مشخصات</span>
             </button>
@@ -431,13 +438,13 @@
 
   <!-- CHECKOUT MODAL -->
   <div id="checkout-modal" class="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="w-full max-w-lg bg-white border-2 border-black p-5 max-h-[90vh] overflow-y-auto space-y-4 shadow-[8px_8px_0_0_#1DB954]">
-      <div class="flex items-center justify-between pb-2 border-b-2 border-black">
+    <div class="w-full max-w-lg bg-[#181818] border-2 border-[#2E2E2E] p-5 max-h-[90vh] overflow-y-auto space-y-4 shadow-[8px_8px_0_0_#1DB954]">
+      <div class="flex items-center justify-between pb-2 border-b-2 border-[#2E2E2E]">
         <div>
           <h3 class="font-black text-sm uppercase">[ ثبت اطلاعات اشتراک و پرداخت ]</h3>
-          <p class="text-[11px] font-bold text-neutral-500">تحویل دیجیتال و آنی در پنل و تلگرام</p>
+          <p class="text-[11px] font-bold text-neutral-400">تحویل دیجیتال و آنی در پنل و تلگرام</p>
         </div>
-        <button onclick="closeCheckout()" class="w-8 h-8 bg-black text-white font-black flex items-center justify-center border-2 border-black">
+        <button onclick="closeCheckout()" class="w-8 h-8 bg-black text-white font-black flex items-center justify-center border-2 border-[#2E2E2E]">
           ✕
         </button>
       </div>
@@ -445,16 +452,16 @@
       <form id="checkout-form" onsubmit="submitOrder(event)" class="space-y-3">
         <div>
           <label class="block text-xs font-black mb-1">نام و نام خانوادگی *</label>
-          <input type="text" id="cust-name" required placeholder="نام و نام خانوادگی" class="w-full px-3 py-2 bg-neutral-100 border-2 border-black text-xs font-bold focus:outline-none focus:bg-white">
+          <input type="text" id="cust-name" required placeholder="نام و نام خانوادگی" class="w-full px-3 py-2 bg-[#222222] border-2 border-[#2E2E2E] text-xs font-bold focus:outline-none focus:bg-[#222222]">
         </div>
 
         <div>
           <label class="block text-xs font-black mb-1">شماره همراه جهت پشتیبانی سفارش *</label>
-          <input type="tel" id="cust-phone" required placeholder="09120000000" dir="ltr" style="text-align: right;" class="w-full px-3 py-2 bg-neutral-100 border-2 border-black text-xs font-bold focus:outline-none focus:bg-white">
+          <input type="tel" id="cust-phone" required placeholder="09120000000" dir="ltr" style="text-align: right;" class="w-full px-3 py-2 bg-[#222222] border-2 border-[#2E2E2E] text-xs font-bold focus:outline-none focus:bg-[#222222]">
         </div>
 
         <!-- Spotify Credentials Collection Box (Shown dynamically when cart needs Spotify credentials) -->
-        <div id="webapp-spotify-creds-box" class="p-3.5 bg-[#121212] text-white border-2 border-black shadow-[4px_4px_0_0_#1DB954] space-y-2.5 hidden">
+        <div id="webapp-spotify-creds-box" class="p-3.5 bg-[#121212] text-white border-2 border-[#2E2E2E] shadow-[4px_4px_0_0_#1DB954] space-y-2.5 hidden">
           <div class="flex items-center justify-between border-b border-white/20 pb-1.5">
             <span class="font-black text-xs text-[#1ED760]">🎧 اطلاعات اکانت اسپاتیفای (الزامی)</span>
             <span class="text-[10px] bg-[#1DB954] text-black px-1.5 py-0.5 font-black">Fernet Encrypted</span>
@@ -474,18 +481,18 @@
           <div>
             <label class="block text-[11px] font-bold text-neutral-300 mb-1">ایمیل یا نام کاربری اسپاتیفای *</label>
             <input type="text" id="cust-spotify-email" dir="ltr" placeholder="your-email@gmail.com"
-                   class="w-full px-3 py-2 bg-white text-black border-2 border-black text-xs font-mono font-bold focus:outline-none">
+                   class="w-full px-3 py-2 bg-[#181818] text-white border-2 border-[#2E2E2E] text-xs font-mono font-bold focus:outline-none">
           </div>
 
           <div>
             <label id="lbl-spotify-pwd" class="block text-[11px] font-bold text-neutral-300 mb-1">رمز عبور فعلی اسپاتیفای *</label>
             <input type="password" id="cust-spotify-password" dir="ltr" placeholder="••••••••"
-                   class="w-full px-3 py-2 bg-white text-black border-2 border-black text-xs font-mono font-bold focus:outline-none">
+                   class="w-full px-3 py-2 bg-[#181818] text-white border-2 border-[#2E2E2E] text-xs font-mono font-bold focus:outline-none">
           </div>
 
           <div>
             <label class="block text-[11px] font-bold text-neutral-300 mb-1">ترجیح ریجن (اختیاری)</label>
-            <select id="cust-spotify-region" class="w-full px-3 py-2 bg-white text-black border-2 border-black text-xs font-bold focus:outline-none">
+            <select id="cust-spotify-region" class="w-full px-3 py-2 bg-[#181818] text-white border-2 border-[#2E2E2E] text-xs font-bold focus:outline-none">
               <option value="">پیشنهاد سیستم (بهترین دسترسی)</option>
               <option value="TR">ترکیه (TR)</option>
               <option value="IN">هند (IN)</option>
@@ -499,13 +506,13 @@
           </p>
         </div>
 
-        <div id="webapp-vpn-auto-box" class="p-3 bg-[#1DB954]/15 border-2 border-black text-xs font-bold text-black hidden">
+        <div id="webapp-vpn-auto-box" class="p-3 bg-[#1DB954]/15 border-2 border-[#2E2E2E] text-xs font-bold text-white hidden">
           ⚡ این سفارش بدون نیاز به رمز اکانت و به صورت دیجیتال/خودکار تحویل می‌شود.
         </div>
 
         <div>
           <label class="block text-xs font-black mb-1">توضیحات یا یادداشت سفارش (اختیاری)</label>
-          <input type="text" id="cust-notes" placeholder="مثلاً: لطفاً روی ایمیل فعلی تمدید شود" class="w-full px-3 py-2 bg-neutral-100 border-2 border-black text-xs font-bold focus:outline-none focus:bg-white">
+          <input type="text" id="cust-notes" placeholder="مثلاً: لطفاً روی ایمیل فعلی تمدید شود" class="w-full px-3 py-2 bg-[#222222] border-2 border-[#2E2E2E] text-xs font-bold focus:outline-none focus:bg-[#222222]">
         </div>
 
         <div class="space-y-2">
@@ -513,14 +520,14 @@
             <span>💳 پرداخت کارت به کارت / کیف پول</span>
             <span class="text-[10px] bg-black text-[#1ED760] px-1.5 py-0.5">فعال</span>
           </div>
-          <label class="flex items-center justify-between p-2.5 bg-neutral-100 border-2 border-black text-xs font-bold cursor-pointer">
+          <label class="flex items-center justify-between p-2.5 bg-[#222222] border-2 border-[#2E2E2E] text-xs font-bold cursor-pointer">
             <span>استفاده از موجودی کیف پول (<span id="checkout-wallet-hint">۰ تومان</span>)</span>
             <input type="checkbox" id="cust-use-wallet" class="accent-[#1DB954] w-4 h-4">
           </label>
         </div>
 
         <div class="pt-2">
-          <button type="submit" id="btn-submit-order" class="w-full py-3.5 bg-[#121212] text-[#1ED760] font-black text-xs uppercase border-2 border-black shadow-[4px_4px_0_0_#1DB954] hover:bg-neutral-800">
+          <button type="submit" id="btn-submit-order" class="w-full py-3.5 bg-[#121212] text-[#1ED760] font-black text-xs uppercase border-2 border-[#2E2E2E] shadow-[4px_4px_0_0_#1DB954] hover:bg-neutral-800">
             تایید نهایی و صدور فاکتور
           </button>
         </div>
@@ -530,38 +537,38 @@
 
   <!-- PAYMENT & RECEIPT MODAL -->
   <div id="payment-modal" class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 hidden">
-    <div class="w-full max-w-sm bg-white border-2 border-black p-5 space-y-4 shadow-[8px_8px_0_0_#1DB954] max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-2 border-b-2 border-black">
+    <div class="w-full max-w-sm bg-[#181818] border-2 border-[#2E2E2E] p-5 space-y-4 shadow-[8px_8px_0_0_#1DB954] max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-2 border-b-2 border-[#2E2E2E]">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 bg-[#1DB954] border border-black inline-block"></span>
           <h3 class="text-sm font-black uppercase tracking-wide">اطلاعات واریز و ثبت فیش</h3>
         </div>
-        <button onclick="closePaymentModal()" class="w-7 h-7 bg-black text-white font-black text-xs flex items-center justify-center border border-black hover:bg-neutral-800">✕</button>
+        <button onclick="closePaymentModal()" class="w-7 h-7 bg-black text-white font-black text-xs flex items-center justify-center border border-[#2E2E2E] hover:bg-neutral-800">✕</button>
       </div>
 
       <div class="bg-[#1DB954] border-2 border-black p-3 space-y-1.5">
         <div class="flex items-center justify-between text-xs font-bold">
           <span>شماره فاکتور:</span>
-          <span id="pay-order-number" class="font-mono font-black text-black">---</span>
+          <span id="pay-order-number" class="font-mono font-black text-white">---</span>
         </div>
         <div class="flex items-center justify-between text-xs font-bold">
           <span>مبلغ قابل پرداخت:</span>
-          <span id="pay-order-amount" class="text-sm font-black text-black">---</span>
+          <span id="pay-order-amount" class="text-sm font-black text-white">---</span>
         </div>
       </div>
 
-      <div id="pay-card-section" class="border-2 border-black p-3 space-y-2 bg-neutral-50">
-        <div class="text-[11px] font-black text-neutral-700 flex justify-between items-center">
+      <div id="pay-card-section" class="border-2 border-[#2E2E2E] p-3 space-y-2 bg-[#121212]">
+        <div class="text-[11px] font-black text-neutral-200 flex justify-between items-center">
           <span id="pay-bank-name">بانک مقصد</span>
-          <span id="pay-holder-name" class="font-bold text-black"></span>
+          <span id="pay-holder-name" class="font-bold text-white"></span>
         </div>
-        <div class="flex items-center justify-between bg-white border-2 border-black p-2 font-mono font-black text-xs text-black">
+        <div class="flex items-center justify-between bg-[#181818] border-2 border-[#2E2E2E] p-2 font-mono font-black text-xs text-white">
           <span id="pay-card-number" dir="ltr" class="tracking-wider">---- ---- ---- ----</span>
-          <button type="button" onclick="copyCardNumber()" class="px-2.5 py-1 bg-black text-[#1DB954] text-[10px] font-black border border-black hover:bg-neutral-800">
+          <button type="button" onclick="copyCardNumber()" class="px-2.5 py-1 bg-black text-[#1DB954] text-[10px] font-black border border-[#2E2E2E] hover:bg-neutral-800">
             کپی
           </button>
         </div>
-        <p class="text-[10px] text-neutral-500 font-bold leading-relaxed">
+        <p class="text-[10px] text-neutral-400 font-bold leading-relaxed">
           لطفاً دقیقاً مبلغ بالا را به شماره کارت اعلام شده انتقال داده و تصویر فیش یا رسید واریز را در کادر زیر بارگذاری نمایید.
         </p>
       </div>
@@ -570,12 +577,12 @@
         <input type="hidden" id="receipt-order-id" value="">
         <div>
           <label class="block text-xs font-black mb-1">بارگذاری تصویر فیش یا اسکرین‌شات *</label>
-          <input type="file" id="receipt-file" accept="image/*" required class="w-full text-xs font-bold file:mr-2 file:py-1.5 file:px-3 file:border-2 file:border-black file:bg-[#1DB954] file:text-black file:font-black text-neutral-700 border-2 border-black p-1 bg-white">
+          <input type="file" id="receipt-file" accept="image/*" required class="w-full text-xs font-bold file:mr-2 file:py-1.5 file:px-3 file:border-2 file:border-black file:bg-[#1DB954] file:text-black file:font-black text-neutral-200 border-2 border-[#2E2E2E] p-1 bg-[#181818]">
         </div>
 
         <div id="receipt-upload-status" class="hidden text-xs font-black text-center py-1"></div>
 
-        <button type="submit" id="btn-submit-receipt" class="w-full py-3 bg-black text-[#1DB954] font-black text-xs uppercase border-2 border-black shadow-[4px_4px_0_0_#1DB954] hover:bg-neutral-800 flex items-center justify-center gap-1.5">
+        <button type="submit" id="btn-submit-receipt" class="w-full py-3 bg-black text-[#1DB954] font-black text-xs uppercase border-2 border-[#2E2E2E] shadow-[4px_4px_0_0_#1DB954] hover:bg-neutral-800 flex items-center justify-center gap-1.5">
           <span>ارسال فیش و تایید نهایی</span>
         </button>
       </form>
@@ -584,20 +591,20 @@
 
   <!-- PRODUCT DETAIL MODAL -->
   <div id="product-modal" class="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="w-full max-w-lg bg-white border-2 border-black p-5 max-h-[90vh] overflow-y-auto space-y-4 shadow-[8px_8px_0_0_#1DB954]">
-      <div class="flex items-center justify-between pb-2 border-b-2 border-black">
+    <div class="w-full max-w-lg bg-[#181818] border-2 border-[#2E2E2E] p-5 max-h-[90vh] overflow-y-auto space-y-4 shadow-[8px_8px_0_0_#1DB954]">
+      <div class="flex items-center justify-between pb-2 border-b-2 border-[#2E2E2E]">
         <span id="modal-brand" class="text-xs font-black uppercase bg-[#1DB954] px-2 py-0.5 border border-black">BRAND</span>
         <div class="flex items-center gap-2">
-          <button id="modal-wish-btn" class="w-8 h-8 bg-white text-rose-600 border-2 border-black font-black flex items-center justify-center active:scale-90 transition-transform" title="علاقه‌مندی">
+          <button id="modal-wish-btn" class="w-8 h-8 bg-[#181818] text-rose-600 border-2 border-[#2E2E2E] font-black flex items-center justify-center active:scale-90 transition-transform" title="علاقه‌مندی">
             <i id="modal-wish-icon" class="ri-heart-3-line text-base"></i>
           </button>
-          <button onclick="closeProductModal()" class="w-8 h-8 bg-black text-white font-black flex items-center justify-center border-2 border-black">
+          <button onclick="closeProductModal()" class="w-8 h-8 bg-black text-white font-black flex items-center justify-center border-2 border-[#2E2E2E]">
             ✕
           </button>
         </div>
       </div>
 
-      <div class="w-full aspect-square border-2 border-black bg-neutral-100 overflow-hidden relative p-4 flex items-center justify-center">
+      <div class="w-full aspect-square border-2 border-[#2E2E2E] bg-[#222222] overflow-hidden relative p-4 flex items-center justify-center">
         <img id="modal-img" src="" alt="Product" class="w-full h-full object-contain">
       </div>
 
@@ -606,21 +613,21 @@
         <div class="flex items-baseline gap-2 mb-2.5">
           <div id="modal-price" class="text-base font-black bg-[#1DB954] inline-block px-2 py-0.5 border border-black"></div>
           <div id="modal-old-price" class="text-xs line-through text-neutral-400 font-bold hidden"></div>
-          <span id="modal-discount-badge" class="bg-red-500 text-white text-[10px] font-black px-1.5 py-0.5 border border-black hidden"></span>
+          <span id="modal-discount-badge" class="bg-red-500 text-white text-[10px] font-black px-1.5 py-0.5 border border-[#2E2E2E] hidden"></span>
         </div>
-        <p id="modal-desc" class="text-xs text-neutral-600 leading-relaxed font-bold"></p>
+        <p id="modal-desc" class="text-xs text-neutral-300 leading-relaxed font-bold"></p>
       </div>
 
-      <div id="modal-launch-banner" class="hidden p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs">
+      <div id="modal-launch-banner" class="hidden p-3 rounded-xl bg-indigo-950/60 border border-indigo-200 text-indigo-300 text-xs">
         <div class="flex items-center gap-2 font-bold mb-1">
           <i class="ri-timer-line text-base text-indigo-600"></i>
           <span>شمارنده شروع فروش کالا</span>
         </div>
-        <div id="modal-launch-timer-text" class="text-[11px] text-indigo-700 font-medium"></div>
+        <div id="modal-launch-timer-text" class="text-[11px] text-indigo-300 font-medium"></div>
       </div>
 
       <div class="pt-2">
-        <button id="modal-add-btn" onclick="" class="w-full py-3.5 bg-black text-[#1DB954] font-black text-xs uppercase border-2 border-black shadow-[4px_4px_0_0_#1DB954] hover:bg-neutral-800 flex items-center justify-center gap-2">
+        <button id="modal-add-btn" onclick="" class="w-full py-3.5 bg-black text-[#1DB954] font-black text-xs uppercase border-2 border-[#2E2E2E] shadow-[4px_4px_0_0_#1DB954] hover:bg-neutral-800 flex items-center justify-center gap-2">
           <i class="ri-shopping-bag-line"></i>
           <span>افزودن به سبد خرید</span>
         </button>
@@ -630,37 +637,37 @@
 
   <!-- TICKET: NEW TICKET MODAL -->
   <div id="new-ticket-modal" class="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="w-full max-w-lg bg-white border-2 border-black p-5 max-h-[90vh] overflow-y-auto space-y-4 shadow-[8px_8px_0_0_#1DB954]">
-      <div class="flex items-center justify-between pb-2 border-b-2 border-black">
+    <div class="w-full max-w-lg bg-[#181818] border-2 border-[#2E2E2E] p-5 max-h-[90vh] overflow-y-auto space-y-4 shadow-[8px_8px_0_0_#1DB954]">
+      <div class="flex items-center justify-between pb-2 border-b-2 border-[#2E2E2E]">
         <div>
-          <h3 class="font-black text-sm uppercase text-black">[ ثبت تیکت پشتیبانی جدید ]</h3>
-          <p class="text-[11px] font-bold text-neutral-500">ارسال سوال یا مشکل به کارشناسان اسپاتی‌بای</p>
+          <h3 class="font-black text-sm uppercase text-white">[ ثبت تیکت پشتیبانی جدید ]</h3>
+          <p class="text-[11px] font-bold text-neutral-400">ارسال سوال یا مشکل به کارشناسان اسپاتی‌بای</p>
         </div>
-        <button onclick="closeNewTicketModal()" class="w-8 h-8 bg-black text-white font-black flex items-center justify-center border-2 border-black">
+        <button onclick="closeNewTicketModal()" class="w-8 h-8 bg-black text-white font-black flex items-center justify-center border-2 border-[#2E2E2E]">
           ✕
         </button>
       </div>
 
       <form onsubmit="submitNewTicket(event)" class="space-y-3">
         <div>
-          <label class="block text-xs font-black text-black mb-1">موضوع تیکت *</label>
+          <label class="block text-xs font-black text-white mb-1">موضوع تیکت *</label>
           <input type="text" id="ticket-subject" required placeholder="مثال: وضعیت سفارش یا سوال درباره کویل و طعم"
-                 class="w-full px-3.5 py-2.5 bg-neutral-100 border-2 border-black text-xs font-bold focus:outline-none focus:bg-white">
+                 class="w-full px-3.5 py-2.5 bg-[#222222] border-2 border-[#2E2E2E] text-xs font-bold focus:outline-none focus:bg-[#222222]">
         </div>
         <div>
-          <label class="block text-xs font-black text-black mb-1">اولویت</label>
-          <select id="ticket-priority" class="w-full px-3.5 py-2.5 bg-neutral-100 border-2 border-black text-xs font-bold focus:outline-none focus:bg-white">
+          <label class="block text-xs font-black text-white mb-1">اولویت</label>
+          <select id="ticket-priority" class="w-full px-3.5 py-2.5 bg-[#222222] border-2 border-[#2E2E2E] text-xs font-bold focus:outline-none focus:bg-[#222222]">
             <option value="LOW">عادی</option>
             <option value="MEDIUM" selected>متوسط</option>
             <option value="HIGH">فوری</option>
           </select>
         </div>
         <div>
-          <label class="block text-xs font-black text-black mb-1">متن پیام *</label>
+          <label class="block text-xs font-black text-white mb-1">متن پیام *</label>
           <textarea id="ticket-initial-message" required rows="4" placeholder="توضیحات کامل درخواست خود را بنویسید..."
-                    class="w-full px-3.5 py-2.5 bg-neutral-100 border-2 border-black text-xs font-bold focus:outline-none focus:bg-white"></textarea>
+                    class="w-full px-3.5 py-2.5 bg-[#222222] border-2 border-[#2E2E2E] text-xs font-bold focus:outline-none focus:bg-[#222222]"></textarea>
         </div>
-        <button type="submit" id="btn-submit-ticket" class="w-full py-3 bg-black text-[#1DB954] font-black text-xs border-2 border-black shadow-[4px_4px_0_0_#1DB954] flex items-center justify-center gap-2 hover:bg-neutral-800">
+        <button type="submit" id="btn-submit-ticket" class="w-full py-3 bg-black text-[#1DB954] font-black text-xs border-2 border-[#2E2E2E] shadow-[4px_4px_0_0_#1DB954] flex items-center justify-center gap-2 hover:bg-neutral-800">
           <span>ارسال تیکت</span>
         </button>
       </form>
@@ -669,13 +676,13 @@
 
   <!-- TICKET: CHAT / CONVERSATION MODAL -->
   <div id="ticket-chat-modal" class="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="w-full max-w-lg bg-white border-2 border-black p-5 max-h-[90vh] flex flex-col shadow-[8px_8px_0_0_#1DB954]">
-      <div class="flex items-center justify-between pb-2 border-b-2 border-black shrink-0">
+    <div class="w-full max-w-lg bg-[#181818] border-2 border-[#2E2E2E] p-5 max-h-[90vh] flex flex-col shadow-[8px_8px_0_0_#1DB954]">
+      <div class="flex items-center justify-between pb-2 border-b-2 border-[#2E2E2E] shrink-0">
         <div>
-          <h3 id="ticket-chat-subject" class="font-black text-sm text-black">[ موضوع تیکت ]</h3>
-          <span id="ticket-chat-badge" class="text-[10px] px-2 py-0.5 border border-black font-black uppercase"></span>
+          <h3 id="ticket-chat-subject" class="font-black text-sm text-white">[ موضوع تیکت ]</h3>
+          <span id="ticket-chat-badge" class="text-[10px] px-2 py-0.5 border border-[#2E2E2E] font-black uppercase"></span>
         </div>
-        <button onclick="closeTicketChatModal()" class="w-8 h-8 bg-black text-white font-black flex items-center justify-center border-2 border-black">
+        <button onclick="closeTicketChatModal()" class="w-8 h-8 bg-black text-white font-black flex items-center justify-center border-2 border-[#2E2E2E]">
           ✕
         </button>
       </div>
@@ -684,10 +691,10 @@
         <!-- Injected via JS -->
       </div>
 
-      <form id="ticket-reply-form" onsubmit="sendTicketReply(event)" class="pt-2 border-t-2 border-black flex gap-2 shrink-0">
+      <form id="ticket-reply-form" onsubmit="sendTicketReply(event)" class="pt-2 border-t-2 border-[#2E2E2E] flex gap-2 shrink-0">
         <input type="text" id="ticket-reply-input" required placeholder="پاسخ خود را بنویسید..."
-               class="flex-1 px-3 py-2 bg-neutral-100 border-2 border-black text-xs font-bold focus:outline-none focus:bg-white">
-        <button type="submit" id="btn-send-ticket-reply" class="px-4 py-2 bg-black text-[#1DB954] font-black text-xs border-2 border-black shadow-[2px_2px_0_0_#1DB954] hover:bg-neutral-800">
+               class="flex-1 px-3 py-2 bg-[#222222] border-2 border-[#2E2E2E] text-xs font-bold focus:outline-none focus:bg-[#222222]">
+        <button type="submit" id="btn-send-ticket-reply" class="px-4 py-2 bg-black text-[#1DB954] font-black text-xs border-2 border-[#2E2E2E] shadow-[2px_2px_0_0_#1DB954] hover:bg-neutral-800">
           ارسال
         </button>
       </form>
@@ -695,36 +702,36 @@
   </div>
 
   <!-- BOTTOM NAVIGATION BAR -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#1DB954] border-t-2 border-black">
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#121212] border-t-2 border-[#1DB954]">
     <div class="max-w-lg mx-auto grid grid-cols-6 items-center py-2 px-1 text-center">
-      <button onclick="switchTab('shop')" id="nav-shop" class="flex flex-col items-center text-black font-black">
+      <button onclick="switchTab('shop')" id="nav-shop" class="flex flex-col items-center text-[#1ED760] font-black">
         <i class="ri-store-2-fill text-xl"></i>
         <span class="text-[10px] uppercase">ویترین</span>
       </button>
 
-      <button onclick="switchTab('wishlist')" id="nav-wishlist" class="relative flex flex-col items-center text-black/60 font-bold hover:text-black">
+      <button onclick="switchTab('wishlist')" id="nav-wishlist" class="relative flex flex-col items-center text-neutral-400 font-bold hover:text-white">
         <i class="ri-heart-3-line text-xl"></i>
         <span class="text-[10px] uppercase">علاقه‌مندی</span>
-        <span id="nav-wishlist-badge" class="hidden absolute -top-1.5 left-2 bg-rose-600 text-white text-[9px] font-black w-4 h-4 flex items-center justify-center border border-black">0</span>
+        <span id="nav-wishlist-badge" class="hidden absolute -top-1.5 left-2 bg-rose-600 text-white text-[9px] font-black w-4 h-4 flex items-center justify-center border border-[#0B0B0B]">0</span>
       </button>
 
-      <button onclick="switchTab('cart')" id="nav-cart" class="relative flex flex-col items-center text-black/60 font-bold hover:text-black">
+      <button onclick="switchTab('cart')" id="nav-cart" class="relative flex flex-col items-center text-neutral-400 font-bold hover:text-white">
         <i class="ri-shopping-cart-2-line text-xl"></i>
         <span class="text-[10px] uppercase">سبد</span>
-        <span id="nav-cart-badge" class="hidden absolute -top-1.5 left-2 bg-rose-600 text-white text-[9px] font-black w-4 h-4 flex items-center justify-center border border-black">0</span>
+        <span id="nav-cart-badge" class="hidden absolute -top-1.5 left-2 bg-rose-600 text-white text-[9px] font-black w-4 h-4 flex items-center justify-center border border-[#0B0B0B]">0</span>
       </button>
 
-      <button onclick="switchTab('orders')" id="nav-orders" class="flex flex-col items-center text-black/60 font-bold hover:text-black">
+      <button onclick="switchTab('orders')" id="nav-orders" class="flex flex-col items-center text-neutral-400 font-bold hover:text-white">
         <i class="ri-file-list-3-line text-xl"></i>
         <span class="text-[10px] uppercase">سفارش‌ها</span>
       </button>
 
-      <button onclick="switchTab('tickets')" id="nav-tickets" class="flex flex-col items-center text-black/60 font-bold hover:text-black">
+      <button onclick="switchTab('tickets')" id="nav-tickets" class="flex flex-col items-center text-neutral-400 font-bold hover:text-white">
         <i class="ri-customer-service-2-line text-xl"></i>
         <span class="text-[10px] uppercase">تیکت‌ها</span>
       </button>
 
-      <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center text-black/60 font-bold hover:text-black">
+      <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center text-neutral-400 font-bold hover:text-white">
         <i class="ri-user-3-line text-xl"></i>
         <span class="text-[10px] uppercase">پروفایل</span>
       </button>
@@ -773,8 +780,15 @@
       try {
         tg.expand();
         tg.ready();
+        if (tg.setHeaderColor) tg.setHeaderColor('#121212');
+        if (tg.setBackgroundColor) tg.setBackgroundColor('#0B0B0B');
+        if (tg.setBottomBarColor) tg.setBottomBarColor('#121212');
       } catch (e) {}
     }
+
+    window.botUsername = {{ (bot_username or '')|tojson }};
+    window.supportUsername = {{ (telegram_support or '')|tojson }};
+    window.supportUrl = {{ (telegram_support_url or '')|tojson }};
 
     function haptic(type = 'light') {
       try {
@@ -820,6 +834,10 @@
         allSubscriptions = data.subscriptions || [];
         allShippingMethods = data.shipping_methods || [];
         if (data.bot_username) window.botUsername = data.bot_username;
+        if (typeof data.telegram_support === 'string') window.supportUsername = data.telegram_support;
+        if (typeof data.telegram_support_url === 'string') window.supportUrl = data.telegram_support_url;
+        const supLabel = document.getElementById('support-handle-label');
+        if (supLabel && window.supportUsername) supLabel.textContent = `ارتباط مستقیم: ${window.supportUsername}`;
         if (data.user) {
           if (typeof data.user.wallet_balance_irr !== 'undefined') {
             userWalletIrr = Number(data.user.wallet_balance_irr);
@@ -852,11 +870,11 @@
         const grid = document.getElementById('products-grid');
         if (grid) {
           grid.innerHTML = `
-            <div class="col-span-2 text-center py-12 px-4 bg-white border-2 border-black shadow-[4px_4px_0_0_#000]">
+            <div class="col-span-2 text-center py-12 px-4 bg-[#181818] border-2 border-[#2E2E2E] shadow-[4px_4px_0_0_#000]">
               <div class="text-3xl mb-2">⚠️</div>
               <div class="text-sm font-black uppercase mb-1">خطا در اتصال به سرور اسپاتی‌بای</div>
-              <div class="text-xs text-neutral-500 mb-4 font-bold">${err.message || 'لطفاً اتصال اینترنت را چک فرمایید.'}</div>
-              <button onclick="init()" class="px-4 py-2 bg-[#121212] text-[#1ED760] text-xs font-black uppercase border-2 border-black">تلاش مجدد</button>
+              <div class="text-xs text-neutral-400 mb-4 font-bold">${err.message || 'لطفاً اتصال اینترنت را چک فرمایید.'}</div>
+              <button onclick="init()" class="px-4 py-2 bg-[#121212] text-[#1ED760] text-xs font-black uppercase border-2 border-[#2E2E2E]">تلاش مجدد</button>
             </div>
           `;
         }
@@ -868,7 +886,7 @@
       if (!container) return;
 
       container.innerHTML = `
-        <button onclick="filterCategory(0)" class="cat-pill ${selectedCategoryId === 0 ? 'bg-[#121212] text-[#1ED760]' : 'bg-white text-black'} px-4 py-1.5 text-xs font-black whitespace-nowrap border-2 border-black shadow-[2px_2px_0_0_#000] uppercase">
+        <button onclick="filterCategory(0)" class="cat-pill ${selectedCategoryId === 0 ? 'bg-[#1DB954] text-black' : 'bg-[#181818] text-white'} px-4 py-1.5 text-xs font-black whitespace-nowrap border-2 border-[#2E2E2E] shadow-[2px_2px_0_0_#000] uppercase">
           [ همه سرویس‌ها ]
         </button>
       `;
@@ -876,7 +894,7 @@
       allCategories.forEach(cat => {
         const btn = document.createElement('button');
         const isActive = selectedCategoryId === cat.id;
-        btn.className = `cat-pill ${isActive ? 'bg-[#121212] text-[#1ED760]' : 'bg-white text-black'} px-4 py-1.5 text-xs font-black whitespace-nowrap border-2 border-black shadow-[2px_2px_0_0_#000] uppercase`;
+        btn.className = `cat-pill ${isActive ? 'bg-[#1DB954] text-black' : 'bg-[#181818] text-white'} px-4 py-1.5 text-xs font-black whitespace-nowrap border-2 border-[#2E2E2E] shadow-[2px_2px_0_0_#000] uppercase`;
         btn.textContent = `[ ${cat.name} ]`;
         btn.onclick = () => filterCategory(cat.id);
         container.appendChild(btn);
@@ -930,11 +948,7 @@
       for (let i = startP; i <= endP; i++) {
         const isCurrent = i === currentPage;
         pagesHtml += `
-          <button onclick="setPage(${i})" class="w-8 h-8 text-xs font-black transition-all ${
-            isCurrent
-              ? 'bg-[#121212] text-[#1ED760] border-2 border-black shadow-[2px_2px_0_0_#000]'
-              : 'bg-white text-black border-2 border-black hover:bg-neutral-100 active:scale-95'
-          }">${i}</button>
+          <button onclick="setPage(${i})" class="w-8 h-8 text-xs font-black transition-all ${ isCurrent ? 'bg-[#121212] text-[#1ED760] border-2 border-[#2E2E2E] shadow-[2px_2px_0_0_#000]' : 'bg-[#181818] text-white border-2 border-[#2E2E2E] hover:bg-[#282828] active:scale-95' }">${i}</button>
         `;
       }
 
@@ -942,11 +956,7 @@
         <button
           onclick="setPage(${currentPage - 1})"
           ${prevDisabled ? 'disabled' : ''}
-          class="px-3 py-1.5 text-xs font-black flex items-center gap-1 transition-all ${
-            prevDisabled
-              ? 'bg-neutral-100 text-neutral-400 border border-neutral-300 cursor-not-allowed'
-              : 'bg-white text-black border-2 border-black hover:bg-neutral-100 active:scale-95'
-          }"
+          class="px-3 py-1.5 text-xs font-black flex items-center gap-1 transition-all ${ prevDisabled ? 'bg-[#222222] text-neutral-400 border border-[#2E2E2E] cursor-not-allowed' : 'bg-[#181818] text-white border-2 border-[#2E2E2E] hover:bg-[#282828] active:scale-95' }"
         >
           <i class="ri-arrow-right-s-line"></i>
           <span>قبلی</span>
@@ -959,11 +969,7 @@
         <button
           onclick="setPage(${currentPage + 1})"
           ${nextDisabled ? 'disabled' : ''}
-          class="px-3 py-1.5 text-xs font-black flex items-center gap-1 transition-all ${
-            nextDisabled
-              ? 'bg-neutral-100 text-neutral-400 border border-neutral-300 cursor-not-allowed'
-              : 'bg-white text-black border-2 border-black hover:bg-neutral-100 active:scale-95'
-          }"
+          class="px-3 py-1.5 text-xs font-black flex items-center gap-1 transition-all ${ nextDisabled ? 'bg-[#222222] text-neutral-400 border border-[#2E2E2E] cursor-not-allowed' : 'bg-[#181818] text-white border-2 border-[#2E2E2E] hover:bg-[#282828] active:scale-95' }"
         >
           <span>بعدی</span>
           <i class="ri-arrow-left-s-line"></i>
@@ -1051,9 +1057,9 @@
         const qty = cart[p.id] || 0;
         const price = getProductPrice(p);
         const imgUrl = (p.image_url && p.image_url.trim()) ? p.image_url : defaultPlaceholder;
-        const brandBadge = p.brand ? `<span class="absolute top-2 left-2 bg-[#121212] text-[#1ED760] text-[9px] font-black px-1.5 py-0.5 border border-black uppercase">${p.brand}</span>` : '';
+        const brandBadge = p.brand ? `<span class="absolute top-2 left-2 bg-[#121212] text-[#1ED760] text-[9px] font-black px-1.5 py-0.5 border border-[#2E2E2E] uppercase">${p.brand}</span>` : '';
         const isUpcoming = Boolean(p.is_sale_upcoming);
-        const upcomingBadge = isUpcoming ? `<span class="absolute top-2 left-2 bg-black text-white text-[9px] font-black px-1.5 py-0.5 border border-black">⏳ شروع به زودی</span>` : '';
+        const upcomingBadge = isUpcoming ? `<span class="absolute top-2 left-2 bg-black text-white text-[9px] font-black px-1.5 py-0.5 border border-[#2E2E2E]">⏳ شروع به زودی</span>` : '';
 
         let oldPriceHtml = '';
         if (p.compare_at_price_irr && p.compare_at_price_irr > (p.current_price_irr || 0)) {
@@ -1061,19 +1067,19 @@
         }
 
         return `
-          <div class="bg-white border-2 border-black overflow-hidden flex flex-col p-3 relative shadow-[3px_3px_0_0_#000]">
-            <button onclick="toggleMiniAppWishlist(${p.id}, event)" class="absolute top-2 right-2 z-10 w-7 h-7 bg-white text-rose-600 border border-black shadow-[1px_1px_0_0_#000] flex items-center justify-center active:scale-90 transition-transform" title="حذف از نشان‌شده‌ها">
+          <div class="bg-[#181818] border-2 border-[#2E2E2E] overflow-hidden flex flex-col p-3 relative shadow-[3px_3px_0_0_#000]">
+            <button onclick="toggleMiniAppWishlist(${p.id}, event)" class="absolute top-2 right-2 z-10 w-7 h-7 bg-[#181818] text-rose-600 border border-[#2E2E2E] shadow-[1px_1px_0_0_#000] flex items-center justify-center active:scale-90 transition-transform" title="حذف از نشان‌شده‌ها">
               <i class="ri-heart-3-fill text-sm"></i>
             </button>
-            <div class="relative aspect-square bg-neutral-100 overflow-hidden mb-2.5 cursor-pointer flex items-center justify-center border border-black" onclick="openProductModal(${p.id})">
+            <div class="relative aspect-square bg-[#222222] overflow-hidden mb-2.5 cursor-pointer flex items-center justify-center border border-[#2E2E2E]" onclick="openProductModal(${p.id})">
               ${upcomingBadge || brandBadge}
               <img src="${imgUrl}" alt="${p.title}" onerror="this.src='${defaultPlaceholder}'" class="w-full h-full object-contain">
             </div>
 
             <div class="flex-1 flex flex-col justify-between">
               <div class="cursor-pointer" onclick="openProductModal(${p.id})">
-                <h3 class="font-black text-xs text-black line-clamp-2 leading-snug mb-1">${p.title}</h3>
-                <div class="text-xs font-black text-black mb-2 flex items-baseline flex-wrap">
+                <h3 class="font-black text-xs text-white line-clamp-2 leading-snug mb-1">${p.title}</h3>
+                <div class="text-xs font-black text-white mb-2 flex items-baseline flex-wrap">
                   ${oldPriceHtml}
                   <span class="bg-[#1DB954] px-1 py-0.5 border border-black">${formatToman(price)}</span>
                 </div>
@@ -1081,18 +1087,18 @@
 
               <div>
                 ${isUpcoming ? `
-                  <button onclick="openProductModal(${p.id})" class="w-full py-2 bg-indigo-50 border-2 border-black text-indigo-900 text-xs font-black flex items-center justify-center gap-1.5 shadow-[2px_2px_0_0_#000]">
+                  <button onclick="openProductModal(${p.id})" class="w-full py-2 bg-indigo-950/60 border-2 border-[#2E2E2E] text-indigo-300 text-xs font-black flex items-center justify-center gap-1.5 shadow-[2px_2px_0_0_#000]">
                     <i class="ri-lock-line text-sm"></i>
                     <span>قفل تا شروع فروش</span>
                   </button>
                 ` : (qty > 0 ? `
-                  <div class="flex items-center justify-between bg-neutral-200 border-2 border-black p-0.5">
+                  <div class="flex items-center justify-between bg-[#2A2A2A] border-2 border-[#2E2E2E] p-0.5">
                     <button onclick="updateCartQty(${p.id}, -1)" class="w-6 h-6 bg-black text-white flex items-center justify-center font-black text-xs">-</button>
-                    <span class="text-xs font-black text-black">${qty}</span>
+                    <span class="text-xs font-black text-white">${qty}</span>
                     <button onclick="updateCartQty(${p.id}, 1)" class="w-6 h-6 bg-black text-white flex items-center justify-center font-black text-xs">+</button>
                   </div>
                 ` : `
-                  <button onclick="updateCartQty(${p.id}, 1)" class="w-full py-1.5 bg-black text-[#1DB954] text-xs font-black border-2 border-black hover:bg-neutral-800 transition-colors uppercase shadow-[2px_2px_0_0_#1DB954] flex items-center justify-center gap-1">
+                  <button onclick="updateCartQty(${p.id}, 1)" class="w-full py-1.5 bg-black text-[#1DB954] text-xs font-black border-2 border-[#2E2E2E] hover:bg-neutral-800 transition-colors uppercase shadow-[2px_2px_0_0_#1DB954] flex items-center justify-center gap-1">
                     <span>+ خرید</span>
                   </button>
                 `)}
@@ -1120,7 +1126,7 @@
 
       if (list.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-2 text-center py-16 text-neutral-400 font-bold text-xs bg-white border-2 border-black shadow-[3px_3px_0_0_#000]">
+          <div class="col-span-2 text-center py-16 text-neutral-400 font-bold text-xs bg-[#181818] border-2 border-[#2E2E2E] shadow-[3px_3px_0_0_#000]">
             کالایی مطابق فیلتر یافت نشد.
           </div>
         `;
@@ -1140,7 +1146,7 @@
         const qty = cart[p.id] || 0;
         const price = getProductPrice(p);
         const imgUrl = (p.image_url && p.image_url.trim()) ? p.image_url : defaultPlaceholder;
-        const brandBadge = p.brand ? `<span class="absolute top-2 left-2 bg-[#121212] text-[#1ED760] text-[9px] font-black px-1.5 py-0.5 border border-black uppercase">${p.brand}</span>` : '';
+        const brandBadge = p.brand ? `<span class="absolute top-2 left-2 bg-[#121212] text-[#1ED760] text-[9px] font-black px-1.5 py-0.5 border border-[#2E2E2E] uppercase">${p.brand}</span>` : '';
         const isFav = wishlistIds.has(Number(p.id));
         const heartIcon = isFav ? 'ri-heart-3-fill text-rose-600' : 'ri-heart-3-line text-black/60 hover:text-rose-600';
 
@@ -1152,20 +1158,20 @@
         if (p.compare_at_price_irr && p.compare_at_price_irr > (p.current_price_irr || 0)) {
           const pct = p.discount_percent || Math.round((1 - (p.current_price_irr / p.compare_at_price_irr)) * 100);
           if (pct > 0) {
-            discountBadge = `<span class="absolute bottom-2 left-2 bg-red-500 text-white border border-black text-[9px] font-black px-1.5 py-0.5 shadow-[1px_1px_0_0_#000]">-${pct}%</span>`;
+            discountBadge = `<span class="absolute bottom-2 left-2 bg-red-500 text-white border border-[#2E2E2E] text-[9px] font-black px-1.5 py-0.5 shadow-[1px_1px_0_0_#000]">-${pct}%</span>`;
           }
           oldPriceHtml = `<span class="line-through text-[10px] text-neutral-400 font-bold mr-1.5">${formatToman(p.compare_at_price_irr)}</span>`;
         }
 
         const credTag = p.requires_customer_credentials
-          ? '<span class="text-[9px] font-black text-black bg-[#1DB954]/20 border border-black px-1 py-0.5">🔑 اکانت شما</span>'
-          : '<span class="text-[9px] font-black text-sky-900 bg-sky-100 border border-black px-1 py-0.5">⚡ تحویل آنی</span>';
+          ? '<span class="text-[9px] font-black text-white bg-[#1DB954]/20 border border-[#2E2E2E] px-1 py-0.5">🔑 اکانت شما</span>'
+          : '<span class="text-[9px] font-black text-sky-300 bg-sky-950/60 border border-[#2E2E2E] px-1 py-0.5">⚡ تحویل آنی</span>';
         return `
-          <div class="bg-white border-2 border-black overflow-hidden flex flex-col shadow-[3px_3px_0_0_#000] hover:shadow-[5px_5px_0_0_#000] transition-all relative">
-            <button onclick="toggleMiniAppWishlist(${p.id}, event)" class="absolute top-2 right-2 z-10 w-7 h-7 bg-white text-rose-600 border border-black shadow-[1px_1px_0_0_#000] flex items-center justify-center active:scale-90 transition-transform" title="نشان کردن">
+          <div class="bg-[#181818] border-2 border-[#2E2E2E] overflow-hidden flex flex-col shadow-[3px_3px_0_0_#000] hover:shadow-[5px_5px_0_0_#000] transition-all relative">
+            <button onclick="toggleMiniAppWishlist(${p.id}, event)" class="absolute top-2 right-2 z-10 w-7 h-7 bg-[#181818] text-rose-600 border border-[#2E2E2E] shadow-[1px_1px_0_0_#000] flex items-center justify-center active:scale-90 transition-transform" title="نشان کردن">
               <i class="${heartIcon} text-sm"></i>
             </button>
-            <div class="relative aspect-square bg-neutral-100 cursor-pointer p-2 flex items-center justify-center border-b-2 border-black" onclick="openProductModal(${p.id})">
+            <div class="relative aspect-square bg-[#222222] cursor-pointer p-2 flex items-center justify-center border-b-2 border-[#2E2E2E]" onclick="openProductModal(${p.id})">
               ${brandBadge}
               ${upcomingBadge}
               ${discountBadge}
@@ -1173,9 +1179,9 @@
             </div>
             <div class="p-3 flex-1 flex flex-col justify-between">
               <div class="cursor-pointer" onclick="openProductModal(${p.id})">
-                <div class="flex flex-wrap gap-1 mb-1">${credTag}<span class="text-[9px] font-bold bg-neutral-100 border border-black px-1 py-0.5">${p.duration_label_fa || '۱ ماهه'}</span></div>
-                <h3 class="font-black text-xs line-clamp-2 leading-snug mb-1 text-black">${p.title}</h3>
-                <div class="text-xs font-black text-black mb-2 flex items-baseline flex-wrap">
+                <div class="flex flex-wrap gap-1 mb-1">${credTag}<span class="text-[9px] font-bold bg-[#222222] border border-[#2E2E2E] px-1 py-0.5">${p.duration_label_fa || '۱ ماهه'}</span></div>
+                <h3 class="font-black text-xs line-clamp-2 leading-snug mb-1 text-white">${p.title}</h3>
+                <div class="text-xs font-black text-white mb-2 flex items-baseline flex-wrap">
                   ${oldPriceHtml}
                   <span class="bg-[#1DB954] text-black inline-block px-1.5 py-0.5 border border-black">${formatToman(price)}</span>
                 </div>
@@ -1183,18 +1189,18 @@
 
               <div>
                 ${isUpcoming ? `
-                  <button onclick="openProductModal(${p.id})" class="w-full py-2 bg-indigo-50 border-2 border-black text-indigo-900 text-xs font-black flex items-center justify-center gap-1.5 shadow-[2px_2px_0_0_#000]">
+                  <button onclick="openProductModal(${p.id})" class="w-full py-2 bg-indigo-950/60 border-2 border-[#2E2E2E] text-indigo-300 text-xs font-black flex items-center justify-center gap-1.5 shadow-[2px_2px_0_0_#000]">
                     <i class="ri-lock-line text-sm"></i>
                     <span>قفل تا شروع فروش</span>
                   </button>
                 ` : (qty > 0 ? `
-                  <div class="flex items-center justify-between bg-neutral-200 border-2 border-black p-0.5">
+                  <div class="flex items-center justify-between bg-[#2A2A2A] border-2 border-[#2E2E2E] p-0.5">
                     <button onclick="updateCartQty(${p.id}, -1)" class="w-6 h-6 bg-black text-white flex items-center justify-center font-black text-xs">-</button>
-                    <span class="text-xs font-black text-black">${qty}</span>
+                    <span class="text-xs font-black text-white">${qty}</span>
                     <button onclick="updateCartQty(${p.id}, 1)" class="w-6 h-6 bg-black text-white flex items-center justify-center font-black text-xs">+</button>
                   </div>
                 ` : `
-                  <button onclick="updateCartQty(${p.id}, 1)" class="w-full py-1.5 bg-black text-[#1DB954] text-xs font-black border-2 border-black hover:bg-neutral-800 transition-colors uppercase shadow-[2px_2px_0_0_#1DB954] flex items-center justify-center gap-1">
+                  <button onclick="updateCartQty(${p.id}, 1)" class="w-full py-1.5 bg-black text-[#1DB954] text-xs font-black border-2 border-[#2E2E2E] hover:bg-neutral-800 transition-colors uppercase shadow-[2px_2px_0_0_#1DB954] flex items-center justify-center gap-1">
                     <span>+ خرید</span>
                   </button>
                 `)}
@@ -1286,13 +1292,13 @@
         const imgUrl = (p.image_url && p.image_url.trim()) ? p.image_url : defaultPlaceholder;
 
         return `
-          <div class="bg-white border-2 border-black p-2.5 flex items-center gap-3 shadow-[3px_3px_0_0_#000]">
-            <img src="${imgUrl}" alt="${p.title}" onerror="this.src='${defaultPlaceholder}'" class="w-14 h-14 object-contain border border-black bg-neutral-100">
+          <div class="bg-[#181818] border-2 border-[#2E2E2E] p-2.5 flex items-center gap-3 shadow-[3px_3px_0_0_#000]">
+            <img src="${imgUrl}" alt="${p.title}" onerror="this.src='${defaultPlaceholder}'" class="w-14 h-14 object-contain border border-[#2E2E2E] bg-[#222222]">
             <div class="flex-1 min-w-0">
               <h4 class="font-black text-xs truncate">${p.title}</h4>
               <div class="text-xs font-black mt-0.5 bg-[#1DB954] inline-block px-1 border border-black">${formatToman(price)}</div>
             </div>
-            <div class="flex items-center gap-1.5 border border-black p-1 bg-neutral-100">
+            <div class="flex items-center gap-1.5 border border-[#2E2E2E] p-1 bg-[#222222]">
               <button onclick="updateCartQty(${p.id}, -1)" class="w-6 h-6 bg-black text-white font-black text-xs">-</button>
               <span class="text-xs font-black w-4 text-center">${qty}</span>
               <button onclick="updateCartQty(${p.id}, 1)" class="w-6 h-6 bg-black text-white font-black text-xs">+</button>
@@ -1379,7 +1385,7 @@
           appliedDiscount = Number(data.discount_amount_irr || 0);
           activeCoupon = code;
           statusEl.textContent = `✅ کد اعمال شد: ${formatToman(appliedDiscount)} کسر گردید`;
-          statusEl.className = 'text-[11px] mt-1 text-emerald-700 font-black';
+          statusEl.className = 'text-[11px] mt-1 text-[#1ED760] font-black';
           statusEl.classList.remove('hidden');
           renderCart();
           showToast('کد تخفیف اعمال شد', '⚡');
@@ -1409,11 +1415,11 @@
         const btn = document.getElementById(`nav-${t}`);
         if (!btn) return;
         if (t === tabName) {
-          btn.classList.add('text-black', 'font-black');
-          btn.classList.remove('text-black/60', 'font-bold');
+          btn.classList.add('text-[#1ED760]', 'font-black');
+          btn.classList.remove('text-neutral-400', 'font-bold');
         } else {
-          btn.classList.remove('text-black', 'font-black');
-          btn.classList.add('text-black/60', 'font-bold');
+          btn.classList.remove('text-[#1ED760]', 'font-black');
+          btn.classList.add('text-neutral-400', 'font-bold');
         }
       });
       if (tabName === 'tickets') {
@@ -1487,7 +1493,7 @@
       if (p.is_sale_upcoming) {
         if (launchBanner) launchBanner.classList.remove('hidden');
         addBtn.disabled = true;
-        addBtn.className = 'w-full py-3.5 bg-gray-200 text-gray-500 font-bold text-sm rounded-xl cursor-not-allowed flex items-center justify-center gap-2';
+        addBtn.className = 'w-full py-3.5 bg-[#2A2A2A] text-neutral-400 font-bold text-sm rounded-xl cursor-not-allowed flex items-center justify-center gap-2';
         addBtn.innerHTML = '<i class="ri-lock-line text-base"></i><span>قفل تا شروع فروش (به زودی)</span>';
         addBtn.onclick = null;
 
@@ -1497,7 +1503,7 @@
           if (diff <= 0) {
             if (launchBanner) launchBanner.classList.add('hidden');
             addBtn.disabled = false;
-                addBtn.className = 'w-full py-3.5 bg-[#121212] text-[#1ED760] font-black text-sm border-2 border-black shadow-[4px_4px_0_0_#1DB954] active:scale-[0.98] transition-transform flex items-center justify-center gap-2';
+                addBtn.className = 'w-full py-3.5 bg-[#121212] text-[#1ED760] font-black text-sm border-2 border-[#2E2E2E] shadow-[4px_4px_0_0_#1DB954] active:scale-[0.98] transition-transform flex items-center justify-center gap-2';
             addBtn.innerHTML = '<i class="ri-shopping-bag-3-fill"></i><span>افزودن به سبد خرید</span>';
             addBtn.onclick = () => {
               updateCartQty(p.id, 1);
@@ -1524,7 +1530,7 @@
       } else {
         if (launchBanner) launchBanner.classList.add('hidden');
         addBtn.disabled = false;
-            addBtn.className = 'w-full py-3.5 bg-[#121212] text-[#1ED760] font-black text-sm border-2 border-black shadow-[4px_4px_0_0_#1DB954] active:scale-[0.98] transition-transform flex items-center justify-center gap-2';
+            addBtn.className = 'w-full py-3.5 bg-[#121212] text-[#1ED760] font-black text-sm border-2 border-[#2E2E2E] shadow-[4px_4px_0_0_#1DB954] active:scale-[0.98] transition-transform flex items-center justify-center gap-2';
         addBtn.innerHTML = '<i class="ri-shopping-bag-3-fill"></i><span>افزودن به سبد خرید</span>';
         addBtn.onclick = () => {
           updateCartQty(p.id, 1);
@@ -1677,7 +1683,7 @@
         showToast(err.message || 'خطا در ارسال فیش', '❌');
         if (statusEl) {
           statusEl.textContent = err.message || 'خطا در ارسال رسید';
-          statusEl.className = 'text-center text-xs font-black text-red-600 block';
+          statusEl.className = 'text-center text-xs font-black text-rose-400 block';
           statusEl.classList.remove('hidden');
         }
       } finally {
@@ -1803,7 +1809,7 @@
         return;
       }
       box.innerHTML = `
-        <div class="bg-[#121212] text-white border-2 border-black p-3.5 shadow-[4px_4px_0_0_#1DB954] space-y-2.5">
+        <div class="bg-[#121212] text-white border-2 border-[#2E2E2E] p-3.5 shadow-[4px_4px_0_0_#1DB954] space-y-2.5">
           <div class="flex items-center justify-between border-b border-white/20 pb-1.5">
             <span class="text-xs font-black text-[#1ED760]">⚡ اشتراک‌های فعال شما</span>
             <span class="text-[10px] font-bold text-neutral-300">${allSubscriptions.length} سرویس</span>
@@ -1876,7 +1882,7 @@
       const container = document.getElementById('orders-list');
       if (!container) return;
 
-      container.innerHTML = '<div class="text-center py-8 text-xs font-black text-neutral-600">در حال دریافت لیست سفارش‌ها...</div>';
+      container.innerHTML = '<div class="text-center py-8 text-xs font-black text-neutral-300">در حال دریافت لیست سفارش‌ها...</div>';
 
       const headers = {};
       if (tg?.initData) {
@@ -1902,13 +1908,13 @@
               let cardSection = '';
               if (o.status === 'PENDING_PAYMENT' && o.bank_card) {
                 cardSection = `
-                  <div class="mt-2.5 p-3 bg-neutral-100 border-2 border-black text-xs space-y-1.5">
-                    <div class="font-black text-black">واریز به: ${o.bank_card.bank_name} (${o.bank_card.cardholder_name})</div>
-                    <div class="flex items-center justify-between font-mono font-black text-xs text-black bg-white p-2 border border-black">
+                  <div class="mt-2.5 p-3 bg-[#222222] border-2 border-[#2E2E2E] text-xs space-y-1.5">
+                    <div class="font-black text-white">واریز به: ${o.bank_card.bank_name} (${o.bank_card.cardholder_name})</div>
+                    <div class="flex items-center justify-between font-mono font-black text-xs text-white bg-[#181818] p-2 border border-[#2E2E2E]">
                       <span>${o.bank_card.card_number}</span>
-                      <button onclick="copySpecificCard('${o.bank_card.raw_number || o.bank_card.card_number}')" class="px-2.5 py-1 bg-[#121212] text-[#1ED760] text-[10px] font-black border border-black hover:bg-neutral-800">کپی</button>
+                      <button onclick="copySpecificCard('${o.bank_card.raw_number || o.bank_card.card_number}')" class="px-2.5 py-1 bg-[#121212] text-[#1ED760] text-[10px] font-black border border-[#2E2E2E] hover:bg-neutral-800">کپی</button>
                     </div>
-                    <button onclick='openPaymentModal(${JSON.stringify({order_id: o.id, order_number: o.order_number, final_total: o.total_amount_irr, bank_card: o.bank_card})})' class="w-full py-2 bg-[#121212] text-[#1ED760] text-[11px] font-black uppercase border border-black shadow-[2px_2px_0_0_#1DB954] mt-1 hover:bg-neutral-800">
+                    <button onclick='openPaymentModal(${JSON.stringify({order_id: o.id, order_number: o.order_number, final_total: o.total_amount_irr, bank_card: o.bank_card})})' class="w-full py-2 bg-[#121212] text-[#1ED760] text-[11px] font-black uppercase border border-[#2E2E2E] shadow-[2px_2px_0_0_#1DB954] mt-1 hover:bg-neutral-800">
                       بارگذاری فیش واریزی
                     </button>
                   </div>
@@ -1918,15 +1924,15 @@
               let needActionBox = '';
               if (o.status === 'NEED_ACTION') {
                 needActionBox = `
-                  <div class="mt-2.5 p-3 bg-orange-50 border-2 border-black space-y-2 text-xs">
-                    <div class="font-black text-orange-800">⚠️ نیاز به اصلاح اطلاعات اکانت: ${o.credential_issue_note || 'لطفاً ایمیل و رمز عبور اسپاتیفای را بررسی و مجدد ثبت کنید.'}</div>
-                    <select id="fix-mode-${o.id}" class="w-full px-2.5 py-1.5 bg-white border border-black text-xs font-bold">
+                  <div class="mt-2.5 p-3 bg-orange-950/60 border-2 border-[#2E2E2E] space-y-2 text-xs">
+                    <div class="font-black text-orange-300">⚠️ نیاز به اصلاح اطلاعات اکانت: ${o.credential_issue_note || 'لطفاً ایمیل و رمز عبور اسپاتیفای را بررسی و مجدد ثبت کنید.'}</div>
+                    <select id="fix-mode-${o.id}" class="w-full px-2.5 py-1.5 bg-[#181818] border border-[#2E2E2E] text-xs font-bold">
                       <option value="EXISTING_ACCOUNT" ${o.service_account_mode === 'CREATE_NEW_ACCOUNT' ? '' : 'selected'}>اکانت دارم</option>
                       <option value="CREATE_NEW_ACCOUNT" ${o.service_account_mode === 'CREATE_NEW_ACCOUNT' ? 'selected' : ''}>ساخت اکانت جدید</option>
                     </select>
-                    <input type="text" id="fix-email-${o.id}" value="${o.service_account_email || ''}" placeholder="ایمیل اسپاتیفای" dir="ltr" class="w-full px-2.5 py-1.5 bg-white border border-black text-xs font-mono">
-                    <input type="password" id="fix-pwd-${o.id}" placeholder="رمز عبور جدید اسپاتیفای" dir="ltr" class="w-full px-2.5 py-1.5 bg-white border border-black text-xs font-mono">
-                    <button type="button" onclick="submitOrderCredentialFix(${o.id})" class="w-full py-2 bg-[#121212] text-[#1ED760] font-black text-xs border border-black">
+                    <input type="text" id="fix-email-${o.id}" value="${o.service_account_email || ''}" placeholder="ایمیل اسپاتیفای" dir="ltr" class="w-full px-2.5 py-1.5 bg-[#181818] border border-[#2E2E2E] text-xs font-mono">
+                    <input type="password" id="fix-pwd-${o.id}" placeholder="رمز عبور جدید اسپاتیفای" dir="ltr" class="w-full px-2.5 py-1.5 bg-[#181818] border border-[#2E2E2E] text-xs font-mono">
+                    <button type="button" onclick="submitOrderCredentialFix(${o.id})" class="w-full py-2 bg-[#121212] text-[#1ED760] font-black text-xs border border-[#2E2E2E]">
                       ثبت اطلاعات جدید و ارسال برای فعال‌سازی
                     </button>
                   </div>
@@ -1936,7 +1942,7 @@
               let deliveredBox = '';
               if (o.delivered_credentials) {
                 deliveredBox = `
-                  <div class="mt-2.5 p-3 bg-[#121212] text-white border-2 border-black space-y-1.5">
+                  <div class="mt-2.5 p-3 bg-[#121212] text-white border-2 border-[#2E2E2E] space-y-1.5">
                     <div class="flex items-center justify-between">
                       <span class="text-[11px] font-black text-[#1ED760]">🔐 اطلاعات سرویس تحویلی</span>
                       <button type="button" onclick='copyTextValue(${JSON.stringify(o.delivered_credentials)}, "اطلاعات تحویلی")' class="px-2 py-0.5 bg-[#1DB954] text-black text-[10px] font-black">کپی</button>
@@ -1947,15 +1953,15 @@
               }
 
               return `
-                <div class="bg-white border-2 border-black p-4 shadow-[4px_4px_0_0_#000]">
+                <div class="bg-[#181818] border-2 border-[#2E2E2E] p-4 shadow-[4px_4px_0_0_#000]">
                   <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-black">[ سفارش #${o.order_number} ]</span>
                     <span class="${statusBadge} text-[10px] font-black px-2 py-0.5">${o.status_title || o.status}</span>
                   </div>
-                  <div class="text-xs text-neutral-600 font-bold mb-1.5">تحویل دیجیتال • ${o.created_at}</div>
-                  ${o.service_account_email ? `<div class="text-[11px] font-mono text-black bg-neutral-100 px-2 py-1 border border-black mb-1.5" dir="ltr">🎧 ${o.service_account_email}</div>` : ''}
-                  ${o.family_name || o.subscription_expires_at ? `<div class="text-[11px] font-bold text-emerald-700 mb-1.5">${o.family_name ? '👨‍👩‍👧‍👦 ' + o.family_name + ' • ' : ''}${o.subscription_expires_at ? 'انقضا: ' + o.subscription_expires_at : ''}</div>` : ''}
-                  <div class="text-xs font-black border-t-2 border-black pt-2 flex justify-between">
+                  <div class="text-xs text-neutral-300 font-bold mb-1.5">تحویل دیجیتال • ${o.created_at}</div>
+                  ${o.service_account_email ? `<div class="text-[11px] font-mono text-white bg-[#222222] px-2 py-1 border border-[#2E2E2E] mb-1.5" dir="ltr">🎧 ${o.service_account_email}</div>` : ''}
+                  ${o.family_name || o.subscription_expires_at ? `<div class="text-[11px] font-bold text-[#1ED760] mb-1.5">${o.family_name ? '👨‍👩‍👧‍👦 ' + o.family_name + ' • ' : ''}${o.subscription_expires_at ? 'انقضا: ' + o.subscription_expires_at : ''}</div>` : ''}
+                  <div class="text-xs font-black border-t-2 border-[#2E2E2E] pt-2 flex justify-between">
                     <span>مبلغ سفارش:</span>
                     <span>${formatToman(o.total_amount_irr)}</span>
                   </div>
@@ -1973,10 +1979,10 @@
       }
 
       container.innerHTML = `
-        <div class="text-center py-12 px-4 bg-white border-2 border-black shadow-[4px_4px_0_0_#000]">
+        <div class="text-center py-12 px-4 bg-[#181818] border-2 border-[#2E2E2E] shadow-[4px_4px_0_0_#000]">
           <div class="text-3xl mb-2">📦</div>
-          <div class="text-xs font-black text-black mb-1">هنوز سفارشی ثبت نکرده‌اید</div>
-          <p class="text-[11px] text-neutral-600 font-bold">سفارش‌های ثبت شده شما پس از بررسی در اینجا نمایش داده خواهند شد.</p>
+          <div class="text-xs font-black text-white mb-1">هنوز سفارشی ثبت نکرده‌اید</div>
+          <p class="text-[11px] text-neutral-300 font-bold">سفارش‌های ثبت شده شما پس از بررسی در اینجا نمایش داده خواهند شد.</p>
         </div>
       `;
     }
@@ -2009,12 +2015,12 @@
         if (!tickets || tickets.length === 0) {
           container.innerHTML = `
             <div class="ios-card text-center py-8 px-4">
-              <div class="w-12 h-12 bg-[#1DB954]/15 text-[#121212] border-2 border-black flex items-center justify-center text-xl mx-auto mb-2">
+              <div class="w-12 h-12 bg-[#1DB954]/15 text-white border-2 border-[#2E2E2E] flex items-center justify-center text-xl mx-auto mb-2">
                 <i class="ri-ticket-2-line"></i>
               </div>
-              <h4 class="font-bold text-xs text-black mb-1">هیچ تیکت پشتیبانی ثبت نکرده‌اید</h4>
+              <h4 class="font-bold text-xs text-white mb-1">هیچ تیکت پشتیبانی ثبت نکرده‌اید</h4>
               <p class="text-[11px] text-ios-secondaryLabel mb-3">سوالی دارید؟ کارشناسان ما آماده پاسخگویی هستند.</p>
-              <button onclick="openNewTicketModal()" class="px-4 py-2 bg-[#121212] text-[#1ED760] border-2 border-black text-xs font-black active:scale-95 transition-transform shadow-[2px_2px_0_0_#1DB954]">
+              <button onclick="openNewTicketModal()" class="px-4 py-2 bg-[#121212] text-[#1ED760] border-2 border-[#2E2E2E] text-xs font-black active:scale-95 transition-transform shadow-[2px_2px_0_0_#1DB954]">
                 ثبت اولین تیکت
               </button>
             </div>
@@ -2027,12 +2033,12 @@
           const isOpen = t.status === 'OPEN';
           const statusBadge = isOpen
             ? '<span class="text-[10px] bg-[#34C759]/15 text-[#34C759] px-2 py-0.5 rounded-full font-bold">🟢 باز</span>'
-            : '<span class="text-[10px] bg-gray-200 text-gray-500 px-2 py-0.5 rounded-full font-bold">⚪ بسته</span>';
+            : '<span class="text-[10px] bg-[#2A2A2A] text-neutral-400 px-2 py-0.5 rounded-full font-bold">⚪ بسته</span>';
 
           html += `
             <div onclick="viewTicket(${t.id})" class="ios-card p-3.5 cursor-pointer active:scale-[0.98] transition-transform">
               <div class="flex items-start justify-between gap-2 mb-1">
-                <h4 class="font-bold text-xs text-black leading-snug line-clamp-1">${t.subject}</h4>
+                <h4 class="font-bold text-xs text-white leading-snug line-clamp-1">${t.subject}</h4>
                 ${statusBadge}
               </div>
               <div class="flex items-center justify-between text-[11px] text-ios-secondaryLabel">
@@ -2119,7 +2125,7 @@
           badgeEl.textContent = data.status === 'OPEN' ? '🟢 در حال بررسی' : '⚪ بسته شده';
           badgeEl.className = data.status === 'OPEN'
             ? 'text-[10px] bg-[#34C759]/15 text-[#34C759] px-2 py-0.5 rounded-full font-bold'
-            : 'text-[10px] bg-gray-200 text-gray-500 px-2 py-0.5 rounded-full font-bold';
+            : 'text-[10px] bg-[#222222] text-neutral-400 px-2 py-0.5 rounded-full font-bold';
         }
 
         const replyForm = document.getElementById('ticket-reply-form');
@@ -2132,7 +2138,7 @@
           if (msg.sender_type === 'USER') {
             html += `
               <div class="flex flex-col items-start max-w-[85%]">
-                <div class="bg-[#121212] text-[#1ED760] border-2 border-black p-3 text-xs leading-relaxed">
+                <div class="bg-[#121212] text-[#1ED760] border-2 border-[#2E2E2E] p-3 text-xs leading-relaxed">
                   <div class="text-[10px] opacity-75 mb-0.5">شما</div>
                   <div class="whitespace-pre-wrap">${msg.message}</div>
                 </div>
@@ -2142,7 +2148,7 @@
           } else {
             html += `
               <div class="flex flex-col items-end max-w-[85%] self-end">
-                <div class="bg-ios-gray6 text-black p-3 rounded-2xl rounded-br-xs text-xs leading-relaxed">
+                <div class="bg-ios-gray6 text-white p-3 rounded-2xl rounded-br-xs text-xs leading-relaxed">
                   <div class="text-[10px] text-[#34C759] font-bold mb-0.5">پشتیبانی (${msg.sender_name || 'ادمین'})</div>
                   <div class="whitespace-pre-wrap">${msg.message}</div>
                 </div>
@@ -2356,11 +2362,14 @@
     }
 
     function openTelegramSupport() {
-      const username = window.botUsername || 'DoodkadeSupport';
-      if (tg?.openTelegramLink) {
-        tg.openTelegramLink(`https://t.me/${username}`);
+      const targetUrl = window.supportUrl
+        || (window.supportUsername ? (String(window.supportUsername).match(/^\d+$/) ? `tg://user?id=${window.supportUsername}` : `https://t.me/${String(window.supportUsername).replace(/^@/, '')}`) : '')
+        || (window.botUsername ? `https://t.me/${String(window.botUsername).replace(/^@/, '')}` : '');
+      if (!targetUrl) return;
+      if (targetUrl.startsWith('https://t.me/') && tg?.openTelegramLink) {
+        tg.openTelegramLink(targetUrl);
       } else {
-        window.open(`https://t.me/${username}`, '_blank');
+        window.open(targetUrl, '_blank');
       }
     }
 

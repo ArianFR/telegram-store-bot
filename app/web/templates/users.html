@@ -415,9 +415,9 @@
         </div>
 
         <div style="background: #f8fafc; padding: 0.85rem; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 1rem;">
-          <span style="font-size: 0.75rem; color: #64748b; font-weight: 600; display: block; margin-bottom: 0.2rem;">📍 نشانی پستی:</span>
-          <div id="ud-address" style="font-size: 0.88rem; color: #0f172a; line-height: 1.5; font-weight: 600;">-</div>
-          <div style="font-size: 0.78rem; color: #64748b; margin-top: 0.35rem; font-weight: 500;">کد پستی: <span id="ud-postal" style="color: #0f172a; font-weight: 700;">-</span></div>
+          <span style="font-size: 0.75rem; color: #64748b; font-weight: 600; display: block; margin-bottom: 0.2rem;">🎧 اطلاعات اکانت اسپاتیفای و فمیلی:</span>
+          <div id="ud-spotify-email" style="font-size: 0.88rem; color: #0f172a; line-height: 1.5; font-weight: 600; direction: ltr; text-align: left;">-</div>
+          <div style="font-size: 0.78rem; color: #64748b; margin-top: 0.35rem; font-weight: 500;">فمیلی تخصیص‌یافته: <span id="ud-family-name" style="color: #059669; font-weight: 700;">-</span></div>
         </div>
       </div>
 
@@ -660,8 +660,8 @@
       document.getElementById('ud-wallet-bal').textContent = `${Number(u.wallet_balance_irr).toLocaleString()} تومان`;
       document.getElementById('ud-loyalty-points').textContent = `${Number(u.loyalty_points || 0).toLocaleString()} امتیاز`;
       document.getElementById('ud-ref-code').textContent = u.referral_code;
-      document.getElementById('ud-address').textContent = u.address;
-      document.getElementById('ud-postal').textContent = u.postal_code;
+      document.getElementById('ud-spotify-email').textContent = u.spotify_email || '-';
+      document.getElementById('ud-family-name').textContent = u.spotify_family_name || 'بدون فمیلی';
       document.getElementById('ud-msg-user-id').value = u.id;
 
       // Role badge

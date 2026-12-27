@@ -2,7 +2,7 @@
 
 {% block title %}مدیریت مدیران و سطوح دسترسی (RBAC) | فروشگاه تلگرام{% endblock %}
 {% block header_icon %}🛡️{% endblock %}
-{% block header_title %}مدیریت حساب‌های مدیران و تفکیک وظایف (حسابداری، انبار، مدیریت){% endblock %}
+{% block header_title %}مدیریت حساب‌های مدیران و تفکیک وظایف (حسابداری، فعالسازی، مدیریت){% endblock %}
 
 {% block header_actions %}
   <button class="btn btn-primary" onclick="openModal('add-admin-modal')">
@@ -56,7 +56,7 @@
   <div class="glass-card" style="border-right: 4px solid #10b981; padding: 1.25rem;">
     <div style="font-size: 1.2rem; margin-bottom: 0.35rem;">🏪 مدیر فروشگاه (Store Manager)</div>
     <p style="font-size: 0.8rem; color: var(--text-dim); line-height: 1.5;">
-      مدیریت کامل روزمره محصولات، انبار، سفارشات، تایید فیش، کاربران، کدهای تخفیف، روش‌های ارسال و برودکست (بدون دسترسی به تنظیمات فنی).
+      مدیریت کامل روزمره سرویس‌ها، ظرفیت مخزن و فمیلی‌ها، سفارشات، تایید فیش، کاربران، کدهای تخفیف، ویترین و برودکست (بدون دسترسی به تنظیمات فنی).
     </p>
   </div>
   <div class="glass-card" style="border-right: 4px solid #f59e0b; padding: 1.25rem;">
@@ -66,9 +66,9 @@
     </p>
   </div>
   <div class="glass-card" style="border-right: 4px solid #06b6d4; padding: 1.25rem;">
-    <div style="font-size: 1.2rem; margin-bottom: 0.35rem;">📦 مسئول انبار و ارسال (Fulfillment)</div>
+    <div style="font-size: 1.2rem; margin-bottom: 0.35rem;">⚡ مسئول فعالسازی اشتراک (Fulfillment)</div>
     <p style="font-size: 0.8rem; color: var(--text-dim); line-height: 1.5;">
-      پیگیری سفارشات تاییدشده، تغییر وضعیت ارسال، ثبت کد رهگیری پستی و یادداشت فرستنده، و مشاهده موجودی انبار.
+      پیگیری سفارشات تاییدشده، فعالسازی اشتراک‌های اسپاتیفای، مدیریت فمیلی‌ها، تحویل کانفیگ VPN و مشاهده ظرفیت مخزن دیجیتال.
     </p>
   </div>
 </div>
@@ -117,7 +117,7 @@
             {% elif a.role == 'ACCOUNTANT' %}
               <span class="badge badge-warning">💰 حسابدار و مالی</span>
             {% elif a.role == 'FULFILLMENT' %}
-              <span class="badge" style="background: rgba(6, 182, 212, 0.2); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.4);">📦 انبار و ارسال</span>
+              <span class="badge" style="background: rgba(6, 182, 212, 0.2); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.4);">⚡ فعالسازی اشتراک</span>
             {% else %}
               <span class="badge badge-secondary">⚙️ سفارشی</span>
             {% endif %}
@@ -213,7 +213,7 @@
         <select name="role" id="add-role-select" class="form-select" onchange="onRoleChange('add', this.value)">
           <option value="STORE_MANAGER">🏪 مدیر فروشگاه (دسترسی کامل به فروشگاه بدون تنظیمات فنی)</option>
           <option value="ACCOUNTANT">💰 حسابدار و امور مالی (فیش‌ها، درآمدها، کارت‌ها، تخفیف‌ها)</option>
-          <option value="FULFILLMENT">📦 مسئول انبار و ارسال (پیگیری سفارشات، ثبت کد پستی، موجودی)</option>
+          <option value="FULFILLMENT">⚡ مسئول فعالسازی اشتراک (فمیلی‌ها، تحویل دیجیتال، ظرفیت مخزن)</option>
           <option value="CUSTOM">⚙️ دسترسی سفارشی (انتخاب دستی چک‌باکس‌ها)</option>
           <option value="DEVELOPER">🛠️ مدیر ارشد و توسعه‌دهنده (دسترسی نامحدود ۱۰۰٪)</option>
         </select>
@@ -233,13 +233,16 @@
             <input type="checkbox" name="permissions" value="products" class="perm-chk-add"> 📦 مدیریت و ادیت محصولات
           </label>
           <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
-            <input type="checkbox" name="permissions" value="products_view" class="perm-chk-add"> 👁️ صرفاً مشاهده موجودی انبار
+            <input type="checkbox" name="permissions" value="products_view" class="perm-chk-add"> 👁️ صرفاً مشاهده ظرفیت مخزن دیجیتال
           </label>
           <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
             <input type="checkbox" name="permissions" value="orders" class="perm-chk-add"> 🧾 مشاهده لیست سفارشات
           </label>
           <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
-            <input type="checkbox" name="permissions" value="orders_edit_shipping" class="perm-chk-add"> 🚚 ثبت کد رهگیری پستی و ارسال
+            <input type="checkbox" name="permissions" value="orders_edit_shipping" class="perm-chk-add"> ⚡ فعالسازی اشتراک و تحویل دیجیتال
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+            <input type="checkbox" name="permissions" value="families" class="perm-chk-add"> 🎧 مدیریت فمیلی‌های اسپاتیفای
           </label>
           <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
             <input type="checkbox" name="permissions" value="receipts" class="perm-chk-add"> 💰 تایید یا رد فیش‌های واریزی
@@ -251,7 +254,7 @@
             <input type="checkbox" name="permissions" value="cards" class="perm-chk-add"> 💳 کارت‌های بانکی و درگاه‌ها
           </label>
           <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
-            <input type="checkbox" name="permissions" value="shipping" class="perm-chk-add"> 🚚 روش‌های ارسال و کرایه
+            <input type="checkbox" name="permissions" value="storefront" class="perm-chk-add"> 🌐 مدیریت وب‌سایت و ویترین
           </label>
           <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
             <input type="checkbox" name="permissions" value="coupons" class="perm-chk-add"> 🏷️ کدهای تخفیف
@@ -318,7 +321,7 @@
           <select name="role" id="edit-role-select" class="form-select" onchange="onRoleChange('edit', this.value)">
             <option value="STORE_MANAGER">🏪 مدیر فروشگاه</option>
             <option value="ACCOUNTANT">💰 حسابدار و امور مالی</option>
-            <option value="FULFILLMENT">📦 مسئول انبار و ارسال</option>
+            <option value="FULFILLMENT">⚡ مسئول فعالسازی اشتراک</option>
             <option value="CUSTOM">⚙️ دسترسی سفارشی</option>
             <option value="DEVELOPER">🛠️ مدیر ارشد و توسعه‌دهنده</option>
           </select>
@@ -344,13 +347,16 @@
             <input type="checkbox" name="permissions" value="products" class="perm-chk-edit"> 📦 مدیریت و ادیت محصولات
           </label>
           <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
-            <input type="checkbox" name="permissions" value="products_view" class="perm-chk-edit"> 👁️ صرفاً مشاهده موجودی انبار
+            <input type="checkbox" name="permissions" value="products_view" class="perm-chk-edit"> 👁️ صرفاً مشاهده ظرفیت مخزن دیجیتال
           </label>
           <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
             <input type="checkbox" name="permissions" value="orders" class="perm-chk-edit"> 🧾 مشاهده لیست سفارشات
           </label>
           <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
-            <input type="checkbox" name="permissions" value="orders_edit_shipping" class="perm-chk-edit"> 🚚 ثبت کد رهگیری پستی و ارسال
+            <input type="checkbox" name="permissions" value="orders_edit_shipping" class="perm-chk-edit"> ⚡ فعالسازی اشتراک و تحویل دیجیتال
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+            <input type="checkbox" name="permissions" value="families" class="perm-chk-edit"> 🎧 مدیریت فمیلی‌های اسپاتیفای
           </label>
           <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
             <input type="checkbox" name="permissions" value="receipts" class="perm-chk-edit"> 💰 تایید یا رد فیش‌های واریزی
@@ -362,7 +368,7 @@
             <input type="checkbox" name="permissions" value="cards" class="perm-chk-edit"> 💳 کارت‌های بانکی و درگاه‌ها
           </label>
           <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
-            <input type="checkbox" name="permissions" value="shipping" class="perm-chk-edit"> 🚚 روش‌های ارسال و کرایه
+            <input type="checkbox" name="permissions" value="storefront" class="perm-chk-edit"> 🌐 مدیریت وب‌سایت و ویترین
           </label>
           <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
             <input type="checkbox" name="permissions" value="coupons" class="perm-chk-edit"> 🏷️ کدهای تخفیف

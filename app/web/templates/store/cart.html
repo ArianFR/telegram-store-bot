@@ -5,12 +5,12 @@
 
 {% block content %}
 <div class="max-w-4xl mx-auto px-4 py-8 md:py-10">
-  <div class="flex justify-between items-center mb-6 pb-4 border-b border-[#E5E5EA]">
-    <h1 class="text-xl sm:text-2xl font-black text-[#1D1D1F] flex items-center gap-2 m-0">
+  <div class="flex justify-between items-center mb-6 pb-4 border-b border-[#2E2E2E]">
+    <h1 class="text-xl sm:text-2xl font-black text-white flex items-center gap-2 m-0">
       <span>🛒</span>
       <span>سبد خرید شما</span>
     </h1>
-    <button onclick="CartManager.clear(); renderCartPage();" class="text-rose-600 hover:text-rose-700 text-xs sm:text-sm font-bold bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-xl cursor-pointer transition">
+    <button onclick="CartManager.clear(); renderCartPage();" class="text-rose-600 hover:text-rose-700 text-xs sm:text-sm font-bold bg-rose-950/60 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-xl cursor-pointer transition">
       🗑 خالی کردن سبد
     </button>
   </div>
@@ -28,11 +28,11 @@
 
     if (!items || items.length === 0) {
       box.innerHTML = `
-        <div class="bg-white border border-[#E5E5EA] rounded-3xl p-12 text-center shadow-sm">
+        <div class="bg-[#181818] border border-[#2E2E2E] rounded-3xl p-12 text-center shadow-sm">
           <span class="text-5xl block mb-3">🛒</span>
-          <h3 class="text-base sm:text-lg font-black text-[#1D1D1F] mb-1">سبد خرید شما در حال حاضر خالی است</h3>
-          <p class="text-xs sm:text-sm text-[#86868B] mb-6">محصولات متنوع و باکیفیت ما را بررسی فرمایید.</p>
-          <a href="/products" class="inline-block bg-[#1D1D1F] hover:bg-black text-white font-black px-6 py-3 rounded-xl text-xs sm:text-sm shadow-sm transition">
+          <h3 class="text-base sm:text-lg font-black text-white mb-1">سبد خرید شما در حال حاضر خالی است</h3>
+          <p class="text-xs sm:text-sm text-neutral-400 mb-6">محصولات متنوع و باکیفیت ما را بررسی فرمایید.</p>
+          <a href="/products" class="inline-block bg-[#1D1D1F] hover:bg-[#1DB954] text-white font-black px-6 py-3 rounded-xl text-xs sm:text-sm shadow-sm transition">
             ورود به فروشگاه و انتخاب کالا
           </a>
         </div>
@@ -45,31 +45,31 @@
     box.innerHTML = `
       <div class="flex flex-col gap-3 mb-6">
         ${items.map(it => `
-          <div class="bg-white border border-[#E5E5EA] rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4 flex-wrap shadow-2xs">
+          <div class="bg-[#181818] border border-[#2E2E2E] rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4 flex-wrap shadow-2xs">
             <div class="flex items-center gap-3.5">
-              <img src="${it.image || '/static/images/default-product.png'}" alt="${it.title}" class="w-16 h-16 object-cover rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] shrink-0">
+              <img src="${it.image || '/static/images/default-product.png'}" alt="${it.title}" class="w-16 h-16 object-cover rounded-xl border border-[#2E2E2E] bg-[#121212] shrink-0">
               <div>
-                <h3 class="text-sm sm:text-base font-black text-[#1D1D1F] mb-1 m-0">${it.title}</h3>
-                ${it.var_title ? `<span class="text-xs text-[#86868B] block mb-1">${it.var_title}</span>` : ''}
+                <h3 class="text-sm sm:text-base font-black text-white mb-1 m-0">${it.title}</h3>
+                ${it.var_title ? `<span class="text-xs text-neutral-400 block mb-1">${it.var_title}</span>` : ''}
                 <span class="text-xs sm:text-sm font-bold text-emerald-600">${Number(it.price).toLocaleString('fa-IR')} تومان</span>
               </div>
             </div>
 
             <div class="flex items-center gap-4 mr-auto sm:mr-0">
               <!-- Quantity Controls -->
-              <div class="flex items-center gap-2 bg-[#F5F5F7] border border-[#E5E5EA] rounded-xl px-2.5 py-1">
-                <button onclick="CartManager.updateQty(${it.id}, ${it.variation_id ? it.variation_id : 'null'}, 1); renderCartPage();" class="text-[#1D1D1F] font-bold text-base hover:text-[#0071E3] cursor-pointer">+</button>
-                <span class="font-black text-xs sm:text-sm text-[#1D1D1F] min-w-[20px] text-center">${it.qty}</span>
-                <button onclick="CartManager.updateQty(${it.id}, ${it.variation_id ? it.variation_id : 'null'}, -1); renderCartPage();" class="text-[#1D1D1F] font-bold text-base hover:text-rose-600 cursor-pointer">-</button>
+              <div class="flex items-center gap-2 bg-[#121212] border border-[#2E2E2E] rounded-xl px-2.5 py-1">
+                <button onclick="CartManager.updateQty(${it.id}, ${it.variation_id ? it.variation_id : 'null'}, 1); renderCartPage();" class="text-white font-bold text-base hover:text-[#0071E3] cursor-pointer">+</button>
+                <span class="font-black text-xs sm:text-sm text-white min-w-[20px] text-center">${it.qty}</span>
+                <button onclick="CartManager.updateQty(${it.id}, ${it.variation_id ? it.variation_id : 'null'}, -1); renderCartPage();" class="text-white font-bold text-base hover:text-rose-600 cursor-pointer">-</button>
               </div>
 
               <!-- Total Item Price -->
-              <strong class="text-sm sm:text-base font-black text-[#1D1D1F] min-w-[100px] text-left">
+              <strong class="text-sm sm:text-base font-black text-white min-w-[100px] text-left">
                 ${Number(it.price * it.qty).toLocaleString('fa-IR')} تومان
               </strong>
 
               <!-- Remove -->
-              <button onclick="CartManager.remove(${it.id}, ${it.variation_id ? it.variation_id : 'null'}); renderCartPage();" class="text-[#86868B] hover:text-rose-600 text-lg cursor-pointer transition p-1" title="حذف کالا">
+              <button onclick="CartManager.remove(${it.id}, ${it.variation_id ? it.variation_id : 'null'}); renderCartPage();" class="text-neutral-400 hover:text-rose-600 text-lg cursor-pointer transition p-1" title="حذف کالا">
                 🗑
               </button>
             </div>
@@ -78,13 +78,13 @@
       </div>
 
       <!-- Checkout Footer Banner -->
-      <div class="bg-white border border-[#E5E5EA] rounded-2xl p-5 sm:p-6 flex justify-between items-center flex-wrap gap-4 shadow-sm">
+      <div class="bg-[#181818] border border-[#2E2E2E] rounded-2xl p-5 sm:p-6 flex justify-between items-center flex-wrap gap-4 shadow-sm">
         <div>
-          <span class="text-xs text-[#86868B] block">تحویل دیجیتال و آنی: <strong class="text-emerald-700">رایگان</strong></span>
+          <span class="text-xs text-neutral-400 block">تحویل دیجیتال و آنی: <strong class="text-[#1ED760]">رایگان</strong></span>
           <strong class="text-xl sm:text-2xl font-black text-emerald-600">${Number(sub).toLocaleString('fa-IR')} تومان</strong>
         </div>
 
-        <a href="/checkout" class="bg-[#121212] hover:bg-[#1DB954] hover:text-black text-[#1ED760] border-2 border-black font-black px-7 py-3.5 text-sm shadow-[4px_4px_0px_#000] transition flex items-center gap-2">
+        <a href="/checkout" class="bg-[#121212] hover:bg-[#1DB954] hover:text-[#1ED760] text-[#1ED760] border-2 border-[#2E2E2E] font-black px-7 py-3.5 text-sm shadow-[4px_4px_0px_#000] transition flex items-center gap-2">
           <span>ادامه و ثبت اطلاعات اکانت</span>
           <span>←</span>
         </a>
