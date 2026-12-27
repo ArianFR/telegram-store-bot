@@ -184,14 +184,17 @@ def format_order_followup_message(
         f"{body}"
     )
 
-    # Support button if configured
-    sup_user = getattr(settings, "support_chat_username", None)
-    if sup_user:
-        sup_user = str(sup_user).lstrip("@")
+    from app.services.storefront_settings import resolve_telegram_support_url
+
+    sup_url = resolve_telegram_support_url(
+        getattr(settings, "TELEGRAM_SUPPORT", None)
+        or getattr(settings, "support_chat_username", None)
+    )
+    if sup_url:
         keyboard_buttons.append(
             [
                 InlineKeyboardButton(
-                    text="💬 ارتباط با پشتیبانی", url=f"https://t.me/{sup_user}"
+                    text="💬 ارتباط با پشتیبانی", url=sup_url
                 )
             ]
         )
