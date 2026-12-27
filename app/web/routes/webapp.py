@@ -96,6 +96,13 @@ class WebAppProfileUpdateRequest(BaseModel):
 @router.get("/webapp", response_class=HTMLResponse)
 async def webapp_page(request: Request):
     """Serve the Telegram Mini App SPA"""
+    from app.database import get_session_context
+    from app.services.storefront_settings import (
+        get_storefront_settings,
+        normalize_telegram_support_id,
+        resolve_telegram_support_url,
+    )
+
     bot_user = "StoreBot"
     try:
         me = await bot.get_me()
@@ -104,12 +111,28 @@ async def webapp_page(request: Request):
     except Exception:
         pass
 
+    support_handle = normalize_telegram_support_id(settings.TELEGRAM_SUPPORT)
+    try:
+        async with get_session_context() as session:
+            sf_cfg = await get_storefront_settings(session)
+            support_handle = normalize_telegram_support_id(
+                sf_cfg.get("telegram_support") or support_handle
+            )
+    except Exception:
+        pass
+
+    support_url = resolve_telegram_support_url(
+        support_handle, fallback_bot_username=bot_user
+    )
+
     response = templates.TemplateResponse(
         request=request,
         name="webapp.html",
         context={
             "request": request,
             "bot_username": bot_user,
+            "telegram_support": support_handle,
+            "telegram_support_url": support_url,
             "store_name": settings.STORE_NAME,
             "store_brand_icon": settings.STORE_BRAND_ICON,
             "store_slogan": settings.STORE_SLOGAN,
@@ -485,6 +508,28 @@ async def webapp_bootstrap(
     # Loyalty & Gamification configuration
     loyalty_config = await get_loyalty_config(db)
 
+    from app.services.storefront_settings import (
+        get_storefront_settings,
+        normalize_telegram_support_id,
+        resolve_telegram_support_url,
+    )
+
+    sf_cfg = await get_storefront_settings(db)
+    support_handle = normalize_telegram_support_id(
+        sf_cfg.get("telegram_support") or settings.TELEGRAM_SUPPORT
+    )
+    bot_user = ""
+    try:
+        if bot and bot.token and not bot.token.startswith("1234567890:ABCdef"):
+            me = await bot.get_me()
+            if me and me.username:
+                bot_user = me.username
+    except Exception:
+        pass
+    support_url = resolve_telegram_support_url(
+        support_handle, fallback_bot_username=bot_user or None
+    )
+
     # Wishlist Product IDs
     wishlist_ids = []
     if clean_tg_id:
@@ -513,6 +558,9 @@ async def webapp_bootstrap(
             "loyalty_config": loyalty_config,
             "user": user_info,
             "wishlist_ids": wishlist_ids,
+            "bot_username": bot_user,
+            "telegram_support": support_handle,
+            "telegram_support_url": support_url,
         }
     )
     response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate, max-age=0"

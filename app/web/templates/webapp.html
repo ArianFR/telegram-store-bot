@@ -1631,6 +1631,9 @@
 
     // Telegram SDK
     const tg = window.Telegram?.WebApp;
+    window.botUsername = {{ (bot_username or '')|tojson }};
+    window.supportUsername = {{ (telegram_support or '')|tojson }};
+    window.supportUrl = {{ (telegram_support_url or '')|tojson }};
     if (tg) {
       try {
         tg.expand();
@@ -1986,6 +1989,9 @@
         allCategories = data.categories || [];
         allShippingMethods = data.shipping_methods || [];
         allPaymentMethods = data.payment_methods || [];
+        if (data.bot_username) window.botUsername = data.bot_username;
+        if (typeof data.telegram_support === 'string') window.supportUsername = data.telegram_support;
+        if (typeof data.telegram_support_url === 'string') window.supportUrl = data.telegram_support_url;
 
         if (data.user) {
           if (typeof data.user.wallet_balance_irr !== 'undefined') {
@@ -3235,11 +3241,14 @@
     }
 
     function openTelegramSupport() {
-      const username = window.botUsername || 'MatbakhJeesaBot';
-      if (tg?.openTelegramLink) {
-        tg.openTelegramLink(`https://t.me/${username}`);
+      const targetUrl = window.supportUrl
+        || (window.supportUsername ? (String(window.supportUsername).match(/^\d+$/) ? `tg://user?id=${window.supportUsername}` : `https://t.me/${String(window.supportUsername).replace(/^@/, '')}`) : '')
+        || (window.botUsername ? `https://t.me/${String(window.botUsername).replace(/^@/, '')}` : '');
+      if (!targetUrl) return;
+      if (targetUrl.startsWith('https://t.me/') && tg?.openTelegramLink) {
+        tg.openTelegramLink(targetUrl);
       } else {
-        window.open(`https://t.me/${username}`, '_blank');
+        window.open(targetUrl, '_blank');
       }
     }
 

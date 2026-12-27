@@ -178,7 +178,7 @@
         </button>
 
         <!-- Logo & Store Name -->
-        <a href="/" class="flex items-center gap-2.5 shrink-0 group">
+        <a href="{{ home_url or '/' }}" class="flex items-center gap-2.5 shrink-0 group">
           {% if sf.store_logo_url %}
             <img src="{{ sf.store_logo_url }}" alt="{{ store_name }}" class="h-10 w-10 rounded-full object-cover border border-[#E5E5EA] shadow-2xs group-hover:scale-105 transition-transform">
           {% else %}
@@ -236,7 +236,7 @@
     <div class="hidden md:block border-t border-black/5 bg-white/60">
       <div class="max-w-[1440px] mx-auto px-4 sm:px-8 flex items-center justify-between text-xs sm:text-sm font-semibold text-[#1D1D1F]/80 py-2.5">
         <nav class="flex items-center gap-7">
-          <a href="/" class="hover:text-[#0071E3] transition-colors flex items-center gap-1.5">
+          <a href="{{ home_url or '/' }}" class="hover:text-[#0071E3] transition-colors flex items-center gap-1.5">
             <i class="ri-home-4-line text-sm"></i>
             <span>صفحه اصلی</span>
           </a>
@@ -317,7 +317,7 @@
         <button type="button" onclick="toggleMobileNav()" class="w-8 h-8 rounded-full bg-[#F5F5F7] text-gray-700 flex items-center justify-center text-lg cursor-pointer" aria-label="بستن منو">&times;</button>
       </div>
       <nav class="flex flex-col gap-3">
-        <a href="/" class="p-2.5 rounded-xl font-bold text-sm text-[#1D1D1F] hover:bg-[#F5F5F7] flex items-center gap-2">
+        <a href="{{ home_url or '/' }}" class="p-2.5 rounded-xl font-bold text-sm text-[#1D1D1F] hover:bg-[#F5F5F7] flex items-center gap-2">
           <i class="ri-home-4-line text-base text-gray-400"></i>
           <span>صفحه اصلی</span>
         </a>
@@ -407,7 +407,7 @@
 
   <!-- Mobile Bottom Bar -->
   <nav class="mobile-bottom-bar md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-[#E5E5EA] px-6 py-2 flex items-center justify-around text-[10px] font-bold text-[#86868B] shadow-lg">
-    <a href="/" class="flex flex-col items-center gap-1 hover:text-[#0071E3] transition-colors">
+    <a href="{{ home_url or '/' }}" class="flex flex-col items-center gap-1 hover:text-[#0071E3] transition-colors">
       <i class="ri-home-4-line text-lg"></i>
       <span>خانه</span>
     </a>
@@ -463,7 +463,7 @@
         <div>
           <h4 class="font-bold text-xs sm:text-sm text-[#1D1D1F] mb-3">دسترسی سریع</h4>
           <ul class="space-y-2 text-xs text-[#86868B]">
-            <li><a href="/" class="hover:text-[#0071E3] transition-colors">صفحه اصلی</a></li>
+            <li><a href="{{ home_url or '/' }}" class="hover:text-[#0071E3] transition-colors">صفحه اصلی</a></li>
             <li><a href="/products" class="hover:text-[#0071E3] transition-colors">کاتالوگ کالاها</a></li>
             <li><a href="/products?sort=popular" class="hover:text-[#0071E3] transition-colors">پرفروش‌ترین محصولات</a></li>
             <li><a href="/order-tracking" class="hover:text-[#0071E3] transition-colors">پیگیری سفارش</a></li>
@@ -477,7 +477,9 @@
             <li class="flex items-center gap-2"><span>🛡️</span><span>ضمانت اصالت و سلامت فیزیکی</span></li>
             <li class="flex items-center gap-2"><span>🚚</span><span>ارسال سریع به تمام نقاط کشور</span></li>
             <li class="flex items-center gap-2"><span>🔄</span><span>ضمانت ۷ روز بازگشت وجه</span></li>
-            {% if telegram_bot_username %}
+            {% if telegram_support_url %}
+            <li class="flex items-center gap-2"><i class="ri-telegram-fill text-sky-500 text-sm"></i><a href="{{ telegram_support_url }}" target="_blank" rel="noopener" class="hover:text-[#0071E3] transition-colors font-semibold">پشتیبانی تلگرام{% if telegram_support %} ({{ telegram_support }}){% endif %}</a></li>
+            {% elif telegram_bot_username %}
             <li class="flex items-center gap-2"><i class="ri-telegram-fill text-sky-500 text-sm"></i><a href="https://t.me/{{ telegram_bot_username }}" target="_blank" rel="noopener" class="hover:text-[#0071E3] transition-colors font-semibold">پشتیبانی تلگرام ({{ '@' ~ telegram_bot_username }})</a></li>
             {% else %}
             <li class="flex items-center gap-2"><i class="ri-customer-service-2-line text-emerald-600 text-sm"></i><span>پشتیبانی و پاسخگویی ۲۴ ساعته</span></li>

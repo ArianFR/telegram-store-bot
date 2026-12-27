@@ -35,6 +35,10 @@ from app.services.currency import (
 )
 from app.services.reporting import get_supergroup_config, ensure_supergroup_topics
 from app.services.gamification import get_loyalty_config, set_loyalty_config
+from app.services.storefront_settings import (
+    get_effective_telegram_support,
+    update_storefront_settings,
+)
 
 logger = logging.getLogger("store_bot.web.settings")
 
@@ -67,6 +71,7 @@ async def settings_view(
         db, "daily_hour", str(settings.DAILY_UPDATE_HOUR)
     )
     admin_ids_str = await get_setting_value(db, "admin_ids", settings.ADMIN_IDS)
+    telegram_support = await get_effective_telegram_support(db)
 
     loyalty_conf = await get_loyalty_config(db)
 
@@ -121,6 +126,7 @@ async def settings_view(
             "topic_backups_id": sg_conf.get("topic_backups_id", 0),
             "topic_users_id": sg_conf.get("topic_users_id", 0),
             "admin_ids_str": admin_ids_str,
+            "telegram_support": telegram_support,
             "store_name": store_name,
             "store_desc": store_desc,
             "store_phone": store_phone,
@@ -252,7 +258,8 @@ async def update_supergroup_settings(
 
 @router.post("/settings/admins")
 async def update_admin_settings(
-    admin_ids: str = Form(...),
+    admin_ids: str = Form(""),
+    telegram_support: Optional[str] = Form(None),
     admin: AdminUser = Depends(require_developer),
     db: AsyncSession = Depends(get_db),
 ):
@@ -260,7 +267,11 @@ async def update_admin_settings(
         db, "admin_ids", admin_ids.strip(), "Admin Telegram IDs list"
     )
     settings.ADMIN_IDS = admin_ids.strip()
-    return RedirectResponse("/admin/settings", status_code=status.HTTP_302_FOUND)
+    if telegram_support is not None:
+        await update_storefront_settings(db, {"telegram_support": telegram_support})
+    return RedirectResponse(
+        "/admin/settings?success=admins_saved", status_code=status.HTTP_302_FOUND
+    )
 
 
 @router.post("/settings/loyalty")
