@@ -59,7 +59,7 @@ class Settings(BaseSettings):
     STORE_KEYWORDS: str = "خرید اسپاتیفای پرمیوم, پرمیوم کردن اکانت اسپاتیفای, اسپاتیفای فمیلی, خرید VPN, اشتراک V2Ray, SpotiBuy"
     STORE_PHONE: str = ""
     STORE_ADDRESS: str = "سرویس آنلاین تحویل و فعالسازی دیجیتال"
-    STORE_HOURS: str = "همه‌روزه ۲۴ ساعته (تحویل آنی VPN • فعالسازی سریع اسپاتیفای)"
+    STORE_HOURS: str = ""
     STORE_LOGO_URL: str = ""
     STORE_FAVICON_URL: str = ""
     STORE_BRAND_ICON: str = "🎧"

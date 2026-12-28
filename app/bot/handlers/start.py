@@ -301,7 +301,7 @@ async def customer_auth_handler(message: Message):
     magic_token = generate_customer_magic_login_token(tg_id)
     base_url = settings.WEBAPP_URL.rstrip("/").replace("/webapp", "")
     if not base_url.startswith("http"):
-        base_url = f"https://{base_url}" if base_url else "https://shop.maneli.pet"
+        base_url = settings.STOREFRONT_URL.rstrip("/") or "https://shop.doodkade.com"
     
     login_url = f"{base_url}/auth/magic-login?token={magic_token}"
     is_https = settings.WEBAPP_URL.strip().startswith("https://")
@@ -447,14 +447,12 @@ async def support_info(message: Message):
     )
 
     store_name = settings.STORE_NAME
-    store_hours = settings.STORE_HOURS
     support_id = normalize_telegram_support_id(settings.TELEGRAM_SUPPORT)
     desc = settings.STORE_DESCRIPTION
     try:
         async with get_session_context() as sf_session:
             sf_cfg = await get_storefront_settings(sf_session)
             store_name = sf_cfg.get("store_name") or store_name
-            store_hours = sf_cfg.get("store_hours") or store_hours
             support_id = normalize_telegram_support_id(
                 sf_cfg.get("telegram_support") or support_id
             )
@@ -486,7 +484,6 @@ async def support_info(message: Message):
         f"━━━━━━━━━━━━━━━━━━━\n"
         f"{desc}\n\n"
         f"⚡ <b>تحویل و فعالسازی:</b> فعالسازی قانونی اسپاتیفای روی اکانت شخصی و تحویل آنی کانفیگ VPN\n"
-        f"📌 <b>ساعات کاری پشتیبانی:</b> {store_hours}\n"
         f"{support_line}"
         f"━━━━━━━━━━━━━━━━━━━\n"
         f"با خیال آسوده خرید کنید ✨"

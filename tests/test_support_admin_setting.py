@@ -19,6 +19,8 @@ class TestSupportAdminSetting(unittest.IsolatedAsyncioTestCase):
     def test_normalize_and_resolve_support_id(self):
         self.assertEqual(normalize_telegram_support_id(""), "")
         self.assertEqual(normalize_telegram_support_id(None), "")
+        self.assertEqual(normalize_telegram_support_id("@your_support"), "")
+        self.assertEqual(normalize_telegram_support_id("your_support"), "")
         self.assertEqual(normalize_telegram_support_id("spotibuy_help"), "@spotibuy_help")
         self.assertEqual(normalize_telegram_support_id("@spotibuy_help"), "@spotibuy_help")
         self.assertEqual(

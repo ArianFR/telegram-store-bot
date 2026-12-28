@@ -43,6 +43,16 @@ def normalize_telegram_support_id(raw: Optional[str]) -> str:
     handle = val.lstrip("@").strip()
     if not handle:
         return ""
+    if handle.lower() in {
+        "your_support",
+        "yoursupport",
+        "your_support_id",
+        "supportadmin",
+        "admin_support",
+        "example",
+        "changeme",
+    }:
+        return ""
     return f"@{handle}"
 
 
@@ -92,11 +102,7 @@ DEFAULT_STOREFRONT_CONFIG: Dict[str, str] = {
     "store_address": getattr(
         settings, "STORE_ADDRESS", "سرویس آنلاین تحویل و فعالسازی دیجیتال"
     ),
-    "store_hours": getattr(
-        settings,
-        "STORE_HOURS",
-        "همه‌روزه ۲۴ ساعته (تحویل آنی VPN • فعالسازی سریع اسپاتیفای)",
-    ),
+    "store_hours": "",
     "store_logo_url": getattr(settings, "STORE_LOGO_URL", ""),
     "store_favicon_url": getattr(settings, "STORE_FAVICON_URL", ""),
     "brand_logo_icon": getattr(settings, "STORE_BRAND_ICON", "🎧"),

@@ -98,15 +98,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
-          <div class="form-group">
-            <label class="form-label">
-              ساعات کاری و پاسخگویی پشتیبانی
-            </label>
-            <input type="text" name="store_hours" value="{{ sf.store_hours }}" class="form-control" placeholder="همه‌روزه ۲۴ ساعته (تحویل آنی VPN • فعالسازی سریع اسپاتیفای)">
-            <small class="form-help">در بخش درباره ما ربات تلگرام و راهنمای سایت نمایش داده می‌شود.</small>
-          </div>
-        </div>
+        <input type="hidden" name="store_hours" value="">
         <input type="hidden" name="store_phone" value="{{ sf.store_phone or '' }}">
         <input type="hidden" name="store_address" value="{{ sf.store_address or 'سرویس آنلاین تحویل و فعالسازی دیجیتال' }}">
       </div>
