@@ -9,16 +9,6 @@ from app.utils.crypto_vault import encrypt_secret, decrypt_secret, mask_secret
 
 REGION_LABELS_FA = {
     "TR": "🇹🇷 ترکیه (Turkey)",
-    "IN": "🇮🇳 هند (India)",
-    "PK": "🇵🇰 پاکستان (Pakistan)",
-    "NG": "🇳🇬 نیجریه (Nigeria)",
-    "EG": "🇪🇬 مصر (Egypt)",
-    "US": "🇺🇸 آمریکا (USA)",
-    "UK": "🇬🇧 انگلستان (UK)",
-    "DE": "🇩🇪 آلمان (Germany)",
-    "NL": "🇳🇱 هلند (Netherlands)",
-    "BR": "🇧🇷 برزیل (Brazil)",
-    "AE": "🇦🇪 امارات (UAE)",
 }
 
 
@@ -69,7 +59,7 @@ class SpotifyFamily(Base):
     @property
     def region_label_fa(self) -> str:
         code = (self.region or "TR").upper()
-        return REGION_LABELS_FA.get(code, code)
+        return REGION_LABELS_FA.get(code, REGION_LABELS_FA["TR"])
 
     @property
     def members_count(self) -> int:

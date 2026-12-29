@@ -47,7 +47,14 @@ async def process_full_wallet_payment(
         shipping_postal_code=None,
         service_account_email=data.get("service_account_email"),
         service_account_mode=data.get("service_account_mode", "EXISTING_ACCOUNT"),
-        service_region_preference=data.get("service_region_preference"),
+        service_region_preference=(
+            "TR"
+            if (
+                data.get("service_account_email")
+                or data.get("service_region_preference")
+            )
+            else None
+        ),
         customer_notes=data.get("customer_notes"),
     )
     if data.get("service_account_password"):

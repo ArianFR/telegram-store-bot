@@ -377,14 +377,14 @@ async def init_db():
                 notes="فمیلی اصلی ریجن ترکیه - ظرفیت ۵ کاربر مشتری",
             )
             fam2 = SpotifyFamily(
-                name="فمیلی ۰۲ - هند (IN)",
-                master_email="family02.in@spotibuy.io",
-                region="IN",
-                family_address="MG Road 12, Bengaluru, Karnataka 560001",
+                name="فمیلی ۰۲ - ترکیه (TR)",
+                master_email="family02.tr@spotibuy.io",
+                region="TR",
+                family_address="Bagdat Cad. No:88 Kadikoy, Istanbul 34710",
                 max_members=5,
                 renews_at=now_utc + timedelta(days=28),
                 status="ACTIVE",
-                notes="فمیلی اقتصادی ریجن هند - ظرفیت ۵ کاربر مشتری",
+                notes="فمیلی دوم ریجن ترکیه - ظرفیت ۵ کاربر مشتری",
             )
             session.add_all([fam1, fam2])
             await session.commit()

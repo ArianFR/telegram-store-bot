@@ -296,7 +296,14 @@ async def continue_to_payment(
             shipping_phone=data.get("shipping_phone"),
             service_account_email=data.get("service_account_email"),
             service_account_mode=data.get("service_account_mode", "EXISTING_ACCOUNT"),
-            service_region_preference=data.get("service_region_preference"),
+            service_region_preference=(
+                "TR"
+                if (
+                    data.get("service_account_email")
+                    or data.get("service_region_preference")
+                )
+                else None
+            ),
         )
         if data.get("service_account_password"):
             order.set_service_password(data.get("service_account_password"))
@@ -1054,7 +1061,14 @@ async def process_receipt_upload(message: Message, state: FSMContext):
             shipping_phone=data.get("shipping_phone"),
             service_account_email=data.get("service_account_email"),
             service_account_mode=data.get("service_account_mode", "EXISTING_ACCOUNT"),
-            service_region_preference=data.get("service_region_preference"),
+            service_region_preference=(
+                "TR"
+                if (
+                    data.get("service_account_email")
+                    or data.get("service_region_preference")
+                )
+                else None
+            ),
         )
         if data.get("service_account_password"):
             order.set_service_password(data.get("service_account_password"))
@@ -1199,7 +1213,14 @@ async def process_receipt_or_txid_text(message: Message, state: FSMContext):
                 service_account_mode=data.get(
                     "service_account_mode", "EXISTING_ACCOUNT"
                 ),
-                service_region_preference=data.get("service_region_preference"),
+                service_region_preference=(
+                "TR"
+                if (
+                    data.get("service_account_email")
+                    or data.get("service_region_preference")
+                )
+                else None
+            ),
             )
             if data.get("service_account_password"):
                 order.set_service_password(data.get("service_account_password"))

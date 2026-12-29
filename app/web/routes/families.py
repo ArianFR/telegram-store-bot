@@ -242,7 +242,7 @@ async def add_spotify_family(
     fam = SpotifyFamily(
         name=clean_name,
         master_email=clean_email,
-        region=(region or "TR").strip().upper(),
+        region="TR",
         family_address=family_address.strip() if family_address else None,
         invite_link=invite_link.strip() if invite_link else None,
         max_members=max(1, min(10, int(max_members or 5))),
@@ -290,7 +290,7 @@ async def edit_spotify_family(
     fam.master_email = master_email.strip()
     if master_password and master_password.strip():
         fam.set_master_password(master_password.strip())
-    fam.region = (region or "TR").strip().upper()
+    fam.region = "TR"
     fam.family_address = family_address.strip() if family_address else None
     fam.invite_link = invite_link.strip() if invite_link else None
     fam.max_members = max(1, min(10, int(max_members or 5)))

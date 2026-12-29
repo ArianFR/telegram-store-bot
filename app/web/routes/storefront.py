@@ -1077,8 +1077,8 @@ async def store_create_order(
         clean_service_mode = "EXISTING_ACCOUNT"
     clean_service_pwd = (payload.service_account_password or "").strip()
     clean_region_pref = (
-        sanitize_text(payload.service_region_preference, max_length=64)
-        if payload.service_region_preference
+        "TR"
+        if (clean_service_email or payload.service_region_preference)
         else None
     )
 
@@ -1563,9 +1563,7 @@ async def store_update_order_credentials(
     order.service_account_email = clean_email
     order.service_account_mode = clean_mode
     if payload.service_region_preference is not None:
-        order.service_region_preference = sanitize_text(
-            payload.service_region_preference, max_length=64
-        )
+        order.service_region_preference = "TR"
     if clean_pwd:
         order.set_service_password(clean_pwd)
     if order.user:

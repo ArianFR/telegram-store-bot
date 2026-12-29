@@ -1,6 +1,7 @@
 import os
 import sys
 import uuid
+import pytest
 import random
 import asyncio
 from datetime import datetime, timedelta, timezone
@@ -10,6 +11,7 @@ from sqlalchemy.future import select
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from main import app
+from app.config import settings
 from app.database import init_db, AsyncSessionLocal
 from app.models.product import Product, Category
 from app.models.order import Order, OrderStatus
@@ -116,7 +118,7 @@ async def _run_spotibuy_e2e():
             admin_obj = AdminUser(
                 username=f"spotibuy_admin_{uid}",
                 password_hash="x",
-                role=AdminRole.DEVELOPER.value,
+                role=AdminRole.DEVELOPER,
                 is_active=True,
             )
             db.add(admin_obj)
@@ -308,3 +310,53 @@ async def _run_spotibuy_e2e():
         assert stats["expired"] >= 1
         refreshed_sub = await db.get(Subscription, expired_sub.id)
         assert refreshed_sub.status == SubscriptionStatus.EXPIRED.value
+
+
+def test_spotibuy_regions_restricted_to_turkey_only():
+    asyncio.run(_run_regions_restricted_to_turkey_only())
+
+
+async def _run_regions_restricted_to_turkey_only():
+    from pathlib import Path
+    from app.models.family import REGION_LABELS_FA
+
+    await init_db()
+    assert list(REGION_LABELS_FA.keys()) == ["TR"]
+
+    for tpl in ("app/web/templates/webapp.html", "app/web/templates/store/checkout.html"):
+        text = Path(tpl).read_text(encoding="utf-8")
+        assert '<option value="TR" selected>' in text
+        assert '<option value="IN">' not in text
+        assert '<option value="UAE">' not in text
+        assert '<option value="US">' not in text
+
+    admin_cookie = create_access_token(
+        {"sub": settings.WEB_ADMIN_USERNAME, "role": "DEVELOPER"}
+    )
+    uid = uuid.uuid4().hex[:6]
+    fam_name = f"Family Force TR {uid}"
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://testserver"
+    ) as client:
+        res_add = await client.post(
+            "/admin/families/add",
+            cookies={"store_admin_session": admin_cookie},
+            data={
+                "name": fam_name,
+                "master_email": f"tr_{uid}@spotibuy.io",
+                "region": "US",
+                "max_members": "5",
+            },
+            follow_redirects=False,
+        )
+        assert res_add.status_code in (302, 303)
+
+    async with AsyncSessionLocal() as db:
+        fam = (
+            await db.execute(
+                select(SpotifyFamily).where(SpotifyFamily.name == fam_name)
+            )
+        ).scalar_one()
+        assert fam.region == "TR"
+        await db.delete(fam)
+        await db.commit()
