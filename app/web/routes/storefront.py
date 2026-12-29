@@ -129,14 +129,10 @@ async def get_common_context(request: Request, db: AsyncSession) -> dict:
             {"id": c.id, "name": c.name, "slug": persian_slugify(c.name)}
         )
 
-    # Telegram bot username
-    tg_bot_username = ""
-    try:
-        if bot and bot.token and not bot.token.startswith("1234567890:ABCdef"):
-            me = await bot.get_me()
-            tg_bot_username = me.username or ""
-    except Exception:
-        pass
+    # Telegram bot username (cached to avoid network get_me() inside DB session)
+    from app.bot.bot_instance import get_cached_bot_username
+
+    tg_bot_username = await get_cached_bot_username(bot)
 
     announcement_enabled = sf_cfg.get("announcement_enabled", "true").lower() in [
         "true",

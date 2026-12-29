@@ -139,16 +139,18 @@ async def show_my_referrals(message: Message):
                 Order.status.in_(
                     [
                         OrderStatus.APPROVED.value,
+                        OrderStatus.PROCESSING.value,
                         OrderStatus.SHIPPED.value,
-                        OrderStatus.COMPLETED.value,
                     ]
                 ),
             )
         )
         sub_orders_count, sub_orders_total_spend = sub_orders_res.first() or (0, 0)
 
-        bot_info = await message.bot.get_me()
-        ref_link = f"https://t.me/{bot_info.username}?start=ref_{user.telegram_id}"
+        from app.bot.bot_instance import get_cached_bot_username
+
+        bot_username = (await get_cached_bot_username(message.bot)) or "StoreBot"
+        ref_link = f"https://t.me/{bot_username}?start=ref_{user.telegram_id}"
 
         role_banner = ""
         if user.is_visitor:
@@ -251,8 +253,8 @@ async def cb_view_subusers(query: CallbackQuery):
                 if o.status
                 in [
                     OrderStatus.APPROVED.value,
+                    OrderStatus.PROCESSING.value,
                     OrderStatus.SHIPPED.value,
-                    OrderStatus.COMPLETED.value,
                 ]
             ]
             total_spend = sum(o.total_amount_irr or 0 for o in approved_orders)

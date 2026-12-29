@@ -294,14 +294,12 @@ async def send_product_to_channel(
     if not product:
         return {"success": False, "error": "محصول مورد نظر یافت نشد."}
 
-    # Auto-resolve bot username if missing
+    # Auto-resolve bot username if missing (cached)
     bot_user = conf["bot_username"]
     if not bot_user:
-        try:
-            bot_info = await bot.get_me()
-            bot_user = bot_info.username or ""
-        except Exception:
-            bot_user = ""
+        from app.bot.bot_instance import get_cached_bot_username
+
+        bot_user = await get_cached_bot_username(bot)
 
     caption, keyboard, mini_app_url = format_channel_product_post(
         product=product,
@@ -449,11 +447,9 @@ async def verify_product_channel_post(
 
     bot_user = conf["bot_username"]
     if not bot_user:
-        try:
-            bot_info = await bot.get_me()
-            bot_user = bot_info.username or ""
-        except Exception:
-            bot_user = ""
+        from app.bot.bot_instance import get_cached_bot_username
+
+        bot_user = await get_cached_bot_username(bot)
 
     _, keyboard, _ = format_channel_product_post(
         product=product,
@@ -535,11 +531,9 @@ async def verify_all_channel_posts(bot: Bot, session: AsyncSession) -> Dict[str,
 
     bot_user = conf["bot_username"]
     if not bot_user:
-        try:
-            bot_info = await bot.get_me()
-            bot_user = bot_info.username or ""
-        except Exception:
-            bot_user = ""
+        from app.bot.bot_instance import get_cached_bot_username
+
+        bot_user = await get_cached_bot_username(bot)
 
     alive_count = 0
     deleted_count = 0

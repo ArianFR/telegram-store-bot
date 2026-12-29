@@ -112,13 +112,9 @@ async def webapp_page(request: Request):
         resolve_telegram_support_url,
     )
 
-    bot_user = "StoreBot"
-    try:
-        me = await bot.get_me()
-        if me and me.username:
-            bot_user = me.username
-    except Exception:
-        pass
+    from app.bot.bot_instance import get_cached_bot_username
+
+    bot_user = (await get_cached_bot_username(bot)) or "StoreBot"
 
     support_handle = normalize_telegram_support_id(settings.TELEGRAM_SUPPORT)
     try:
@@ -256,10 +252,7 @@ async def webapp_bootstrap(
                             if clean_t:
                                 tags_set.add(clean_t)
 
-                    img_url = p.image_url
-                    if img_url and not img_url.startswith("http"):
-                        filename = Path(img_url).name
-                        img_url = f"/uploads/products/{filename}"
+                    img_url = p.display_image_url if p.image_url else None
 
                     variations_data = []
                     if p.is_variable and getattr(p, "variations", None):
@@ -516,14 +509,9 @@ async def webapp_bootstrap(
     support_handle = normalize_telegram_support_id(
         sf_cfg.get("telegram_support") or settings.TELEGRAM_SUPPORT
     )
-    bot_user = ""
-    try:
-        if bot and bot.token and not bot.token.startswith("1234567890:ABCdef"):
-            me = await bot.get_me()
-            if me and me.username:
-                bot_user = me.username
-    except Exception:
-        pass
+    from app.bot.bot_instance import get_cached_bot_username
+
+    bot_user = await get_cached_bot_username(bot)
     support_url = resolve_telegram_support_url(
         support_handle, fallback_bot_username=bot_user or None
     )

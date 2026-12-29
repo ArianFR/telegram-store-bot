@@ -14,9 +14,22 @@ if "sqlite" in settings.DATABASE_URL:
     connect_args["check_same_thread"] = False
     connect_args["timeout"] = 60.0
 
-engine = create_async_engine(
-    settings.DATABASE_URL, echo=False, connect_args=connect_args, future=True
-)
+engine_kwargs: dict = {
+    "echo": False,
+    "connect_args": connect_args,
+    "future": True,
+}
+if ":memory:" not in settings.DATABASE_URL:
+    engine_kwargs.update(
+        {
+            "pool_size": 20,
+            "max_overflow": 40,
+            "pool_timeout": 15,
+            "pool_recycle": 1800,
+        }
+    )
+
+engine = create_async_engine(settings.DATABASE_URL, **engine_kwargs)
 
 if "sqlite" in settings.DATABASE_URL:
 

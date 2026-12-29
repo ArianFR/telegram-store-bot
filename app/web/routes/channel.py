@@ -45,13 +45,11 @@ async def channel_settings_page(
     """
     conf = await get_channel_config(db)
 
-    # If bot_username is empty in settings, attempt to auto-detect
+    # If bot_username is empty in settings, attempt to auto-detect (cached)
     if not conf["bot_username"]:
-        try:
-            bot_info = await bot.get_me()
-            conf["bot_username"] = bot_info.username or ""
-        except Exception:
-            pass
+        from app.bot.bot_instance import get_cached_bot_username
+
+        conf["bot_username"] = await get_cached_bot_username(bot)
 
     # Fetch all products for manual publishing table without artificial limits
     prods_res = await db.execute(

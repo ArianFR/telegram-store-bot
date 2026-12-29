@@ -345,17 +345,10 @@ async def request_bot_login(payload: dict = Body(default={})):
     Works seamlessly without VPN or Telegram widget restrictions.
     """
     import secrets
-    from app.bot.bot_instance import bot
+    from app.bot.bot_instance import bot, get_cached_bot_username
 
     token = secrets.token_urlsafe(16)
-    bot_username = getattr(settings, "TELEGRAM_BOT_USERNAME", "") or ""
-    if not bot_username:
-        try:
-            if bot and bot.token and not bot.token.startswith("1234567890:"):
-                me = await bot.get_me()
-                bot_username = me.username or ""
-        except Exception as e:
-            logger.warning(f"Could not fetch bot username: {e}")
+    bot_username = await get_cached_bot_username(bot)
 
     await set_bot_login_token(token, {"status": "pending", "created_at": time.time()})
     deep_link = (

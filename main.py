@@ -7,7 +7,7 @@ from pathlib import Path
 
 from app.config import settings
 from app.database import init_db, engine, get_session_context
-from app.bot.bot_instance import bot, dp
+from app.bot.bot_instance import bot, dp, set_cached_bot_username
 from app.bot.handlers import register_all_handlers
 from app.services.cache import init_redis, close_redis
 from app.services.scheduler import setup_scheduler
@@ -88,6 +88,7 @@ async def lifespan(app: FastAPI):
     if settings.BOT_TOKEN and not settings.BOT_TOKEN.startswith("1234567890:ABCdef"):
         try:
             bot_info = await bot.get_me()
+            set_cached_bot_username(bot_info.username)
             logger.info(
                 f"Connected to Telegram Bot: @{bot_info.username} ({bot_info.first_name})"
             )
